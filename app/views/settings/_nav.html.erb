@@ -1,0 +1,4 @@
+<nav class="row" aria-label="Settings" style="--gap: 4px">
+  <%= link_to "Calendars", settings_calendars_path, class: "btn #{"btn--primary" if controller_name == "calendars"}" %>
+  <%= link_to "Hours & limits", settings_hours_path, class: "btn #{"btn--primary" if controller_name == "hours"}" %>
+</nav>

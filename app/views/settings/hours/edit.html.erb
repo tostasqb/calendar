@@ -1,0 +1,42 @@
+<% content_for :title, "Hours & limits · Settings" %>
+<main class="page">
+  <div class="page__narrow" style="max-width: 640px">
+    <%= render "settings/nav" %>
+    <div class="stack" style="--gap: 8px">
+      <h1 class="page__title">Hours &amp; limits</h1>
+      <p class="page__lede">When a booking link may offer time, in <%= @user.zone.name %> time. Your calendars still close whatever is busy inside these hours.</p>
+    </div>
+
+    <%= form_with model: @user, url: settings_hours_path, method: :patch, class: "stack", style: "--gap: 22px" do |f| %>
+      <% if @user.errors.any? %><div class="flash flash--alert" role="alert"><%= @user.errors.full_messages.to_sentence %></div><% end %>
+
+      <fieldset class="stack" style="border: 0; padding: 0; margin: 0; --gap: 10px">
+        <legend class="label" style="margin-bottom: 8px">Bookable hours <span class="hint">— like 10:00-12:30, 15:00-18:00; empty is a day off</span></legend>
+        <div class="hours-table">
+          <% Settings::HoursController::WEEKDAYS.each do |wday| %>
+            <% value = params.dig(:hours, wday.to_s) || @user.working_hours.fetch(wday.to_s, []).map { |a, b| format("%02d:%02d-%02d:%02d", a / 60, a % 60, b / 60, b % 60) }.join(", ") %>
+            <label for="hours_<%= wday %>"><%= Date::DAYNAMES[wday] %></label>
+            <div class="field"><input type="text" id="hours_<%= wday %>" name="hours[<%= wday %>]" value="<%= value %>" placeholder="Day off" inputmode="numeric"></div>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <div class="two-col">
+        <div class="field"><%= f.label :buffer_minutes, "Breathing room around calls (min)" %><%= f.number_field :buffer_minutes, min: 0, max: 120, step: 5 %></div>
+        <div class="field"><%= f.label :max_per_day, "Most bookings a day" %><%= f.number_field :max_per_day, min: 1, max: 20 %></div>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <%= f.label :min_notice_minutes, "Notice" %>
+          <%= f.select :min_notice_minutes, { "1 hour" => 60, "3 hours" => 180, "12 hours" => 720, "1 day" => 1440, "2 days" => 2880 } %>
+        </div>
+        <div class="field">
+          <%= f.label :second_time_zone, "Second clock on the week" %>
+          <%= f.time_zone_select :second_time_zone, ActiveSupport::TimeZone.all.select { it.name.in?(%w[Madrid London Paris Berlin Lisbon]) }, include_blank: "None" %>
+        </div>
+      </div>
+
+      <div><%= f.submit "Save", class: "btn btn--primary" %></div>
+    <% end %>
+  </div>
+</main>

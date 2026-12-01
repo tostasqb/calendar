@@ -1,0 +1,36 @@
+/* the owner's screens: a top bar, then the page. Desktop first, but every page
+   works at phone width (the bar wraps, the week becomes a list). */
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  padding: 12px 24px; border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; color: var(--ink); }
+.brand:hover { color: var(--ink); }
+.brand__mark {
+  width: 30px; height: 30px; border-radius: 8px; background: var(--ink); color: var(--ground);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12px; letter-spacing: 0.02em;
+}
+.nav { display: flex; gap: 2px; }
+.nav a { padding: 8px 12px; border-radius: 8px; color: #333333; font-weight: 500; }
+.nav a[aria-current=page] { background: var(--surface-strong); color: var(--ink); }
+.page { padding: 28px clamp(16px, 4vw, 48px) 64px; }
+.page__narrow { max-width: 880px; display: flex; flex-direction: column; gap: 24px; }
+.page__title { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.page__lede { font-size: 15px; line-height: 1.55; color: var(--ink-muted); max-width: 620px; }
+.flashes { padding: 12px 24px 0; display: flex; flex-direction: column; gap: 8px; }
+
+.split { display: flex; flex-wrap: wrap; }
+.split__side {
+  flex: 1 1 220px; max-width: 300px; padding: 22px 24px;
+  border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 28px;
+}
+.split__main { flex: 999 1 560px; min-width: 0; }
+
+@media (max-width: 720px) {
+  .topbar { padding: 12px 16px; }
+  .split__side { max-width: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; }
+  .page { padding: 20px 16px 48px; }
+}
+
+.sign-in { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+.sign-in__box { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 20px; }

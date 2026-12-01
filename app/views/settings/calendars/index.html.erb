@@ -1,0 +1,74 @@
+<% content_for :title, "Calendars · Settings" %>
+<main class="page">
+  <div class="page__narrow">
+    <%= render "settings/nav" %>
+    <div class="stack" style="--gap: 8px">
+      <h1 class="page__title">Calendars</h1>
+      <p class="page__lede">Everything from these calendars shows in one week. You choose which ones close a slot on your booking links, and where new bookings are written.</p>
+    </div>
+
+    <div class="panel stack" style="--gap: 4px">
+      <strong>What's in my calendars closes the slot. What I book here shows up in my calendar.</strong>
+      <span class="subtle">Timed events block. All-day events don't, unless the calendar says so (holidays). Events marked “Free” in Google, and invitations you declined, never block.</span>
+    </div>
+
+    <% @accounts.each do |account| %>
+      <section class="account-card" aria-labelledby="acc-<%= account.id %>">
+        <div class="account-card__head">
+          <span class="avatar"><%= account.email.first.upcase %></span>
+          <div class="stack spacer" style="--gap: 2px">
+            <h2 id="acc-<%= account.id %>" style="font-size: 16px; font-weight: 600"><%= account.email %></h2>
+            <span class="subtle"><%= account.connected? ? (account.name.presence || "Google account") : "Demo account (no Google connection)" %></span>
+          </div>
+          <% if account.sync_error %>
+            <span class="errors"><%= account.sync_error %></span>
+          <% elsif account.synced_at %>
+            <span class="synced">Synced <%= time_ago_in_words(account.synced_at) %> ago</span>
+          <% end %>
+          <% if account.connected? %>
+            <%= button_to "Sync now", settings_sync_account_path(account), class: "btn" %>
+          <% end %>
+          <%= button_to "Disconnect", settings_account_path(account), method: :delete, class: "btn btn--ghost btn--danger",
+                form: { data: { turbo_confirm: "Disconnect #{account.email}? Its calendars leave the week; bookings already made stay in Google." } } %>
+        </div>
+        <div class="table-box">
+          <table class="cal-table">
+            <thead><tr>
+              <th scope="col">Calendar</th><th scope="col">Show</th><th scope="col">Closes slots</th>
+              <th scope="col">All-day closes the day</th><th scope="col">New bookings go here</th>
+            </tr></thead>
+            <tbody>
+              <% account.calendars.sort_by { [ it.primary ? 0 : 1, it.name ] }.each do |calendar| %>
+                <tr>
+                  <th scope="row"><span class="row" style="<%= cal_style(calendar) %>"><span class="dot"></span><%= calendar.name %></span></th>
+                  <% %i[shown blocks all_day_blocks].each do |switch| %>
+                    <td>
+                      <%= form_with model: calendar, url: settings_calendar_path(calendar), method: :patch, data: { controller: "autosubmit" } do |f| %>
+                        <%= f.check_box switch, "aria-label": "#{switch.to_s.humanize}: #{calendar.name}", data: { action: "autosubmit#submit" } %>
+                      <% end %>
+                    </td>
+                  <% end %>
+                  <td>
+                    <% if calendar.writable? %>
+                      <%= form_with url: settings_booking_calendar_path, method: :patch, data: { controller: "autosubmit" } do %>
+                        <input type="radio" name="calendar_id" value="<%= calendar.id %>" aria-label="New bookings go to <%= calendar.name %>"
+                          <%= "checked" if calendar == @booking_calendar %> data-action="autosubmit#submit">
+                      <% end %>
+                    <% else %>
+                      <span class="subtle">read-only</span>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    <% end %>
+
+    <div class="row">
+      <%= button_to "/auth/google_oauth2", class: "btn", data: { turbo: false } do %><%= icon(:plus) %> Connect <%= @accounts.any? ? "another" : "a" %> Google account<% end %>
+      <span class="subtle">iCloud and Outlook come later.</span>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,126 @@
+# The guest's side of an invite (design: GuestTime → GuestDetails →
+# GuestDone). No sign-in: the token in /b/<token> is the credential.
+#
+# Their time zone comes from the browser (timezone_controller.js sets the
+# guest_tz cookie) or their own pick; times are shown in it, with the owner's
+# beside them. Their language comes from the browser or ?lang=.
+class Guest::BookingsController < ApplicationController
+  include GuestLocale
+
+  allow_unauthenticated_access
+  skip_around_action :in_owner_zone
+  around_action :in_link_owner_zone
+  before_action :set_link
+  helper_method :guest_zone, :owner
+
+  layout "guest"
+
+  def show
+    remember_zone
+    @day = picked_day || @days_with_slots.find { |_, slots| slots.any? }&.first if @link.open?
+  end
+
+  def confirm
+    @start = parse_start
+    @moving = params[:move].present? && @link.changeable?
+    return redirect_to guest_booking_path(@link) unless @start && (@link.open? || @moving)
+    @name = @link.guest_name
+    @email = @link.guest_email
+  end
+
+  def create
+    return redirect_to guest_booking_path(@link) unless @link.open? && !@link.expired?
+    start = parse_start or return redirect_to(guest_booking_path(@link))
+    name = params[:name].to_s.strip
+    email = params[:email].to_s.strip
+    unless name.present? && email.match?(URI::MailTo::EMAIL_REGEXP)
+      @start, @name, @email, @message = start, name, email, params[:message]
+      flash.now[:alert] = t("guest.confirm.missing")
+      return render :confirm, status: :unprocessable_entity
+    end
+    Booker.new(@link).book(starts_at: start, name:, email:, message: params[:message].to_s.strip.first(2000), time_zone: guest_zone.tzinfo.name)
+    redirect_to guest_booking_path(@link), status: :see_other
+  rescue Booker::Taken
+    redirect_to guest_booking_path(@link), alert: t("guest.taken"), status: :see_other
+  rescue Booker::Failed
+    redirect_to guest_booking_path(@link), alert: t("guest.failed"), status: :see_other
+  end
+
+  def change
+    return redirect_to guest_booking_path(@link) unless @link.changeable?
+    @moving = true
+    @day = picked_day || @days_with_slots.find { |_, slots| slots.any? }&.first
+    render :show
+  end
+
+  def update
+    return redirect_to guest_booking_path(@link) unless @link.changeable?
+    start = parse_start or return redirect_to(guest_booking_path(@link))
+    Booker.new(@link).reschedule(starts_at: start)
+    redirect_to guest_booking_path(@link), notice: t("guest.moved"), status: :see_other
+  rescue Booker::Taken
+    redirect_to guest_booking_change_path(@link), alert: t("guest.taken"), status: :see_other
+  rescue Booker::Failed
+    redirect_to guest_booking_path(@link), alert: t("guest.failed"), status: :see_other
+  end
+
+  def destroy
+    Booker.new(@link).cancel if @link.changeable?
+    redirect_to guest_booking_path(@link), status: :see_other
+  rescue Booker::Failed
+    redirect_to guest_booking_path(@link), alert: t("guest.failed"), status: :see_other
+  end
+
+  def ics
+    return head :not_found unless @link.booked?
+    send_data GuestInvite.new(@link).to_ics, filename: "call-with-#{owner.display_name.parameterize}.ics", type: "text/calendar", disposition: "attachment"
+  end
+
+  private
+
+  def set_link
+    @link = BookingLink.includes(:user).find_by!(token: params[:token])
+    if (@link.open? && !@link.expired?) || action_name == "change"
+      @days_with_slots = @link.days.index_with do |day|
+        Availability.new(owner, day, ignoring: (@link if @link.booked?)).slots_for(@link.duration_minutes)
+      end
+    end
+  end
+
+  def owner = @link.user
+
+  def in_link_owner_zone(&)
+    link = BookingLink.includes(:user).find_by(token: params[:token])
+    Time.use_zone(link&.user&.zone || Time.zone, &)
+  end
+
+  def guest_zone
+    @guest_zone ||= zone_named(params[:tz]) || zone_named(cookies[:guest_tz]) || owner.zone
+  end
+
+  def zone_named(name)
+    name.present? && ActiveSupport::TimeZone[name.to_s].presence
+  rescue ArgumentError, TZInfo::InvalidTimezoneIdentifier
+    nil
+  end
+
+  # A zone picked from the list sticks for this browser.
+  def remember_zone
+    cookies.permanent[:guest_tz] = params[:tz] if params[:tz].present? && zone_named(params[:tz])
+  end
+
+  def picked_day
+    day = Date.iso8601(params[:day].to_s) rescue nil
+    day if day && @days_with_slots&.key?(day)
+  end
+
+  # Only a start some day of the window still offers; anything else is a
+  # stale or edited URL.
+  def parse_start
+    start = Time.iso8601(params[:start].to_s) rescue nil
+    return unless start
+    start = start.in_time_zone(owner.zone)
+    slots = Availability.new(owner, start.to_date, ignoring: (@link if @link.booked?)).slots_for(@link.duration_minutes)
+    start if slots.include?(start) && start.to_date.in?(@link.days)
+  end
+end

@@ -1,0 +1,55 @@
+en:
+  date:
+    formats:
+      guest_dow: "%a"
+      guest_day: "%A %-d %B"
+      guest_short: "%a %-d %b"
+  activerecord:
+    errors:
+      models:
+        booking_link:
+          attributes:
+            closes_on:
+              before_opens_on: "can't be before the start"
+              too_far: "is more than 90 days after the start"
+  guest:
+    title: "Book a call with %{name}"
+    language: "Language"
+    invited: "%{name} invited you"
+    meet: "Google Meet"
+    your_time: "Your time"
+    owner_time: "%{time} for %{name}"
+    pick_day: "Pick a day"
+    none_that_day: "nothing free"
+    no_times: "There are no free times left in this window. Reply to %{name} and ask for another."
+    change_time: "Change time"
+    confirm_heading: "Confirm the call"
+    about: "About"
+    length: "Length"
+    when: "When"
+    name: "Your name"
+    email: "Email"
+    email_hint: "The calendar invite and Meet link go here."
+    message: "Anything for %{name}?"
+    optional: "(optional)"
+    confirm_submit: "Confirm %{length} call"
+    privacy: "Your name and email are used only for this call."
+    missing: "Your name and a valid email, please."
+    booked: "You're booked"
+    booked_body: "An invite with the Google Meet link is on its way to %{email}. %{name} has it in the calendar too."
+    booked_body_no_meet: "An invite is on its way to %{email}. %{name} has it in the calendar too."
+    past: "This call has taken place"
+    join_meet: "Join Google Meet"
+    add: "Add it to your calendar"
+    change_until: "Need to change it? You can until %{time}."
+    reschedule: "Reschedule"
+    cancel: "Cancel"
+    cancel_confirm: "Cancel the call?"
+    move_heading: "Move your call"
+    move_submit: "Move it here"
+    keep_time: "Keep the time I have"
+    moved: "Moved. The invite is updated."
+    cancelled: "This call was cancelled. If you still want to talk, reply to %{name}."
+    expired: "This link's window has passed. Reply to %{name} for a new one."
+    taken: "That time was just taken. Pick another one."
+    failed: "We couldn't reach the calendar just now. Please try again in a minute."

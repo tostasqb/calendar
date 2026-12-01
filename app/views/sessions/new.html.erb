@@ -1,0 +1,15 @@
+<% content_for :title, "Sign in · Calendar" %>
+<main class="sign-in">
+  <div class="sign-in__box">
+    <span class="brand__mark"><%= User.owner&.initials.presence || "•" %></span>
+    <div class="stack" style="--gap: 6px">
+      <h1 class="page__title">Calendar</h1>
+      <p class="muted">Every calendar in one place, and links people use to book a call with you.</p>
+    </div>
+    <% flash.each do |kind, message| %><p class="flash flash--<%= kind %>" role="status"><%= message %></p><% end %>
+    <%= button_to "/auth/google_oauth2", class: "btn btn--primary btn--big", data: { turbo: false } do %>Sign in with Google<% end %>
+    <% if Rails.env.development? %>
+      <%= button_to "Sign in as the demo owner (dev only)", dev_sign_in_path, class: "btn btn--big" %>
+    <% end %>
+  </div>
+</main>

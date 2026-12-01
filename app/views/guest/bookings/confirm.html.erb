@@ -1,0 +1,36 @@
+<% end_at = @start + @link.duration %>
+<%= link_to (@moving ? guest_booking_change_path(@link) : guest_booking_path(@link, day: @start.to_date.iso8601)), class: "row", style: "--gap: 4px" do %><%= icon(:left) %> <%= t("guest.change_time") %><% end %>
+
+<h1 class="page__title"><%= @moving ? t("guest.move_heading") : t("guest.confirm_heading") %></h1>
+
+<dl class="facts">
+  <div><dt><%= t("guest.about") %></dt><dd><%= @link.title %></dd></div>
+  <div><dt><%= t("guest.length") %></dt><dd><%= duration_label(@link.duration_minutes) %><%= " · #{t("guest.meet")}" if @link.meet %></dd></div>
+  <div><dt><%= t("guest.when") %></dt><dd>
+    <strong><%= guest_day(@start, :guest_short) %> · <%= guest_time(@start) %>–<%= guest_time(end_at) %></strong>
+    <span class="subtle"><%= zone_label(guest_zone) %><% if owner_differs?(@start) %> · <%= t("guest.owner_time", time: hm(@start, owner.zone), name: owner_first_name) %><% end %></span>
+  </dd></div>
+</dl>
+
+<% if @moving %>
+  <%= button_to t("guest.move_submit"), guest_booking_path(@link), method: :patch, params: { start: @start.iso8601 }, class: "btn btn--primary btn--big" %>
+<% else %>
+  <%= form_with url: guest_booking_path(@link), method: :post, class: "stack", style: "--gap: 14px" do %>
+    <input type="hidden" name="start" value="<%= @start.iso8601 %>">
+    <div class="field">
+      <label for="name"><%= t("guest.name") %></label>
+      <input id="name" name="name" type="text" autocomplete="name" required value="<%= @name %>">
+    </div>
+    <div class="field">
+      <label for="email"><%= t("guest.email") %></label>
+      <input id="email" name="email" type="email" autocomplete="email" required value="<%= @email %>">
+      <span class="hint"><%= t("guest.email_hint") %></span>
+    </div>
+    <div class="field">
+      <label for="message"><%= t("guest.message", name: owner_first_name) %> <span class="hint"><%= t("guest.optional") %></span></label>
+      <textarea id="message" name="message" rows="3" maxlength="2000"><%= @message %></textarea>
+    </div>
+    <button type="submit" class="btn btn--primary btn--big"><%= t("guest.confirm_submit", length: duration_label(@link.duration_minutes)) %></button>
+    <p class="subtle"><%= t("guest.privacy") %></p>
+  <% end %>
+<% end %>

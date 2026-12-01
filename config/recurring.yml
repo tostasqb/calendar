@@ -1,0 +1,14 @@
+# Calendar sync (SyncAllJob): every Google calendar, incrementally, every few
+# minutes. Google push channels (events.watch) would make it near-instant but
+# need a public HTTPS endpoint; that comes with production. A booking never
+# relies on this alone: it re-checks the slot with Google's freeBusy first.
+development:
+  sync_all: &sync_all
+    class: SyncAllJob
+    schedule: every 5 minutes
+
+production:
+  sync_all: *sync_all
+  clear_solid_queue_finished_jobs:
+    command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
+    schedule: every hour at minute 12

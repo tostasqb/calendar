@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title) || "Calendar" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <header class="topbar">
+      <%= link_to root_path, class: "brand" do %><span class="brand__mark"><%= User.owner&.initials.presence || "•" %></span><span>calendar</span><% end %>
+      <nav class="nav" aria-label="Main">
+        <%= nav_link "Week", root_path, current: controller_name == "weeks" %>
+        <%= nav_link "Booking links", links_path, current: controller_name == "booking_links" %>
+        <%= nav_link "Settings", settings_calendars_path, current: controller_path.start_with?("settings/") %>
+      </nav>
+      <span class="spacer"></span>
+      <%= link_to new_link_path, class: "btn btn--primary" do %><%= icon(:plus, stroke: 2.4) %> New booking link<% end %>
+      <%= button_to "Sign out", sign_out_path, method: :delete, class: "btn btn--ghost", form: { class: "row" } %>
+    </header>
+    <% if flash.any? %>
+      <div class="flashes">
+        <% flash.each do |kind, message| %><p class="flash flash--<%= kind %>" role="status"><%= message %></p><% end %>
+      </div>
+    <% end %>
+    <%= yield %>
+  </body>
+</html>

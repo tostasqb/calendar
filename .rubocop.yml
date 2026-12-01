@@ -1,0 +1,2 @@
+# Omakase Ruby styling for Rails, as in verniz. Run bin/rubocop before every commit.
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }

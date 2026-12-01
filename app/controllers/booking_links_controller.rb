@@ -1,0 +1,53 @@
+# the owner's invites: make one (he knows what it's about and how long), copy or
+# send it, see who booked, cancel.
+class BookingLinksController < ApplicationController
+  before_action :set_link, only: %i[show destroy]
+
+  def index
+    links = Current.user.booking_links.includes(:calendar).recent_first
+    @waiting = links.select { it.open? && !it.expired? }
+    @upcoming = links.select { it.booked? && !it.past? }.sort_by(&:starts_at)
+    @done = links - @waiting - @upcoming
+  end
+
+  def new
+    @link = Current.user.booking_links.new(calendar: Current.user.booking_calendar)
+  end
+
+  def create
+    @link = Current.user.booking_links.new(link_params)
+    if @link.save
+      redirect_to link_path(@link)
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def show
+  end
+
+  # An open link stops working; a booked one is cancelled in Google too, and
+  # Google tells the guest.
+  def destroy
+    if @link.booked?
+      Booker.new(@link).cancel
+    else
+      @link.update!(status: "cancelled", cancelled_at: Time.current)
+    end
+    redirect_to links_path, notice: "Cancelled.", status: :see_other
+  rescue Booker::Failed => error
+    redirect_to link_path(@link), alert: "Google didn't take the cancellation: #{error.message}", status: :see_other
+  end
+
+  private
+
+  def set_link
+    @link = Current.user.booking_links.find_by!(token: params[:token])
+  end
+
+  def link_params
+    params.expect(booking_link: %i[title duration_minutes notes guest_name guest_email opens_on closes_on meet calendar_id]).tap do |p|
+      p[:calendar_id] = nil unless Current.user.calendars.writable.exists?(id: p[:calendar_id])
+    end
+  end
+end

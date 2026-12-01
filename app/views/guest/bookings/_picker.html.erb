@@ -1,0 +1,38 @@
+<%= form_with url: request.path, method: :get, class: "tzline", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+  <label for="tz" class="row" style="--gap: 6px"><%= icon(:globe) %> <%= t("guest.your_time") %></label>
+  <select id="tz" name="tz" data-action="autosubmit#submit"><%= zone_options %></select>
+  <% if @day %><input type="hidden" name="day" value="<%= @day.iso8601 %>"><% end %>
+<% end %>
+
+<% if @days_with_slots.values.all?(&:empty?) %>
+  <div class="panel"><%= t("guest.no_times", name: owner_first_name) %></div>
+<% else %>
+  <section class="stack" style="--gap: 10px" aria-labelledby="days-h">
+    <h2 id="days-h" class="label"><%= t("guest.pick_day") %></h2>
+    <nav class="days" aria-labelledby="days-h">
+      <% @days_with_slots.each do |day, slots| %>
+        <% if slots.empty? %>
+          <span class="day day--none" aria-label="<%= l(day, format: :guest_day) %> — <%= t("guest.none_that_day") %>"><span class="day__dow"><%= l(day, format: :guest_dow) %></span><span class="day__num"><%= day.day %></span></span>
+        <% else %>
+          <%= link_to url_for(request.query_parameters.except("tz").merge(day: day.iso8601)), class: "day", "aria-current": (day == @day).to_s, "aria-label": l(day, format: :guest_day), data: { turbo_action: "replace" } do %>
+            <span class="day__dow"><%= l(day, format: :guest_dow) %></span><span class="day__num"><%= day.day %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </nav>
+  </section>
+
+  <% if @day %>
+    <section class="stack" style="--gap: 10px" aria-labelledby="slots-h">
+      <h2 id="slots-h" class="label"><%= l(@day, format: :guest_day) %></h2>
+      <div class="slots">
+        <% @days_with_slots[@day].each do |slot| %>
+          <%= link_to guest_booking_confirm_path(@link, start: slot.iso8601, move: (1 if @moving)), class: "slot" do %>
+            <span><%= guest_time(slot) %></span>
+            <% if owner_differs?(slot) %><small><%= t("guest.owner_time", time: hm(slot, owner.zone), name: owner_first_name) %></small><% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+<% end %>

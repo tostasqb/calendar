@@ -1,0 +1,22 @@
+# Dev/test reach the compose `db` service through POSTGRES_* (compose.yml).
+# Production reads DATABASE_URL from .env.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV["POSTGRES_HOST"] %>
+  port: <%= ENV["POSTGRES_PORT"] %>
+  username: <%= ENV["POSTGRES_USER"] %>
+  password: <%= ENV["POSTGRES_PASSWORD"] %>
+
+development:
+  <<: *default
+  database: calendar_development
+
+test:
+  <<: *default
+  database: calendar_test<%= ENV["TEST_DB_SUFFIX"] %>
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>

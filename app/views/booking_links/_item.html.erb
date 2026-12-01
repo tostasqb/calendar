@@ -1,0 +1,15 @@
+<%= link_to link_path(link), class: "link-item" do %>
+  <span class="link-item__main">
+    <span class="link-item__title"><%= link.title %></span>
+    <span class="subtle">
+      <%= duration_label(link.duration_minutes) %>
+      <% if link.booked? %> · <%= l(link.starts_at, format: "%a %-d %b, %H:%M") %> · <%= link.guest_name %>
+      <% elsif link.open? %> · until <%= l(link.closes_on, format: "%a %-d %b") %><%= " · for #{link.guest_name}" if link.guest_name.present? %><% end %>
+    </span>
+  </span>
+  <% if link.booked? && !link.past? %><span class="chip chip--ok">Booked</span>
+  <% elsif link.booked? %><span class="chip">Done</span>
+  <% elsif link.cancelled? %><span class="chip">Cancelled</span>
+  <% elsif link.expired? %><span class="chip chip--warn">Window passed</span>
+  <% else %><span class="chip chip--accent">Waiting</span><% end %>
+<% end %>

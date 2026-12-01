@@ -1,0 +1,54 @@
+<% content_for :title, "#{@link.title} · Calendar" %>
+<% url = guest_booking_url(@link) %>
+<% greeting = @link.guest_name.present? ? "Hi #{@link.guest_name.split.first}" : "Hi" %>
+<% message = "#{greeting}, pick a time that works for you for “#{@link.title}” (#{duration_label(@link.duration_minutes)}): #{url}" %>
+<main class="page">
+  <div class="page__narrow" style="max-width: 640px">
+    <div class="stack" style="--gap: 6px">
+      <%= link_to "← Booking links", links_path, class: "subtle" %>
+      <h1 class="page__title"><%= @link.title %></h1>
+    </div>
+
+    <% if @link.open? && !@link.expired? %>
+      <section class="ready" data-controller="clipboard" data-clipboard-text-value="<%= url %>" aria-labelledby="ready-h">
+        <h2 id="ready-h" class="eyebrow">Link ready</h2>
+        <p class="ready__url"><%= url %></p>
+        <div class="row">
+          <button type="button" class="btn btn--primary" data-action="clipboard#copy"><%= icon(:copy) %> <span data-clipboard-target="label">Copy link</span></button>
+          <%= link_to "mailto:#{@link.guest_email}?#{{ subject: @link.title, body: message }.to_query.gsub("+", "%20")}", class: "btn" do %><%= icon(:mail) %> Email<% end %>
+          <%= link_to "https://wa.me/?#{{ text: message }.to_query}", class: "btn", target: "_blank", rel: "noopener" do %><%= icon(:chat) %> WhatsApp<% end %>
+          <%= link_to "Preview", url, class: "btn", target: "_blank", rel: "noopener" %>
+        </div>
+      </section>
+    <% end %>
+
+    <dl class="facts">
+      <div><dt>Status</dt><dd>
+        <% if @link.booked? %><span class="chip chip--ok">Booked</span>
+        <% elsif @link.cancelled? %><span class="chip">Cancelled</span>
+        <% elsif @link.expired? %><span class="chip chip--warn">Window passed</span>
+        <% else %><span class="chip chip--accent">Waiting for them to pick</span><% end %>
+      </dd></div>
+      <div><dt>Length</dt><dd><%= duration_label(@link.duration_minutes) %><%= " · Google Meet" if @link.meet %></dd></div>
+      <% if @link.booked? %>
+        <div><dt>When</dt><dd><strong><%= l(@link.starts_at, format: "%A %-d %B, %H:%M") %>–<%= hm(@link.ends_at) %></strong>
+          <% if @link.guest_time_zone.present? && (gz = ActiveSupport::TimeZone[@link.guest_time_zone]) && gz.utc_offset != Time.zone.utc_offset %>
+            <span class="subtle"><%= hm(@link.starts_at, gz) %> for them (<%= gz.tzinfo.friendly_identifier(true) %>)</span>
+          <% end %></dd></div>
+        <div><dt>With</dt><dd><%= @link.guest_name %><span class="subtle"><%= @link.guest_email %></span></dd></div>
+        <% if @link.guest_message.present? %><div><dt>They wrote</dt><dd><%= simple_format(@link.guest_message) %></dd></div><% end %>
+        <% if @link.meet_url %><div><dt>Meet</dt><dd><%= link_to @link.meet_url, @link.meet_url, target: "_blank", rel: "noopener" %></dd></div><% end %>
+      <% else %>
+        <div><dt>Window</dt><dd><%= l(@link.opens_on, format: "%a %-d %b") %> – <%= l(@link.closes_on, format: "%a %-d %b") %></dd></div>
+        <% if @link.guest_name.present? || @link.guest_email.present? %><div><dt>For</dt><dd><%= @link.guest_name %><span class="subtle"><%= @link.guest_email %></span></dd></div><% end %>
+      <% end %>
+      <% if @link.notes.present? %><div><dt>Your note</dt><dd><%= simple_format(@link.notes) %></dd></div><% end %>
+      <div><dt>Goes in</dt><dd><%= @link.target_calendar&.name || "— connect a Google account" %></dd></div>
+    </dl>
+
+    <% unless @link.cancelled? || @link.past? %>
+      <%= button_to (@link.booked? ? "Cancel the call" : "Turn this link off"), link_path(@link), method: :delete, class: "btn btn--danger",
+            form: { data: { turbo_confirm: @link.booked? ? "Cancel the call? Google tells #{@link.guest_name}." : "Turn this link off?" } } %>
+    <% end %>
+  </div>
+</main>

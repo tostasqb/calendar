@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <title><%= content_for(:title) || t("guest.title", name: owner.display_name) %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">
+    <%= csrf_meta_tags %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body data-controller="timezone">
+    <main class="guest">
+      <div class="guest__top">
+        <span class="brand__mark" aria-hidden="true"><%= owner.initials %></span>
+        <nav class="langs" aria-label="<%= t("guest.language") %>">
+          <% GuestLocale::SPOKEN.each do |code| %>
+            <%= link_to code.upcase, url_for(request.query_parameters.merge(lang: code)), "aria-current": (I18n.locale.to_s == code).to_s, lang: code %>
+          <% end %>
+        </nav>
+      </div>
+      <% flash.each do |kind, message| %><p class="flash flash--<%= kind %>" role="status"><%= message %></p><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

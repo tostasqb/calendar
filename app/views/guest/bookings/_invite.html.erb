@@ -1,0 +1,9 @@
+<section class="invite" aria-labelledby="invite-title">
+  <span class="invite__from"><%= t("guest.invited", name: owner.display_name) %></span>
+  <h1 id="invite-title" class="invite__title"><%= @link.title %></h1>
+  <div class="invite__meta">
+    <span><%= icon(:clock, size: 15) %> <%= duration_label(@link.duration_minutes) %></span>
+    <% if @link.meet %><span><%= icon(:video, size: 15) %> <%= t("guest.meet") %></span><% end %>
+  </div>
+  <% if @link.notes.present? %><p class="invite__note"><%= @link.notes %></p><% end %>
+</section>

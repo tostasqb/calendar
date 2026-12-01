@@ -1,0 +1,10 @@
+{
+  "name": "calendar",
+  "dockerComposeFile": "../compose.yml",
+  "service": "web",
+  "workspaceFolder": "/workspace",
+  "overrideCommand": true,
+  "forwardPorts": [3400, 55435],
+  "postCreateCommand": "bundle install",
+  "customizations": { "vscode": { "extensions": ["Shopify.ruby-lsp"] } }
+}
