@@ -40,7 +40,17 @@
             <tbody>
               <% account.calendars.sort_by { [ it.primary ? 0 : 1, it.name ] }.each do |calendar| %>
                 <tr>
-                  <th scope="row"><span class="row" style="<%= cal_style(calendar) %>"><span class="dot"></span><%= calendar.name %></span></th>
+                  <th scope="row">
+                    <span class="row" style="--gap: 8px">
+                      <%= form_with model: calendar, url: settings_calendar_path(calendar), method: :patch, data: { controller: "autosubmit" }, class: "swatch" do |f| %>
+                        <%= f.color_field :custom_color, value: calendar.display_color, "aria-label": "Colour: #{calendar.name}", data: { action: "change->autosubmit#submit" } %>
+                      <% end %>
+                      <%= calendar.name %>
+                      <% if calendar.custom_color.present? %>
+                        <%= button_to "reset", settings_calendar_path(calendar), method: :patch, params: { calendar: { custom_color: "" } }, class: "linkish subtle", title: "Back to Google's colour" %>
+                      <% end %>
+                    </span>
+                  </th>
                   <% { shown: "Show", blocks: "Closes slots", all_day_blocks: "All-day closes the day", notify: "Alerts me" }.each do |switch, label| %>
                     <td data-label="<%= label %>">
                       <%= form_with model: calendar, url: settings_calendar_path(calendar), method: :patch, data: { controller: "autosubmit" } do |f| %>

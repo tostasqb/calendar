@@ -16,5 +16,10 @@ class Calendar < ApplicationRecord
 
   def writable? = access_role.in?(WRITABLE_ROLES)
   def holidays? = google_id.include?("#holiday@")
-  def display_color = color.presence || FALLBACK_COLOR
+  HEX = /\A#\h{6}\z/
+
+  validates :custom_color, format: { with: HEX }, allow_nil: true
+
+  # His colour if he picked one (Settings › Calendars), else Google's.
+  def display_color = custom_color.presence || color.presence || FALLBACK_COLOR
 end

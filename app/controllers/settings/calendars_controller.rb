@@ -8,7 +8,9 @@ class Settings::CalendarsController < ApplicationController
 
   def update
     calendar = Current.user.calendars.find(params[:id])
-    calendar.update!(params.expect(calendar: %i[shown blocks all_day_blocks notify]))
+    attrs = params.expect(calendar: %i[shown blocks all_day_blocks notify custom_color])
+    attrs[:custom_color] = attrs[:custom_color].to_s.downcase.presence if attrs.key?(:custom_color) # "" = back to Google's
+    calendar.update!(attrs)
     redirect_back_or_to settings_calendars_path, status: :see_other
   end
 
