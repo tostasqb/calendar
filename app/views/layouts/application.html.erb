@@ -21,7 +21,7 @@
   <body data-controller="pwa">
     <% unread = Current.user&.alerts&.unread&.where&.not(kind: "test")&.count.to_i %>
     <header class="topbar">
-      <%= link_to calendar_path, class: "brand" do %><img src="/icon.svg" alt="" width="30" height="30" class="brand__icon"><span>calendar</span><% end %>
+      <%= link_to calendar_path, class: "brand" do %><img src="/icon.svg?v=2" alt="" width="30" height="30" class="brand__icon"><span>calendar</span><% end %>
       <nav class="nav" aria-label="Main">
         <%= nav_link "Calendar", calendar_path, current: calendar_screen? %>
         <%= nav_link "Links", links_path, current: controller_name == "booking_links" %>
