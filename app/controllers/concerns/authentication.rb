@@ -1,5 +1,5 @@
-# Passwordless sessions in the Rails 8 generator's shape, as in verniz, with
-# Google instead of an emailed code. The cookie lasts a year.
+# Passwordless sessions in the Rails 8 generator's shape, with Google
+# instead of a password. The cookie lasts a year.
 module Authentication
   extend ActiveSupport::Concern
 

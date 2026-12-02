@@ -9,10 +9,10 @@ gem "puma", ">= 7.0"
 gem "bootsnap", require: false
 
 # json 3.0 dropped the positional options hash ActiveSupport 8.1.3 still
-# passes to JSON.parse (verniz pins it for the same reason).
+# passes to JSON.parse.
 gem "json", "~> 2.20"
 
-# Hotwire via importmap, no Node — the verniz stack.
+# Hotwire via importmap, no Node.
 gem "importmap-rails"
 gem "turbo-rails"
 gem "stimulus-rails"
@@ -20,7 +20,7 @@ gem "stimulus-rails"
 # Jobs in Postgres, run inside Puma: calendar sync every few minutes.
 gem "solid_queue", "~> 1.2"
 
-# Secrets from a git-ignored .env, never Rails credentials (as in verniz).
+# Secrets from a git-ignored .env, never Rails credentials.
 gem "dotenv-rails"
 
 # Sign in with Google, and connecting each further Google account, are the
@@ -48,7 +48,7 @@ end
 
 group :development do
   gem "web-console"
-  # Deploy, as in verniz: plain Capistrano + rails (assets/migrations) + rbenv.
+  # Deploy: plain Capistrano + rails (assets/migrations) + rbenv.
   # Puma is a host systemd service restarted by a sudo task
   # (lib/capistrano/tasks/calendar.rake); provisioning is Ansible (deploy/ansible).
   gem "capistrano", "~> 3.19", require: false

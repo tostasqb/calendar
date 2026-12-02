@@ -3,7 +3,7 @@
 #   Availability.new(user, date).slots_for(45)   # => [Time, …]
 #   Availability.new(user, date).free_windows    # => [Window, …]
 #
-# The rules, which the specs pin down (adapted from verniz's Availability):
+# The rules, which the specs pin down:
 # - The day is his working hours for that weekday (User#hours_on); none means
 #   nothing is offered.
 # - Busy is every event that blocks (Event#blocks?: timed events in blocking

@@ -11,11 +11,12 @@ a session and update it (newest first) at the end of meaningful work.
 A one-person app: every Google calendar the owner has in one week, and
 **personal booking links**. The owner already knows what a call is about and
 how long it is; the guest only picks a time that suits them and confirms.
-This repo is public: no secrets, server details or personal data in it
-(those live in `.env` and the git-ignored `docs/private/`). Owner UI in English; the guest's
+This repo is public and stands on its own: no secrets, server details,
+personal data, or names of other projects or the server it runs on (those
+live in `.env` and the git-ignored `docs/private/`). Owner UI in English; the guest's
 pages in English, Portuguese or Spanish (from the browser, or ?lang=).
 
-## Tech choices (copied from verniz on purpose)
+## Tech choices
 
 - Ruby 4.0.5 (devcontainer only), Rails 8.1.3, PostgreSQL 18.4, Hotwire via
   importmap, Propshaft, no Node. Solid Queue in the primary database, inside
@@ -24,11 +25,12 @@ pages in English, Portuguese or Spanish (from the browser, or ?lang=).
   API through a small Faraday client (`GoogleCalendar::Client`), stubbed with
   WebMock in specs. Nothing in tests or dev talks to Google unless an account
   has tokens.
-- **Departure from verniz:** the week grid sets geometry as CSS custom
+- **Inline styles, one exception:** the week grid sets geometry as CSS custom
   properties in `style=` (`--top`, `--len`, `--col`, `--cal`). Only geometry
   and calendar colours, never other styling; everything else is in
   `app/assets/stylesheets/*.css` with tokens in `1_tokens.css`.
-- **Never set `RAILS_ENV` in `compose.yml`** (verniz, 2026-10-02).
+- **Never set `RAILS_ENV` in `compose.yml`**: the suite would run against
+  the dev database.
 - Restart the dev server after a migration or a new `app/` folder.
 
 ## Ports
@@ -47,7 +49,7 @@ docker compose -p calendar exec web bash -lc 'bundle exec rubocop'   # -a fixes 
 
 ## Code style
 
-As in verniz: comments say why; the logic that *is* the product
+Comments say why; the logic that *is* the product
 (`Availability`, `Booker`, `CalendarSync`) is plain Ruby with exhaustive
 specs; RuboCop omakase, no offenses committed; verify UI in a real browser.
 

@@ -1,10 +1,10 @@
 # AI follow-up (newest first)
 
-## 2026-12-02 — live at calendar.hugobento.com
+## 2026-12-02 — live in production
 
-- deploy/ (Ansible + Capistrano, as verniz) committed; real values in
-  git-ignored files, instance notes in docs/private/ops.md. Two deploys,
-  joris and verniz 200 before and after.
+- deploy/ (Ansible + Capistrano) committed; real values in git-ignored
+  files, instance notes in docs/private/ops.md. Two deploys; the box's
+  other sites stayed up throughout.
 - Next: Hugo connects his accounts in production (fresh DB, separate
   encryption keys from dev). No backups yet (see ops notes).
 

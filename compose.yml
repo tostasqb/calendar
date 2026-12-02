@@ -1,6 +1,5 @@
 # Dev only. Never set RAILS_ENV here: rails_helper defaults it to test, and a
-# compose-level development silently runs the suite against the dev database
-# (verniz learned this on 2026-10-02).
+# compose-level development silently runs the suite against the dev database.
 services:
   web:
     build:

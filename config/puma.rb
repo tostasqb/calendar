@@ -41,5 +41,5 @@ plugin :tmp_restart
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
 
 # Solid Queue's supervisor runs inside Puma, so production needs no separate
-# jobs service (as in verniz).
+# jobs service.
 plugin :solid_queue
