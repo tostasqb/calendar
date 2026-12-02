@@ -35,7 +35,9 @@ class SyncAlerts
         say "added", "added:#{series(event)}", "New on #{event.calendar.name}: #{title(event)}", "#{when_label(event)}#{repeats(event)}", event
       end
     elsif !event.mine && moved
-      say "moved", "moved:#{event.google_id}:#{event.starts_at.to_i}", "Moved: #{title(event)}", "Now #{when_label(event)}", event
+      # A moved series changes every instance at once: one alert a day for it.
+      key = event.recurring_event_id ? "moved:#{event.recurring_event_id}:#{Date.current}" : "moved:#{event.google_id}:#{event.starts_at.to_i}"
+      say "moved", key, "Moved: #{title(event)}", "Now #{when_label(event)}#{repeats(event)}", event
     elsif event.mine
       replies(event, before)
     end
@@ -55,11 +57,11 @@ class SyncAlerts
   def replies(event, before)
     was = Array(before&.dig("attendees")).to_h { [ it["email"], it["responseStatus"] ] }
     event.attendees.each do |person|
-      next if person["self"] || person["organizer"]
+      next if person["organizer"] || mine?(person["email"])
       status = person["responseStatus"]
       next unless status.in?(%w[accepted declined tentative]) && was[person["email"]] != status
       name = person["displayName"].presence || person["email"]
-      say "reply", "reply:#{event.google_id}:#{person["email"]}:#{status}", "#{name} #{REPLIES.fetch(status)}: #{title(event)}", when_label(event), event
+      say "reply", "reply:#{series(event)}:#{person["email"]}:#{status}", "#{name} #{REPLIES.fetch(status)}: #{title(event)}", when_label(event), event
     end
   end
 
@@ -78,7 +80,7 @@ class SyncAlerts
   def conflicts(event)
     return unless event.blocks? && !event.all_day
     user.booking_links.booked.where("starts_at < ? AND ends_at > ?", event.ends_at, event.starts_at)
-      .where.not(google_event_id: event.google_id).find_each do |link|
+      .where("google_event_id IS DISTINCT FROM ?", event.google_id).find_each do |link|
       say "conflict", "conflict:#{event.google_id}:#{link.id}:#{event.starts_at.to_i}",
         "Clash: #{title(event)} is on top of your call with #{link.guest_name.presence || "your guest"}",
         "#{link.title}, #{when_label(link)}", event
@@ -88,6 +90,9 @@ class SyncAlerts
   def say(kind, key, title, body, event)
     Alert.notify(user, kind, key:, title:, body:, url: event_path(event.google_id))
   end
+
+  def mine?(email) = email.to_s.downcase.in?(my_emails)
+  def my_emails = @my_emails ||= user.google_accounts.pluck(:email).map(&:downcase)
 
   def series(event) = event.recurring_event_id || event.google_id
   def repeats(event) = event.recurring_event_id ? " · repeats" : ""

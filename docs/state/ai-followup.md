@@ -15,6 +15,15 @@ on purpose (events live in Google).
   clashes with booked calls; incremental syncs only); /alerts, bell,
   Settings › Notifications, per-calendar "Alerts me"; /e/:google_id event
   page with RSVP. Migration re-syncs every calendar in full once.
+- First pr-review (fresh agent) on 2623e72: verdict hold. Fixed: series
+  moves/replies alert once per series; "mine"/invited judged by his own
+  addresses (Google's `self` is the calendar owner); all-day events don't
+  use timed default reminders; device panel survives morphs; bell not
+  prefetched; clash check handles NULL google_event_id. Deferred: moving a
+  booked call to another calendar in Google probably arrives as "cancelled"
+  in the old one and cancels the link (needs a cross-account check after
+  the sync). Rejected: a guest reschedule racing a sync reverts the link
+  until the next sync (self-heals in ≤ 5 min).
 - Next (C): Today screen, create/edit/delete events + "schedule a call",
   Day/Month, settings pages. Production needs its own VAPID pair in
   group_vars/all.yml, then `--tags env` and a deploy.

@@ -99,8 +99,11 @@ class CalendarSync
     alerts.changed(event, before) if alerting
   end
 
+  # Google's "self" means the owner of the calendar this copy sits on, which
+  # for a calendar someone shared with him is them. So he is only ever
+  # recognised by his own accounts' addresses.
   def details(item)
-    me = Array(item["attendees"]).find { it["self"] }
+    me = Array(item["attendees"]).find { it["email"].to_s.downcase.in?(my_emails) }
     {
       title: item["summary"], status: item["status"] || "confirmed",
       # An invitation he declined doesn't take his time, like a "Free" one.
@@ -111,7 +114,7 @@ class CalendarSync
       organizer_email: item.dig("organizer", "email"), organizer_name: item.dig("organizer", "displayName"),
       creator_email: item.dig("creator", "email"),
       mine: mine?(item),
-      response_status: (me["responseStatus"] if me && !item.dig("organizer", "self")),
+      response_status: (me["responseStatus"] if me && !mine?(item)),
       attendees: Array(item["attendees"]).map { it.slice("email", "displayName", "responseStatus", "self", "organizer") },
       reminders: (popup_minutes(item.dig("reminders", "overrides")) if item.dig("reminders", "useDefault") == false),
       recurring_event_id: item["recurringEventId"]
@@ -121,7 +124,6 @@ class CalendarSync
   # He made it or organises it, from any of his accounts. Otherwise someone
   # else did: an invitation, or an event someone added to a shared calendar.
   def mine?(item)
-    return true if item.dig("organizer", "self") || item.dig("creator", "self")
     emails = [ item.dig("organizer", "email"), item.dig("creator", "email") ].compact.map(&:downcase)
     emails.empty? || emails.intersect?(my_emails)
   end

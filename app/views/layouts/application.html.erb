@@ -30,7 +30,7 @@
       </nav>
       <span class="spacer"></span>
       <% unread = Current.user&.alerts&.unread&.where&.not(kind: "test")&.count.to_i %>
-      <%= link_to alerts_path, class: "btn btn--ghost btn--icon bell", "aria-label": "Notifications#{" (#{unread} new)" if unread.positive?}" do %>
+      <%= link_to alerts_path, class: "btn btn--ghost btn--icon bell", data: { turbo_prefetch: false }, "aria-label": "Notifications#{" (#{unread} new)" if unread.positive?}" do %>
         <%= icon(:bell, size: 20) %><% if unread.positive? %><span class="bell__count"><%= unread > 9 ? "9+" : unread %></span><% end %>
       <% end %>
       <%= link_to new_link_path, class: "btn btn--primary" do %><%= icon(:plus, stroke: 2.4) %> New<span class="wide-only"> booking</span> link<% end %>

@@ -33,4 +33,8 @@ app_env:
   OWNER_EMAILS: CHANGE-ME@example.com
   GOOGLE_CLIENT_ID: CHANGE-ME.apps.googleusercontent.com
   GOOGLE_CLIENT_SECRET: CHANGE-ME
+  # Notifications (Web Push). A pair from:
+  #   bin/rails runner 'k = WebPush.generate_key; puts k.public_key, k.private_key'
+  VAPID_PUBLIC_KEY: CHANGE-ME
+  VAPID_PRIVATE_KEY: CHANGE-ME
   # CONTACT_EMAIL: shown on /privacy and /terms (defaults to the owner's)

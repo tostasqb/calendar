@@ -12,6 +12,7 @@ class EventsController < ApplicationController
 
   def show
     @link = @event.booking_link
+    @my_emails = Current.user.google_accounts.pluck(:email).map(&:downcase)
   end
 
   # His answer to an invitation, written to Google on the copy he was invited
@@ -21,7 +22,8 @@ class EventsController < ApplicationController
     return head :unprocessable_content unless answer.in?(ANSWERS) && @event.invitation?
 
     calendar = @event.calendar
-    attendees = @event.attendees.map { it["self"] ? it.merge("responseStatus" => answer) : it }
+    mine = Current.user.google_accounts.pluck(:email).map(&:downcase)
+    attendees = @event.attendees.map { it["email"].to_s.downcase.in?(mine) ? it.merge("responseStatus" => answer) : it }
     if calendar.google_account.connected?
       calendar.google_account.client.patch_event(calendar.google_id, @event.google_id, { attendees: attendees.map { it.slice("email", "responseStatus", "displayName") } })
     end

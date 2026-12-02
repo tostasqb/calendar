@@ -7,17 +7,18 @@ class Event < ApplicationRecord
   scope :live, -> { where.not(status: "cancelled") }
   scope :overlapping, ->(from, to) { where("events.starts_at < ? AND events.ends_at > ?", to, from) }
 
-  # The rule the owner should be able to state: timed events block; all-day ones
-  # only when their calendar says so; "Free" events and hidden-from-booking
-  # calendars never do.
   # Minutes before the start to remind him: the event's own, else its
-  # calendar's defaults (Google's "useDefault").
-  def reminder_minutes = (reminders || calendar.default_reminders).map(&:to_i).uniq
+  # calendar's defaults (Google's "useDefault"). Those defaults are for timed
+  # events: an all-day event only reminds with reminders of its own.
+  def reminder_minutes = (reminders || (all_day ? [] : calendar.default_reminders)).map(&:to_i).uniq
 
   def invitation? = !mine && response_status.present?
   def declined? = response_status == "declined"
   def organizer_label = organizer_name.presence || organizer_email
 
+  # The rule the owner should be able to state: timed events block; all-day ones
+  # only when their calendar says so; "Free" events and hidden-from-booking
+  # calendars never do.
   def blocks?
     return false if transparent || status == "cancelled" || !calendar.blocks
     !all_day || calendar.all_day_blocks

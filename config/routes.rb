@@ -10,7 +10,6 @@ Rails.application.routes.draw do
   get "e/:google_id", to: "events#show", as: :event, constraints: { google_id: %r{[^/]+} }
   patch "e/:google_id/reply", to: "events#reply", as: :event_reply, constraints: { google_id: %r{[^/]+} }
   get "alerts", to: "alerts#index"
-  post "alerts/read", to: "alerts#read", as: :read_alerts
 
   get "privacy", to: "pages#privacy"
   get "terms", to: "pages#terms"

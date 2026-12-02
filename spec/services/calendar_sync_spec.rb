@@ -23,7 +23,7 @@ RSpec.describe CalendarSync do
     stub_events([
       { "id" => "e1", "summary" => "Accountant", "start" => { "dateTime" => "2026-12-02T11:00:00Z" }, "end" => { "dateTime" => "2026-12-02T12:00:00Z" }, "htmlLink" => "https://g/e1" },
       { "id" => "e2", "summary" => "Lunch", "transparency" => "transparent", "start" => { "dateTime" => "2026-12-02T13:00:00Z" }, "end" => { "dateTime" => "2026-12-02T14:00:00Z" } },
-      { "id" => "e3", "summary" => "Declined", "attendees" => [ { "self" => true, "responseStatus" => "declined" } ],
+      { "id" => "e3", "summary" => "Declined", "attendees" => [ { "email" => account.email, "self" => true, "responseStatus" => "declined" } ],
         "start" => { "dateTime" => "2026-12-02T15:00:00Z" }, "end" => { "dateTime" => "2026-12-02T16:00:00Z" } }
     ])
 

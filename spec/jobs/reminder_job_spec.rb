@@ -10,6 +10,12 @@ RSpec.describe ReminderJob do
     expect(user.alerts.sole).to have_attributes(kind: "reminder", title: "Accountant at 10:08", body: "In 10 min · Business")
   end
 
+  it "gives all-day events no timed defaults, only their own reminders" do
+    create(:event, calendar:, title: "Holiday", all_day: true, starts_at: Time.zone.local(2026, 12, 1, 10, 5), ends_at: Time.zone.local(2026, 12, 2))
+    described_class.perform_now
+    expect(user.alerts).to be_empty
+  end
+
   it "uses the event's own minutes, and skips what's declined, not due yet, or long missed" do
     create(:event, calendar:, title: "Own", reminders: [ 60 ], starts_at: 59.minutes.from_now, ends_at: 2.hours.from_now)
     create(:event, calendar:, title: "Declined", response_status: "declined", starts_at: 5.minutes.from_now, ends_at: 1.hour.from_now)

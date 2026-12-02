@@ -8,7 +8,9 @@
     </div>
 
     <% if PushKeys.configured? %>
-      <section class="panel stack" style="--gap: 10px" aria-labelledby="device-h"
+      <%# Permanent: saving a switch morphs this page, which would put back the
+          server's "Checking…" over the state push_controller drew. %>
+      <section id="push-device" data-turbo-permanent class="panel stack" style="--gap: 10px" aria-labelledby="device-h"
         data-controller="push" data-push-key-value="<%= PushKeys.public_key %>" data-push-url-value="<%= settings_push_subscription_path %>">
         <h2 id="device-h" class="eyebrow">This device</h2>
         <p data-push-target="when" data-push-states="checking">Checking…</p>

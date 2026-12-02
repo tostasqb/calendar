@@ -64,6 +64,23 @@ specs; RuboCop omakase, no offenses committed; verify UI in a real browser.
   (`DEPLOY_HOST` comes from the local `.env`). Roll back with
   `cap production deploy:rollback`; logs with `cap production logs:tail`.
 
+## Features list
+
+The README's **Features** section is the public list of what the app does,
+with **Planned** under it. When a feature ships, move it up (or add it) in
+the same commit; never list what isn't built as if it were.
+
+## Sub-review — after each milestone
+
+The skill `pr-review` (`.claude/skills/pr-review`). **At the end of each
+milestone, run it in a fresh subagent** — standing practice, not on request.
+
+- **A fresh agent, not a fork.** A fork inherits the assumptions that produced
+  the code.
+- **The review reports; it doesn't fix.** Findings get reassessed, and only
+  the ones that survive get applied.
+- **Say what it found** in the handoff, including what was rejected and why.
+
 ## Approvals (ask every time)
 
 - Never `git commit` / `git push` without explicit approval for that action.

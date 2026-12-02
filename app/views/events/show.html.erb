@@ -43,6 +43,7 @@
     <% if e.invitation? %>
       <section class="panel stack" style="--gap: 10px" aria-labelledby="rsvp-h">
         <h2 id="rsvp-h" class="eyebrow"><%= e.organizer_label %> invited you · going?</h2>
+        <% if e.recurring_event_id %><span class="subtle">It repeats: your answer here is for this date only. Answer the whole series in Google Calendar.</span><% end %>
         <div class="rsvp">
           <% { "accepted" => "Yes", "tentative" => "Maybe", "declined" => "No" }.each do |answer, label| %>
             <%= button_to label, event_reply_path(e.google_id), method: :patch, params: { answer: },
@@ -75,7 +76,7 @@
           <% e.attendees.each do |person| %>
             <li>
               <span class="avatar avatar--sm"><%= (person["displayName"].presence || person["email"]).to_s.first.upcase %></span>
-              <span class="spacer"><%= person["displayName"].presence || person["email"] %><%= " (you)" if person["self"] %><%= " · organiser" if person["organizer"] %></span>
+              <span class="spacer"><%= person["displayName"].presence || person["email"] %><%= " (you)" if person["email"].to_s.downcase.in?(@my_emails) %><%= " · organiser" if person["organizer"] %></span>
               <span class="subtle"><%= { "accepted" => "going", "declined" => "not going", "tentative" => "maybe", "needsAction" => "hasn't answered" }[person["responseStatus"]] %></span>
             </li>
           <% end %>

@@ -5,9 +5,4 @@ class AlertsController < ApplicationController
     @alerts = Current.user.alerts.recent.where.not(kind: "test").limit(100).to_a
     Current.user.alerts.unread.update_all(read_at: Time.current)
   end
-
-  def read
-    Current.user.alerts.unread.update_all(read_at: Time.current)
-    redirect_back_or_to alerts_path, status: :see_other
-  end
 end

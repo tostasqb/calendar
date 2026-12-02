@@ -38,6 +38,20 @@ RSpec.describe SyncAlerts do
     expect(user.alerts.order(:id).pluck(:kind, :title)).to eq([ [ "added", "New on Business: Planning" ], [ "moved", "Moved: Planning" ], [ "cancelled", "Cancelled: Planning" ] ])
   end
 
+  it "says a moved series once, and replies to a series once" do
+    series = ->(start) { [ 3, 10 ].map { item("s_#{it}", "recurringEventId" => "s", "start" => { "dateTime" => "2026-12-#{format("%02d", it)}T#{start}:00:00Z" }, "end" => { "dateTime" => "2026-12-#{format("%02d", it)}T#{start.to_i + 1}:00:00Z" }) } }
+    sync(*series.("15"))
+    sync(*series.("17"))
+    expect(user.alerts.where(kind: "moved").sole.body).to end_with("· repeats")
+  end
+
+  it "doesn't take someone else's shared calendar for his invitations" do
+    theirs = invited.merge("attendees" => [ { "email" => "irina@example.com", "self" => true, "responseStatus" => "needsAction" } ])
+    sync(item("hers", **theirs))
+    expect(calendar.events.sole).to have_attributes(response_status: nil, invitation?: false)
+    expect(user.alerts.sole.kind).to eq("added")
+  end
+
   it "stays quiet about his own events, but passes on replies to them" do
     mine = { "organizer" => { "email" => "me@example.com", "self" => true }, "creator" => { "email" => "me@example.com", "self" => true } }
     sync(item("own", **mine, "attendees" => [ { "email" => "ana@client.com", "displayName" => "Ana", "responseStatus" => "needsAction" } ]))

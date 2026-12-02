@@ -13,20 +13,47 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
 
 [Other screenshots](docs/screenshots/README.md): the guest's side, the phone, settings.
 
-## What it does
+## Features
 
-- **One week, all calendars.** Connect as many Google accounts as you like.
-  For each calendar, choose whether it shows, whether it closes slots, and
-  whether its all-day events close the day (holidays). A second clock shows
-  another time zone beside yours.
-- **Booking links.** Set the title, length, an optional note, the guest's
-  name and email (optional, filled in for them), a window of days, and
-  Google Meet. The guest sees free times in their own time zone, in English,
-  Portuguese or Spanish, and can reschedule or cancel up to 12 hours before.
-- **Honest availability.** Your hours, minus everything that blocks, with a
-  buffer around calls, minimum notice and a daily limit. Before a booking is
-  written, Google's freeBusy is checked again, so a guest never lands on
-  something you added a minute ago.
+**Your calendars, together**
+- Every calendar from several Google accounts in one week. A calendar shared
+  between your accounts, or an invitation that sits in two of them, shows once.
+- Per calendar: show it, let it close booking slots, let its all-day events
+  close the day (holidays), and whether it alerts you.
+- A second clock beside yours (say, Madrid next to Lisbon).
+- On the phone, the week starts today as a list of days.
+- An event page: when (in both zones), where (opens Maps), the Meet link,
+  notes, who's coming and their answers. Answer invitations with
+  Yes / Maybe / No, and Google tells the organiser.
+
+**Booking links**
+- You set the title, length, an optional note, the guest's name and email
+  (optional, filled in for them), a window of days, and Google Meet.
+- The guest sees free times in their own time zone, in English, Portuguese
+  or Spanish, and can reschedule or cancel up to 12 hours before.
+- Honest availability: your hours, minus everything that blocks, with a
+  buffer around calls, minimum notice and a daily limit. Google's freeBusy is
+  checked again just before booking, so nobody lands on something you added
+  a minute ago.
+- Move or delete the booked call in Google and the link follows.
+- Guest pages need no sign-in (the link is the key) and are rate-limited.
+
+**Notifications** (an installable web app with Web Push)
+- A guest booked, moved, cancelled or declined.
+- An invitation came in, or someone answered yours.
+- Someone else added, moved or cancelled an event in a calendar you share.
+- Something landed on top of a booked call.
+- Reminders before events, at the times already set in Google.
+- One switch per kind, one per calendar, and a list of everything you've
+  been told. A repeating event alerts once, not once per week.
+
+**Planned**
+- A Today screen for the phone.
+- Create, edit and delete events, and schedule a call with guests directly.
+- Day and Month views.
+- Profile and default settings for links (video, places).
+- Near-instant sync with Google push channels (today it's every 5 minutes).
+- iCloud and Outlook calendars.
 
 ## Run it locally
 
