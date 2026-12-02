@@ -12,8 +12,17 @@ module ApplicationHelper
     copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
+  }.freeze
+
+  ALERT_ICONS = {
+    "booked" => :link, "rebooked" => :link, "guest_cancelled" => :close, "guest_declined" => :close, "conflict" => :clock,
+    "invitation" => :mail, "reply" => :chat, "added" => :plus, "moved" => :clock, "cancelled" => :close, "reminder" => :bell
   }.freeze
 
   # Stroke icons inline, decorative unless labelled by their button.
@@ -39,6 +48,24 @@ module ApplicationHelper
     color = calendar.display_color.match?(/\A#\h{6}\z/) ? calendar.display_color : Calendar::FALLBACK_COLOR
     { "--cal": color }.merge(extra).map { |k, v| "#{k}: #{v}" }.join("; ")
   end
+
+  # "iPhone · Safari", "Mac · Chrome": enough to tell his devices apart.
+  def device_label(agent)
+    agent = agent.to_s
+    device = { /iPhone/ => "iPhone", /iPad/ => "iPad", /Android/ => "Android", /Macintosh/ => "Mac", /Windows/ => "Windows" }.find { agent.match?(it.first) }&.last || "Browser"
+    browser = { /Edg\// => "Edge", /Firefox/ => "Firefox", /Chrome/ => "Chrome", /Safari/ => "Safari" }.find { agent.match?(it.first) }&.last
+    [ device, browser ].compact.join(" · ")
+  end
+
+  # Google keeps notes as light HTML (or plain text from phones). Only a few
+  # tags survive; links open elsewhere; plain text keeps its lines.
+  def event_notes(text)
+    html = text.match?(/<[a-z][\s\S]*>/i) ? text : simple_format(h(text))
+    sanitize(auto_link_urls(html), tags: %w[a b strong i em u br p ul ol li], attributes: %w[href])
+      .gsub("<a ", '<a target="_blank" rel="noopener" ').html_safe
+  end
+
+  def auto_link_urls(html) = html.to_s.gsub(%r{(?<!["'>=])(https?://[^\s<]+)}) { %(<a href="#{$1}">#{$1}</a>) }
 
   def zone_abbr(zone) = zone.tzinfo.abbreviation rescue zone.name
 end

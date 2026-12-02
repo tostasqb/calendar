@@ -1,0 +1,30 @@
+<% content_for :title, "Notifications · Calendar" %>
+<main class="page">
+  <div class="page__narrow" style="max-width: 640px">
+    <div class="row">
+      <h1 class="page__title spacer">Notifications</h1>
+      <%= link_to "Settings", settings_notifications_path, class: "btn btn--ghost" %>
+    </div>
+    <% if @alerts.empty? %>
+      <div class="panel stack" style="--gap: 4px">
+        <strong>Nothing yet</strong>
+        <span class="subtle">Invitations, bookings, changes others make and reminders show up here, and on your phone once notifications are on.</span>
+      </div>
+    <% else %>
+      <ol class="alerts">
+        <% @alerts.each do |alert| %>
+          <li class="alert-item <%= "alert-item--new" unless alert.read_at %>">
+            <%= link_to (alert.url.presence || root_path), class: "alert-item__link" do %>
+              <span class="alert-item__kind" data-kind="<%= alert.kind %>"><%= icon(ApplicationHelper::ALERT_ICONS.fetch(alert.kind, :bell), size: 16) %></span>
+              <span class="stack" style="--gap: 2px">
+                <strong><%= alert.title %></strong>
+                <% if alert.body.present? %><span class="subtle"><%= alert.body %></span><% end %>
+                <span class="subtle"><%= time_ago_in_words(alert.created_at) %> ago</span>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+  </div>
+</main>

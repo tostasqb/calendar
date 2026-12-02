@@ -1,0 +1,90 @@
+<% content_for :title, "#{@event.title.presence || "(no title)"} · Calendar" %>
+<% user = Current.user; second = user.second_zone; e = @event; cal = e.calendar %>
+<main class="page">
+  <article class="page__narrow event-page" style="max-width: 640px; <%= cal_style(cal) %>">
+    <%= link_to week_path(e.starts_at.in_time_zone(user.zone).to_date), class: "back" do %><%= icon(:left, size: 16) %> Week of <%= l(e.starts_at.in_time_zone(user.zone).to_date.beginning_of_week, format: "%-d %b") %><% end %>
+
+    <header class="stack" style="--gap: 6px">
+      <span class="row subtle" style="--gap: 6px"><span class="dot"></span><%= [ cal.name, cal.google_account.email ].uniq.join(" · ") %></span>
+      <h1 class="page__title"><%= e.title.presence || "(no title)" %></h1>
+      <% if e.status == "tentative" || e.declined? %><span class="chip chip--warn"><%= e.declined? ? "You declined" : "Tentative" %></span><% end %>
+    </header>
+
+    <section class="event-facts">
+      <div class="event-fact"><%= icon(:clock) %>
+        <div class="stack" style="--gap: 2px">
+          <% if e.all_day %>
+            <% last = (e.ends_at - 1.second).in_time_zone(user.zone).to_date %>
+            <strong><%= l(e.starts_at.in_time_zone(user.zone).to_date, format: "%A %-d %B") %><%= " – #{l(last, format: "%A %-d %B")}" if last != e.starts_at.in_time_zone(user.zone).to_date %></strong>
+            <span class="subtle">All day</span>
+          <% else %>
+            <strong><%= l(e.starts_at.in_time_zone(user.zone), format: "%A %-d %B") %>, <%= hm(e.starts_at) %>–<%= hm(e.ends_at) %></strong>
+            <span class="subtle"><%= duration_label(((e.ends_at - e.starts_at) / 60).round) %><% if second %> · <%= hm(e.starts_at, second) %>–<%= hm(e.ends_at, second) %> in <%= second.name %><% end %></span>
+          <% end %>
+        </div>
+      </div>
+      <% if e.location.present? %>
+        <div class="event-fact"><%= icon(:pin) %>
+          <%= link_to e.location, "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode(e.location)}", target: "_blank", rel: "noopener" %>
+        </div>
+      <% end %>
+      <% if e.meet_url.present? %>
+        <div class="event-fact"><%= icon(:video) %>
+          <%= link_to e.meet_url, class: "btn btn--primary", target: "_blank", rel: "noopener" do %>Join Google Meet<% end %>
+        </div>
+      <% end %>
+      <% if e.reminder_minutes.any? %>
+        <div class="event-fact"><%= icon(:bell) %>
+          <span class="subtle"><%= e.reminder_minutes.sort.map { it.zero? ? "at the start" : "#{duration_label(it)} before" }.to_sentence %></span>
+        </div>
+      <% end %>
+    </section>
+
+    <% if e.invitation? %>
+      <section class="panel stack" style="--gap: 10px" aria-labelledby="rsvp-h">
+        <h2 id="rsvp-h" class="eyebrow"><%= e.organizer_label %> invited you · going?</h2>
+        <div class="rsvp">
+          <% { "accepted" => "Yes", "tentative" => "Maybe", "declined" => "No" }.each do |answer, label| %>
+            <%= button_to label, event_reply_path(e.google_id), method: :patch, params: { answer: },
+                  class: "btn #{"btn--primary" if e.response_status == answer}", "aria-pressed": (e.response_status == answer).to_s %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <% if @link %>
+      <section class="panel stack" style="--gap: 6px" aria-labelledby="link-h">
+        <h2 id="link-h" class="eyebrow">Booked through your link</h2>
+        <span><strong><%= @link.guest_name %></strong> · <%= mail_to @link.guest_email %><% if @link.guest_time_zone.present? && @link.guest_time_zone != user.zone.tzinfo.name %> · <%= hm(e.starts_at, ActiveSupport::TimeZone[@link.guest_time_zone]) %> for them<% end %></span>
+        <% if @link.guest_message.present? %><p class="quote">“<%= @link.guest_message %>”</p><% end %>
+        <%= link_to "The link", link_path(@link) %>
+      </section>
+    <% end %>
+
+    <% if e.description.present? %>
+      <section class="stack" style="--gap: 6px" aria-labelledby="notes-h">
+        <h2 id="notes-h" class="eyebrow">Notes</h2>
+        <div class="event-notes"><%= event_notes(e.description) %></div>
+      </section>
+    <% end %>
+
+    <% if e.attendees.any? %>
+      <section class="stack" style="--gap: 6px" aria-labelledby="people-h">
+        <h2 id="people-h" class="eyebrow"><%= pluralize(e.attendees.size, "guest") %></h2>
+        <ul class="people">
+          <% e.attendees.each do |person| %>
+            <li>
+              <span class="avatar avatar--sm"><%= (person["displayName"].presence || person["email"]).to_s.first.upcase %></span>
+              <span class="spacer"><%= person["displayName"].presence || person["email"] %><%= " (you)" if person["self"] %><%= " · organiser" if person["organizer"] %></span>
+              <span class="subtle"><%= { "accepted" => "going", "declined" => "not going", "tentative" => "maybe", "needsAction" => "hasn't answered" }[person["responseStatus"]] %></span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <% if e.html_link.present? %>
+      <p><%= link_to e.html_link, target: "_blank", rel: "noopener", class: "btn btn--ghost" do %><%= icon(:external) %> Open in Google Calendar<% end %></p>
+    <% end %>
+  </article>
+</main>

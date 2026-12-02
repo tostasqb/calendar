@@ -1,0 +1,59 @@
+<% content_for :title, "Notifications · Settings" %>
+<main class="page">
+  <div class="page__narrow" style="max-width: 640px">
+    <%= render "settings/nav" %>
+    <div class="stack" style="--gap: 8px">
+      <h1 class="page__title">Notifications</h1>
+      <p class="page__lede">Invitations, changes others make, bookings through your links and reminders before events, on this phone or computer.</p>
+    </div>
+
+    <% if PushKeys.configured? %>
+      <section class="panel stack" style="--gap: 10px" aria-labelledby="device-h"
+        data-controller="push" data-push-key-value="<%= PushKeys.public_key %>" data-push-url-value="<%= settings_push_subscription_path %>">
+        <h2 id="device-h" class="eyebrow">This device</h2>
+        <p data-push-target="when" data-push-states="checking">Checking…</p>
+        <div data-push-target="when" data-push-states="install" hidden class="stack" style="--gap: 6px">
+          <strong>Add it to your Home Screen first</strong>
+          <span class="subtle">On iPhone, notifications only work in the installed app: tap Share, then “Add to Home Screen”, open Calendar from there and come back to this page.</span>
+        </div>
+        <p data-push-target="when" data-push-states="unsupported" hidden class="subtle">This browser can't show notifications.</p>
+        <p data-push-target="when" data-push-states="blocked" hidden class="subtle">Notifications are blocked for this site. Allow them in the browser's or phone's settings, then reload.</p>
+        <div data-push-target="when" data-push-states="off failed" hidden class="row">
+          <button class="btn btn--primary" data-action="push#activate"><%= icon(:bell) %> Turn on notifications</button>
+          <span data-push-target="when" data-push-states="failed" hidden class="subtle">That didn't work. Try again?</span>
+        </div>
+        <p data-push-target="when" data-push-states="working" hidden>Turning on…</p>
+        <div data-push-target="when" data-push-states="on" hidden class="row">
+          <span class="chip chip--ok"><%= icon(:check, size: 12, stroke: 2.6) %> On for this device</span>
+          <%= button_to "Send a test", settings_test_notification_path, class: "btn" %>
+          <button class="btn btn--ghost" data-action="push#deactivate">Turn off here</button>
+        </div>
+      </section>
+    <% else %>
+      <p class="panel subtle">Push isn't set up on this server: it needs VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (see .env.example). The list of notifications still works.</p>
+    <% end %>
+
+    <%= form_with model: @user, url: settings_notifications_path, method: :patch, class: "stack", style: "--gap: 4px", data: { controller: "autosubmit" } do |f| %>
+      <h2 class="eyebrow" style="margin-bottom: 6px">Tell me about</h2>
+      <% { notify_bookings: [ "Bookings", "A guest books, moves, cancels or declines; something lands on top of a booked call." ],
+           notify_invitations: [ "Invitations and replies", "Someone invites you, or answers an invitation you sent." ],
+           notify_changes: [ "Changes by others", "Someone adds, moves or cancels an event in a calendar you share." ],
+           notify_reminders: [ "Reminders", "Before your events, at the times set in Google (per event, or the calendar's default)." ] }.each do |switch, (label, hint)| %>
+        <label class="check check--top">
+          <%= f.check_box switch, data: { action: "autosubmit#submit" } %>
+          <span class="stack" style="--gap: 2px"><strong><%= label %></strong><span class="subtle"><%= hint %></span></span>
+        </label>
+      <% end %>
+      <p class="subtle" style="margin-top: 8px">Which calendars alert you is set per calendar in <%= link_to "Calendars", settings_calendars_path %> (holiday calendars don't, by default).</p>
+    <% end %>
+
+    <% if @devices.any? %>
+      <section class="stack" style="--gap: 6px" aria-labelledby="devices-h">
+        <h2 id="devices-h" class="eyebrow">Devices that get them</h2>
+        <% @devices.each do |device| %>
+          <div class="row subtle"><span><%= device_label(device.user_agent) %></span><span class="spacer"></span><span>since <%= l(device.created_at.to_date, format: "%-d %b") %></span></div>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+</main>

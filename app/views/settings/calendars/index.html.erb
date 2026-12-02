@@ -35,13 +35,13 @@
           <table class="cal-table">
             <thead><tr>
               <th scope="col">Calendar</th><th scope="col">Show</th><th scope="col">Closes slots</th>
-              <th scope="col">All-day closes the day</th><th scope="col">New bookings go here</th>
+              <th scope="col">All-day closes the day</th><th scope="col">Alerts me</th><th scope="col">New bookings go here</th>
             </tr></thead>
             <tbody>
               <% account.calendars.sort_by { [ it.primary ? 0 : 1, it.name ] }.each do |calendar| %>
                 <tr>
                   <th scope="row"><span class="row" style="<%= cal_style(calendar) %>"><span class="dot"></span><%= calendar.name %></span></th>
-                  <% { shown: "Show", blocks: "Closes slots", all_day_blocks: "All-day closes the day" }.each do |switch, label| %>
+                  <% { shown: "Show", blocks: "Closes slots", all_day_blocks: "All-day closes the day", notify: "Alerts me" }.each do |switch, label| %>
                     <td data-label="<%= label %>">
                       <%= form_with model: calendar, url: settings_calendar_path(calendar), method: :patch, data: { controller: "autosubmit" } do |f| %>
                         <%= f.check_box switch, "aria-label": "#{switch.to_s.humanize}: #{calendar.name}", data: { action: "autosubmit#submit" } %>

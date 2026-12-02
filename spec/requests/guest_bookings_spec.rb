@@ -26,6 +26,7 @@ RSpec.describe "A guest's invite" do
     expect(link.reload).to have_attributes(status: "booked", starts_at: slot, guest_name: "Marta Ruiz")
     follow_redirect!
     expect(response.body).to include("You&#39;re booked")
+    expect(user.alerts.sole).to have_attributes(kind: "booked", title: "Marta Ruiz booked: Kick-off", body: "Thu 3 Dec, 16:30–17:15")
   end
 
   it "sends a stale or edited start back to the picker" do
@@ -78,5 +79,15 @@ RSpec.describe "A guest's invite" do
   it "is a 404 for an unknown token" do
     get "/b/#{"x" * 24}"
     expect(response).to have_http_status(:not_found)
+  end
+
+  describe "rate limits" do
+    it "turns away an address that hammers the booking pages" do
+      link = create(:booking_link)
+      120.times { get guest_booking_path(link) }
+      expect(response).to have_http_status(:ok)
+      get guest_booking_path(link)
+      expect(response).to have_http_status(:too_many_requests)
+    end
   end
 end

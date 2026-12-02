@@ -26,4 +26,7 @@ RSpec.configure do |config|
   config.around do |example|
     Time.use_zone("Lisbon") { travel_to(Time.zone.local(2026, 12, 1, 10, 0)) { example.run } }
   end
+
+  # Time stands still in specs, so rate-limit counters would never expire.
+  config.before { Guest::BookingsController::RATE_LIMITS.clear }
 end

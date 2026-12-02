@@ -35,6 +35,9 @@ gem "faraday", "~> 2.12"
 # The guest's "Add to Apple / Outlook" .ics.
 gem "icalendar", "~> 2.12"
 
+# Notifications on his phone: Web Push with VAPID keys from ENV (PushKeys).
+gem "web-push", "~> 3.1"
+
 gem "rails-i18n", "~> 8.0"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

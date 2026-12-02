@@ -9,6 +9,7 @@ class Calendar < ApplicationRecord
   has_many :events, dependent: :delete_all
 
   scope :shown, -> { where(shown: true) }
+  scope :alerting, -> { where(shown: true, notify: true) }
   scope :blocking, -> { where(blocks: true) }
   scope :writable, -> { where(access_role: WRITABLE_ROLES) }
   scope :ordered, -> { order(primary: :desc, name: :asc) }

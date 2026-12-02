@@ -3,13 +3,18 @@
 #
 # - The calendar list is upserted; calendars gone from Google go here too.
 #   A new calendar is shown and blocks by default; only a Portuguese holiday
-#   calendar starts with "all-day closes the day" on (he works from Lisbon).
+#   calendar starts with "all-day closes the day" on (he works from Lisbon),
+#   and only calendars he can write to alert him (not holiday feeds).
 # - Events sync per calendar: in full from LOOKBACK ago the first time, then
 #   incrementally with Google's sync token. A 410 means the token expired:
 #   start over in full. Pages are fetched first and applied in one
 #   transaction, so a failed fetch never leaves a calendar half-empty.
+# - Only incremental changes alert him (SyncAlerts): a full sync is the
+#   whole calendar again, not news.
 # - Events this app wrote carry bookingLinkId in their private extended
-#   properties, which links them back to the BookingLink.
+#   properties, which links them back to the BookingLink. When the owner
+#   moves or deletes that event in Google, the link follows: new times, or
+#   cancelled (and its slot is free again).
 class CalendarSync
   LOOKBACK = 30.days
 
@@ -36,9 +41,11 @@ class CalendarSync
       if calendar.new_record?
         calendar.shown = !item["hidden"]
         calendar.all_day_blocks = item["id"].include?("#holiday@") && item["id"].match?(/portugu/i)
+        calendar.notify = item["accessRole"].in?(Calendar::WRITABLE_ROLES)
       end
       calendar.update!(name: item["summaryOverride"].presence || item["summary"].presence || item["id"],
-        color: item["backgroundColor"], access_role: item["accessRole"], primary: item["primary"] == true)
+        color: item["backgroundColor"], access_role: item["accessRole"], primary: item["primary"] == true,
+        default_reminders: popup_minutes(item["defaultReminders"]))
       calendar.id
     end
     account.calendars.where.not(id: seen).destroy_all
@@ -58,7 +65,7 @@ class CalendarSync
 
     Event.transaction do
       calendar.events.delete_all if full
-      items.each { apply(calendar, it) }
+      items.each { apply(calendar, it, alerting: !full) }
       calendar.update!(sync_token: next_sync_token, synced_at: Time.current)
     end
   rescue GoogleCalendar::GoneError
@@ -71,21 +78,58 @@ class CalendarSync
 
   def client = @client ||= account.client
   def zone = account.user.zone
+  def alerts = @alerts ||= SyncAlerts.new(account.user)
 
-  def apply(calendar, item)
-    return calendar.events.where(google_id: item["id"]).delete_all if item["status"] == "cancelled"
+  def apply(calendar, item, alerting: false)
+    existing = calendar.events.find_by(google_id: item["id"])
+
+    if item["status"] == "cancelled"
+      follow_cancelled_booking(calendar, item["id"])
+      alerts.cancelled(existing) if alerting && existing
+      return existing&.delete
+    end
 
     starts_at, ends_at, all_day = times(item)
     return unless starts_at && ends_at
+    follow_moved_booking(calendar, item["id"], starts_at, ends_at)
 
-    calendar.events.find_or_initialize_by(google_id: item["id"]).update!(
+    before = existing&.attributes&.slice("starts_at", "ends_at", "attendees", "response_status")
+    event = existing || calendar.events.new(google_id: item["id"])
+    event.update!(details(item).merge(starts_at:, ends_at:, all_day:))
+    alerts.changed(event, before) if alerting
+  end
+
+  def details(item)
+    me = Array(item["attendees"]).find { it["self"] }
+    {
       title: item["summary"], status: item["status"] || "confirmed",
-      starts_at:, ends_at:, all_day:,
       # An invitation he declined doesn't take his time, like a "Free" one.
-      transparent: item["transparency"] == "transparent" || declined?(item),
+      transparent: item["transparency"] == "transparent" || me&.dig("responseStatus") == "declined",
       html_link: item["htmlLink"], meet_url: item["hangoutLink"],
-      booking_link_id: booking_link_id(item)
-    )
+      booking_link_id: booking_link_id(item),
+      description: item["description"]&.truncate(10_000), location: item["location"]&.truncate(255),
+      organizer_email: item.dig("organizer", "email"), organizer_name: item.dig("organizer", "displayName"),
+      creator_email: item.dig("creator", "email"),
+      mine: mine?(item),
+      response_status: (me["responseStatus"] if me && !item.dig("organizer", "self")),
+      attendees: Array(item["attendees"]).map { it.slice("email", "displayName", "responseStatus", "self", "organizer") },
+      reminders: (popup_minutes(item.dig("reminders", "overrides")) if item.dig("reminders", "useDefault") == false),
+      recurring_event_id: item["recurringEventId"]
+    }
+  end
+
+  # He made it or organises it, from any of his accounts. Otherwise someone
+  # else did: an invitation, or an event someone added to a shared calendar.
+  def mine?(item)
+    return true if item.dig("organizer", "self") || item.dig("creator", "self")
+    emails = [ item.dig("organizer", "email"), item.dig("creator", "email") ].compact.map(&:downcase)
+    emails.empty? || emails.intersect?(my_emails)
+  end
+
+  def my_emails = @my_emails ||= account.user.google_accounts.pluck(:email).map(&:downcase)
+
+  def popup_minutes(reminders)
+    Array(reminders).select { it["method"] == "popup" }.map { it["minutes"].to_i }.uniq.sort
   end
 
   # All-day events give dates (the end is exclusive); they become whole days
@@ -98,8 +142,19 @@ class CalendarSync
     end
   end
 
-  def declined?(item)
-    Array(item["attendees"]).any? { it["self"] && it["responseStatus"] == "declined" }
+  # Only the link's own copy counts: the same event can also arrive through a
+  # calendar shared into another of his accounts.
+  def booked_link(calendar, google_id)
+    account.user.booking_links.booked.find_by(calendar:, google_event_id: google_id)
+  end
+
+  def follow_cancelled_booking(calendar, google_id)
+    booked_link(calendar, google_id)&.update!(status: "cancelled", cancelled_at: Time.current)
+  end
+
+  def follow_moved_booking(calendar, google_id, starts_at, ends_at)
+    link = booked_link(calendar, google_id) or return
+    link.update!(starts_at:, ends_at:) if link.starts_at != starts_at || link.ends_at != ends_at
   end
 
   def booking_link_id(item)

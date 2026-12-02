@@ -78,7 +78,7 @@
           <% @days.each do |day| %>
             <div class="week__allday-cell">
               <% @layout.all_day(day).each do |event| %>
-                <span class="allday" style="<%= cal_style(event.calendar) %>" title="<%= event.calendar.name %>"><%= event.title.presence || "(busy)" %></span>
+                <%= link_to (event.title.presence || "(busy)"), event_path(event.google_id), class: "allday", style: cal_style(event.calendar), title: event.calendar.name %>
               <% end %>
             </div>
           <% end %>
@@ -102,7 +102,7 @@
               <% end %>
               <% @layout.timed(day).each do |block| %>
                 <% event = block.event %>
-                <%= link_to (event.html_link.presence || "#"), target: "_blank", rel: "noopener",
+                <%= link_to event_path(event.google_id),
                       class: "block block--event #{"block--free" unless event.blocks?}",
                       style: cal_style(event.calendar, "--top": block.top, "--len": block.length, "--col": block.column, "--cols": block.columns),
                       title: "#{event.title} · #{event.calendar.name}" do %>
@@ -125,13 +125,13 @@
       <% @days.select { it >= today || @layout.timed(it).any? }.each do |day| %>
         <li class="agenda__day <%= "agenda__day--past" if day < today %>">
           <h2 class="eyebrow"><%= day == today ? "Today · " : "" %><%= l(day, format: "%a %-d %b") %></h2>
-          <% @layout.all_day(day).each do |event| %><span class="allday" style="<%= cal_style(event.calendar) %>"><%= event.title %></span><% end %>
+          <% @layout.all_day(day).each do |event| %><%= link_to (event.title.presence || "(busy)"), event_path(event.google_id), class: "allday", style: cal_style(event.calendar) %><% end %>
           <% @layout.timed(day).each do |block| %>
             <% event = block.event %>
-            <div class="agenda__item" style="<%= cal_style(event.calendar) %>">
+            <%= link_to event_path(event.google_id), class: "agenda__item", style: cal_style(event.calendar) do %>
               <div class="agenda__time"><span><%= hm(event.starts_at) %></span><span><%= hm(event.ends_at) %></span></div>
               <div class="stack" style="--gap: 2px"><strong><%= event.title.presence || "(busy)" %></strong><span class="subtle"><%= event.calendar.name %><%= " · booked via link" if event.booking_link_id %></span></div>
-            </div>
+            <% end %>
           <% end %>
           <% if @show_open && @open[day].any? %>
             <div class="agenda__open"><strong>Open to book:</strong> <%= @open[day].map { "#{hm(it.starts_at)}–#{hm(it.ends_at)}" }.join(" · ") %></div>

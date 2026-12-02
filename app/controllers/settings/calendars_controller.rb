@@ -8,7 +8,7 @@ class Settings::CalendarsController < ApplicationController
 
   def update
     calendar = Current.user.calendars.find(params[:id])
-    calendar.update!(params.expect(calendar: %i[shown blocks all_day_blocks]))
+    calendar.update!(params.expect(calendar: %i[shown blocks all_day_blocks notify]))
     redirect_back_or_to settings_calendars_path, status: :see_other
   end
 

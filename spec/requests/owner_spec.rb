@@ -76,8 +76,8 @@ RSpec.describe "Hugo's side" do
     end
 
     it "flips a calendar's switches" do
-      patch settings_calendar_path(calendar), params: { calendar: { blocks: "0" } }
-      expect(calendar.reload.blocks).to be(false)
+      patch settings_calendar_path(calendar), params: { calendar: { blocks: "0", notify: "0" } }
+      expect(calendar.reload).to have_attributes(blocks: false, notify: false)
     end
 
     it "saves hours typed as text, and refuses nonsense" do

@@ -63,6 +63,36 @@ RSpec.describe CalendarSync do
     expect(business.events.pluck(:google_id)).to eq([ "fresh" ])
   end
 
+  describe "a booked call changed in Google" do
+    let(:business) { create(:calendar, google_account: account, google_id: cal_id, sync_token: "old") }
+    let!(:link) do
+      create(:booking_link, user:, calendar: business, status: "booked", google_event_id: "call",
+        starts_at: Time.zone.local(2026, 12, 3, 16), ends_at: Time.zone.local(2026, 12, 3, 16, 30))
+    end
+    let(:moved) do
+      { "id" => "call", "summary" => "Kick-off · Marta", "extendedProperties" => { "private" => { "bookingLinkId" => link.id.to_s } },
+        "start" => { "dateTime" => "2026-12-04T10:00:00Z" }, "end" => { "dateTime" => "2026-12-04T10:30:00Z" } }
+    end
+
+    it "moves the link when he moves the event" do
+      stub_events([ moved ], query: hash_including("syncToken" => "old"))
+      described_class.new(account).run
+      expect(link.reload).to have_attributes(status: "booked", starts_at: Time.utc(2026, 12, 4, 10), ends_at: Time.utc(2026, 12, 4, 10, 30))
+    end
+
+    it "cancels the link when he deletes the event" do
+      stub_events([ { "id" => "call", "status" => "cancelled" } ], query: hash_including("syncToken" => "old"))
+      described_class.new(account).run
+      expect(link.reload).to have_attributes(status: "cancelled", cancelled_at: Time.current)
+    end
+
+    it "leaves the link alone when a copy elsewhere changes" do
+      other = create(:calendar, google_account: create(:google_account, :connected, user:), google_id: cal_id)
+      CalendarSync.new(other.google_account).send(:apply, other, { "id" => "call", "status" => "cancelled" })
+      expect(link.reload.status).to eq("booked")
+    end
+  end
+
   it "says when Google refuses the account" do
     account.update!(access_token_expires_at: 1.minute.ago)
     stub_request(:post, GoogleCalendar::Client::TOKEN_URL).to_return(status: 400, body: { error: "invalid_grant" }.to_json)

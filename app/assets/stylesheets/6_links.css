@@ -15,7 +15,7 @@
 .facts dd { margin: 0; font-weight: 500; display: flex; flex-direction: column; gap: 2px; }
 
 .table-box { overflow-x: auto; }
-.cal-table { width: 100%; min-width: 620px; border-collapse: collapse; }
+.cal-table { width: 100%; min-width: 720px; border-collapse: collapse; }
 .cal-table th, .cal-table td { padding: 12px; text-align: center; border-top: 1px solid var(--line-soft); }
 .cal-table thead th { font-size: 12px; font-weight: 600; color: #4a4a4a; border-top: 0; }
 .cal-table th:first-child { text-align: left; padding-left: 18px; font-weight: 500; }

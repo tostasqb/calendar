@@ -57,3 +57,40 @@
   .split__main { order: -1; }
   .split__side { border-bottom: 0; border-top: 1px solid var(--line); }
 }
+
+/* The bell: unread notifications. */
+.bell { position: relative; color: var(--ink); }
+.bell__count {
+  position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  background: var(--now); color: #ffffff; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* Notifications list. */
+.alerts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.alert-item { border-top: 1px solid var(--line-soft); }
+.alert-item:first-child { border-top: 0; }
+.alert-item__link { display: flex; gap: 12px; padding: 14px 4px; color: var(--ink); }
+.alert-item__link:hover { color: var(--ink); background: var(--surface); }
+.alert-item--new strong::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 999px; background: var(--accent); vertical-align: middle; }
+.alert-item__kind { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--surface-strong); display: inline-flex; align-items: center; justify-content: center; }
+.alert-item__kind[data-kind=booked], .alert-item__kind[data-kind=rebooked] { background: var(--accent-tint); color: var(--accent-strong); }
+.alert-item__kind[data-kind=conflict], .alert-item__kind[data-kind=guest_cancelled], .alert-item__kind[data-kind=guest_declined] { background: #fbe4dd; color: #7a2412; }
+.alert-item__kind[data-kind=invitation] { background: var(--ok-tint); color: var(--ok); }
+
+.check--top { align-items: flex-start; padding: 8px 0; }
+.check--top input { margin-top: 3px; }
+
+/* One event. */
+.back { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
+.event-facts { display: flex; flex-direction: column; gap: 14px; }
+.event-fact { display: flex; gap: 12px; align-items: flex-start; }
+.event-fact > svg { margin-top: 3px; color: var(--ink-subtle); }
+.event-page .dot { background: var(--cal); }
+.rsvp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rsvp form, .rsvp .btn { width: 100%; }
+.quote { margin: 0; color: var(--ink-muted); font-style: italic; white-space: pre-line; }
+.event-notes { font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.event-notes p { margin: 0 0 8px; }
+.people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.people li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.avatar--sm { width: 26px; height: 26px; font-size: 11px; }

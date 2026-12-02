@@ -10,9 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "alerts", force: :cascade do |t|
+    t.string "body"
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.string "kind", null: false
+    t.datetime "read_at"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.string "url"
+    t.bigint "user_id", null: false
+    t.index ["user_id", "created_at"], name: "index_alerts_on_user_id_and_created_at"
+    t.index ["user_id", "key"], name: "index_alerts_on_user_id_and_key", unique: true
+    t.index ["user_id"], name: "index_alerts_on_user_id"
+  end
 
   create_table "booking_links", force: :cascade do |t|
     t.datetime "booked_at"
@@ -49,9 +64,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
     t.boolean "blocks", default: true, null: false
     t.string "color"
     t.datetime "created_at", null: false
+    t.jsonb "default_reminders", default: [], null: false
     t.bigint "google_account_id", null: false
     t.string "google_id", null: false
     t.string "name", null: false
+    t.boolean "notify", default: true, null: false
     t.boolean "primary", default: false, null: false
     t.boolean "shown", default: true, null: false
     t.string "sync_token"
@@ -63,13 +80,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
 
   create_table "events", force: :cascade do |t|
     t.boolean "all_day", default: false, null: false
+    t.jsonb "attendees", default: [], null: false
     t.bigint "booking_link_id"
     t.bigint "calendar_id", null: false
     t.datetime "created_at", null: false
+    t.string "creator_email"
+    t.text "description"
     t.datetime "ends_at", null: false
     t.string "google_id", null: false
     t.string "html_link"
+    t.string "location"
     t.string "meet_url"
+    t.boolean "mine", default: true, null: false
+    t.string "organizer_email"
+    t.string "organizer_name"
+    t.string "recurring_event_id"
+    t.jsonb "reminders"
+    t.string "response_status"
     t.datetime "starts_at", null: false
     t.string "status", default: "confirmed", null: false
     t.string "title"
@@ -94,6 +121,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
     t.bigint "user_id", null: false
     t.index ["email"], name: "index_google_accounts_on_email", unique: true
     t.index ["user_id"], name: "index_google_accounts_on_user_id"
+  end
+
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.string "auth", null: false
+    t.datetime "created_at", null: false
+    t.string "endpoint", limit: 2048, null: false
+    t.datetime "last_used_at"
+    t.string "p256dh", null: false
+    t.bigint "session_id", null: false
+    t.datetime "updated_at", null: false
+    t.string "user_agent"
+    t.bigint "user_id", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["session_id"], name: "index_push_subscriptions_on_session_id"
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -262,6 +304,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
     t.integer "max_per_day", default: 3, null: false
     t.integer "min_notice_minutes", default: 720, null: false
     t.string "name", default: "", null: false
+    t.boolean "notify_bookings", default: true, null: false
+    t.boolean "notify_changes", default: true, null: false
+    t.boolean "notify_invitations", default: true, null: false
+    t.boolean "notify_reminders", default: true, null: false
     t.string "second_time_zone", default: "Madrid"
     t.bigint "target_calendar_id"
     t.string "time_zone", default: "Lisbon", null: false
@@ -270,12 +316,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100100) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  add_foreign_key "alerts", "users"
   add_foreign_key "booking_links", "calendars", on_delete: :nullify
   add_foreign_key "booking_links", "users"
   add_foreign_key "calendars", "google_accounts"
   add_foreign_key "events", "booking_links", on_delete: :nullify
   add_foreign_key "events", "calendars", on_delete: :cascade
   add_foreign_key "google_accounts", "users"
+  add_foreign_key "push_subscriptions", "sessions", on_delete: :cascade
+  add_foreign_key "push_subscriptions", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

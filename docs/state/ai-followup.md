@@ -1,5 +1,24 @@
 # AI follow-up (newest first)
 
+## 2026-12-02 — goal: replace the other calendar apps
+
+Hugo's goal: use this app alone (phone PWA + notifications), then turn
+Google's notifications off. Order agreed: (A) Google→link follow-through,
+guest rate limits; (B) PWA + Web Push alerts; (C) Today, event page,
+schedule/create/edit events, Day/Month, conflicts, settings. Backups skipped
+on purpose (events live in Google).
+
+- A and B done locally (65 specs): CalendarSync follows moved/deleted
+  booking events; guest pages rate-limited; Alert + PushDeliveryJob +
+  ReminderJob (every minute, Google's reminder minutes); SyncAlerts
+  (invitations, others' adds/moves/cancels, replies, guest declines,
+  clashes with booked calls; incremental syncs only); /alerts, bell,
+  Settings › Notifications, per-calendar "Alerts me"; /e/:google_id event
+  page with RSVP. Migration re-syncs every calendar in full once.
+- Next (C): Today screen, create/edit/delete events + "schedule a call",
+  Day/Month, settings pages. Production needs its own VAPID pair in
+  group_vars/all.yml, then `--tags env` and a deploy.
+
 ## 2026-12-02 — live in production
 
 - deploy/ (Ansible + Capistrano) committed; real values in git-ignored

@@ -8,6 +8,8 @@ class User < ApplicationRecord
   has_many :google_accounts, dependent: :destroy
   has_many :calendars, through: :google_accounts
   has_many :booking_links, dependent: :destroy
+  has_many :alerts, dependent: :delete_all
+  has_many :push_subscriptions, dependent: :delete_all
   belongs_to :target_calendar, class_name: "Calendar", optional: true
 
   normalizes :email, with: ->(email) { email.strip.downcase }

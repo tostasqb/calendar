@@ -8,6 +8,14 @@ class Guest::BookingsController < ApplicationController
   include GuestLocale
 
   allow_unauthenticated_access
+  # No sign-in here, so cap what one address can do: plenty for a person
+  # picking a time, too little to guess tokens or flood his calendar. The
+  # counters live in memory: production is one Puma process.
+  RATE_LIMITS = ActiveSupport::Cache::MemoryStore.new
+  rate_limit to: 120, within: 1.minute, name: "guest-reads", store: RATE_LIMITS,
+    only: %i[show confirm change ics], with: -> { head :too_many_requests }
+  rate_limit to: 10, within: 1.minute, name: "guest-writes", store: RATE_LIMITS,
+    only: %i[create update destroy], with: -> { head :too_many_requests }
   skip_around_action :in_owner_zone
   around_action :in_link_owner_zone
   before_action :set_link
@@ -39,6 +47,7 @@ class Guest::BookingsController < ApplicationController
       return render :confirm, status: :unprocessable_entity
     end
     Booker.new(@link).book(starts_at: start, name:, email:, message: params[:message].to_s.strip.first(2000), time_zone: guest_zone.tzinfo.name)
+    BookingAlerts.say(@link, "booked")
     redirect_to guest_booking_path(@link), status: :see_other
   rescue Booker::Taken
     redirect_to guest_booking_path(@link), alert: t("guest.taken"), status: :see_other
@@ -57,6 +66,7 @@ class Guest::BookingsController < ApplicationController
     return redirect_to guest_booking_path(@link) unless @link.changeable?
     start = parse_start or return redirect_to(guest_booking_path(@link))
     Booker.new(@link).reschedule(starts_at: start)
+    BookingAlerts.say(@link, "rebooked")
     redirect_to guest_booking_path(@link), notice: t("guest.moved"), status: :see_other
   rescue Booker::Taken
     redirect_to guest_booking_change_path(@link), alert: t("guest.taken"), status: :see_other
@@ -65,7 +75,10 @@ class Guest::BookingsController < ApplicationController
   end
 
   def destroy
-    Booker.new(@link).cancel if @link.changeable?
+    if @link.changeable?
+      Booker.new(@link).cancel
+      BookingAlerts.say(@link, "guest_cancelled")
+    end
     redirect_to guest_booking_path(@link), status: :see_other
   rescue Booker::Failed
     redirect_to guest_booking_path(@link), alert: t("guest.failed"), status: :see_other

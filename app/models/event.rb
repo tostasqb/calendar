@@ -10,6 +10,14 @@ class Event < ApplicationRecord
   # The rule the owner should be able to state: timed events block; all-day ones
   # only when their calendar says so; "Free" events and hidden-from-booking
   # calendars never do.
+  # Minutes before the start to remind him: the event's own, else its
+  # calendar's defaults (Google's "useDefault").
+  def reminder_minutes = (reminders || calendar.default_reminders).map(&:to_i).uniq
+
+  def invitation? = !mine && response_status.present?
+  def declined? = response_status == "declined"
+  def organizer_label = organizer_name.presence || organizer_email
+
   def blocks?
     return false if transparent || status == "cancelled" || !calendar.blocks
     !all_day || calendar.all_day_blocks

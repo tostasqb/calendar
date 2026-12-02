@@ -1,5 +1,6 @@
 <nav class="row" aria-label="Settings" style="--gap: 4px">
   <%= link_to "Calendars", settings_calendars_path, class: "btn #{"btn--primary" if controller_name == "calendars"}" %>
   <%= link_to "Hours & limits", settings_hours_path, class: "btn #{"btn--primary" if controller_name == "hours"}" %>
+  <%= link_to "Notifications", settings_notifications_path, class: "btn #{"btn--primary" if controller_name.in?(%w[notifications push_subscriptions])}" %>
   <%= button_to "Sign out", sign_out_path, method: :delete, class: "btn btn--ghost", form: { class: "row phone-only" } %>
 </nav>

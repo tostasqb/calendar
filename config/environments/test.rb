@@ -56,6 +56,8 @@ Rails.application.configure do
   config.active_record.encryption.primary_key ||= "dev-primary-key-not-secret-0000000"
   config.active_record.encryption.deterministic_key ||= "dev-deterministic-key-not-secret-0"
   config.active_record.encryption.key_derivation_salt ||= "dev-salt-not-secret-000000000000000"
+  # Jobs are only recorded (perform_enqueued_jobs runs them when a spec asks).
+  config.active_job.queue_adapter = :test
 end
 
 Rails.application.routes.default_url_options = { host: "www.example.com" }
