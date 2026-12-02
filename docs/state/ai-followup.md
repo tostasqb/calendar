@@ -1,5 +1,18 @@
 # AI follow-up (newest first)
 
+## 2026-12-02 — real Google accounts, phone pass
+
+- OAuth client exists; the consent screen is External and "In production"
+  (unverified: fine for the owner, shows Google's warning). /privacy and
+  /terms added for it (CONTACT_EMAIL optional).
+- Four real accounts connected locally; demo seed data removed from the dev DB.
+- Week shows each event once: shared calendars and invitations arrive once
+  per copy with the same Google event id (`WeeksController#once_each`).
+- Phone (checked at 390px with headless Chromium, `tmp/shots/phone.rb`):
+  bottom tab bar, Sign out under Settings, week agenda first with past days
+  folded, settings table stacks per calendar. Switches morph in place
+  (`turbo_refreshes_with … scroll: :preserve`), no jump to the top.
+
 ## 2026-12-01 — M1 built locally
 
 - Whole first slice works locally with demo seeds (no Google needed):

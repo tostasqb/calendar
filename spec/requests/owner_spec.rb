@@ -54,6 +54,16 @@ RSpec.describe "Hugo's side" do
       create(:event, calendar:, title: "Accountant")
       get root_path
       expect(response.body).to include("Accountant", "30 Nov – 6 Dec 2026")
+      # Switches save by reloading the page: morph it, keep the scroll.
+      expect(response.body).to include(%(name="turbo-refresh-method" content="morph"), %(name="turbo-refresh-scroll" content="preserve"))
+    end
+
+    it "shows an event once when two connected calendars both hold it" do
+      shared = create(:calendar, google_account: create(:google_account, user:), google_id: calendar.google_id, access_role: "reader")
+      create(:event, calendar:, google_id: "same", title: "Dentist")
+      create(:event, calendar: shared, google_id: "same", title: "Dentist")
+      get root_path
+      expect(response.body.scan(%(<span class="block__title">Dentist</span>)).size).to eq(1)
     end
 
     it "makes a booking link" do

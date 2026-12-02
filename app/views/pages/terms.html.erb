@@ -1,0 +1,11 @@
+<% content_for :title, "Terms · Calendar" %>
+<main class="guest doc">
+  <h1 class="page__title">Terms</h1>
+  <p class="muted">Last updated 2 December 2026</p>
+
+  <p>This site is a personal calendar run by <%= operator %>. A booking link is a personal invitation: it is meant for the person it was sent to, for the topic and length it states.</p>
+  <p>Booking a time puts a call in both calendars. You can move or cancel it from the link until 12 hours before it starts; after that, reply to the invite. <%= operator %> may also move or cancel a call, and will let you know.</p>
+  <p>The site is provided as it is, without guarantees. If something goes wrong with a booking, the calendar invite is what counts.</p>
+  <p>How your data is handled is described in the <%= link_to "privacy page", privacy_path %>.</p>
+  <%= render "contact" %>
+</main>

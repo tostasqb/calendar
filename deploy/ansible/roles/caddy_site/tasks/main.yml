@@ -1,0 +1,37 @@
+---
+- name: Per-app Caddy site directory
+  ansible.builtin.file:
+    path: /etc/caddy/sites
+    state: directory
+    mode: "0755"
+
+- name: Site block
+  ansible.builtin.template:
+    src: calendar.caddy.j2
+    dest: /etc/caddy/sites/calendar.caddy
+    mode: "0644"
+
+# The access log must belong to caddy before anything opens it: `caddy
+# validate` run as root would create it root-owned and the daemon (user
+# caddy) would then reject the reload.
+- name: Access log owned by caddy
+  ansible.builtin.file:
+    path: "/var/log/caddy/{{ app_domain }}.access.log"
+    state: touch
+    owner: caddy
+    group: caddy
+    mode: "0600"
+    modification_time: preserve
+    access_time: preserve
+
+# A bad site file is rejected on reload and Caddy keeps the old config, so
+# other sites stay up either way; validate first to fail loudly here.
+- name: Validate the full Caddy config
+  ansible.builtin.command: caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+  become_user: caddy
+  changed_when: false
+
+- name: Reload Caddy
+  ansible.builtin.systemd:
+    name: caddy
+    state: reloaded

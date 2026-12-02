@@ -30,3 +30,9 @@
 .done-mark { width: 56px; height: 56px; border-radius: 999px; background: var(--ok-tint); color: #1f6b2a; display: inline-flex; align-items: center; justify-content: center; }
 .add-to { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .guest__foot { margin-top: auto; padding-top: 16px; border-top: 1px solid #ececec; display: flex; flex-direction: column; gap: 8px; }
+
+/* /privacy and /terms: plain reading column. */
+.doc { gap: 14px; line-height: 1.55; font-size: 15px; }
+.doc h2 { margin: 12px 0 0; font-size: 17px; font-weight: 600; }
+.doc p { margin: 0; }
+.small-links { font-size: 13px; }

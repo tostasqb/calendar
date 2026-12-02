@@ -118,9 +118,12 @@
       </div>
     </div>
 
+    <% if @days.first < today && @days.last >= today %>
+      <details class="agenda__earlier"><summary>Earlier this week</summary></details>
+    <% end %>
     <ol class="agenda" aria-label="This week, day by day">
       <% @days.select { it >= today || @layout.timed(it).any? }.each do |day| %>
-        <li class="agenda__day">
+        <li class="agenda__day <%= "agenda__day--past" if day < today %>">
           <h2 class="eyebrow"><%= day == today ? "Today · " : "" %><%= l(day, format: "%a %-d %b") %></h2>
           <% @layout.all_day(day).each do |event| %><span class="allday" style="<%= cal_style(event.calendar) %>"><%= event.title %></span><% end %>
           <% @layout.timed(day).each do |block| %>

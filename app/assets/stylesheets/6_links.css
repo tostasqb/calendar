@@ -27,3 +27,23 @@
 .synced { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ok); }
 .synced::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: #2e8b3a; }
 .hours-table { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 16px; align-items: center; }
+
+/* Phones: each calendar becomes its own block, name on top and the four
+   switches as labelled rows, instead of a table that scrolls sideways. */
+@media (max-width: 720px) {
+  .table-box { overflow: visible; }
+  .cal-table, .cal-table tbody, .cal-table tr, .cal-table th, .cal-table td { display: block; min-width: 0; }
+  .cal-table thead { display: none; }
+  .cal-table tr { padding: 12px 16px; border-top: 1px solid var(--line-soft); }
+  .cal-table tbody tr:first-child { border-top: 0; }
+  .cal-table th, .cal-table td { border: 0; padding: 0; }
+  .cal-table th:first-child { padding: 0 0 6px; font-weight: 600; }
+  .cal-table td {
+    display: flex; justify-content: space-between; align-items: center; min-height: 40px; text-align: left;
+    font-size: 14px; color: var(--ink-muted);
+  }
+  .cal-table td::before { content: attr(data-label); }
+  .cal-table td form { display: flex; }
+  .cal-table input { width: 22px; height: 22px; }
+}
+@media (max-width: 720px) { .cal-table td.cal-table__ro { display: none; } }

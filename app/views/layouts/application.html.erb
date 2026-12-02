@@ -6,6 +6,9 @@
     <meta name="robots" content="noindex">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%# Saving a switch redirects back here: morph in place, keep the scroll. %>
+    <%= turbo_refresh_method_tag :morph %>
+    <%= turbo_refresh_scroll_tag :preserve %>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -20,8 +23,8 @@
         <%= nav_link "Settings", settings_calendars_path, current: controller_path.start_with?("settings/") %>
       </nav>
       <span class="spacer"></span>
-      <%= link_to new_link_path, class: "btn btn--primary" do %><%= icon(:plus, stroke: 2.4) %> New booking link<% end %>
-      <%= button_to "Sign out", sign_out_path, method: :delete, class: "btn btn--ghost", form: { class: "row" } %>
+      <%= link_to new_link_path, class: "btn btn--primary" do %><%= icon(:plus, stroke: 2.4) %> New<span class="wide-only"> booking</span> link<% end %>
+      <%= button_to "Sign out", sign_out_path, method: :delete, class: "btn btn--ghost", form: { class: "row wide-only" } %>
     </header>
     <% if flash.any? %>
       <div class="flashes">
@@ -29,5 +32,11 @@
       </div>
     <% end %>
     <%= yield %>
+    <%# Phones: the main nav moves to the thumb (design: Today, phone nav). %>
+    <nav class="tabbar" aria-label="Main">
+      <%= link_to root_path, "aria-current": (controller_name == "weeks" ? "page" : nil) do %><%= icon(:calendar, size: 22) %>Week<% end %>
+      <%= link_to links_path, "aria-current": (controller_name == "booking_links" ? "page" : nil) do %><%= icon(:link, size: 22) %>Links<% end %>
+      <%= link_to settings_calendars_path, "aria-current": (controller_path.start_with?("settings/") ? "page" : nil) do %><%= icon(:settings, size: 22) %>Settings<% end %>
+    </nav>
   </body>
 </html>

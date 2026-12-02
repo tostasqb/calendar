@@ -11,5 +11,6 @@
     <% if Rails.env.development? %>
       <%= button_to "Sign in as the demo owner (dev only)", dev_sign_in_path, class: "btn btn--big" %>
     <% end %>
+    <p class="muted small-links"><%= link_to "Privacy", privacy_path %> · <%= link_to "Terms", terms_path %></p>
   </div>
 </main>

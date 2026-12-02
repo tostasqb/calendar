@@ -1,0 +1,30 @@
+# The app's own Postgres. A separate container, so other apps on the same
+# box never share upgrades or restores with it. Published on 127.0.0.1 ONLY:
+# Docker's iptables rules bypass ufw.
+#
+#   docker compose -f /opt/calendar/docker-compose.yml --env-file /opt/calendar/shared/.env up -d
+# (Ansible does this.)
+name: calendar
+services:
+  postgres:
+    image: postgres:18.4
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+    environment:
+      POSTGRES_USER: calendar
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}"
+      POSTGRES_DB: calendar_production
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5434}:5432"
+    volumes:
+      # Postgres 18+ wants the mount at /var/lib/postgresql (data lands in a
+      # version subdir); mounting .../data makes it refuse to start.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calendar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

@@ -15,6 +15,8 @@ class Settings::CalendarsController < ApplicationController
   def target
     calendar = Current.user.calendars.writable.find(params[:calendar_id])
     Current.user.update!(target_calendar: calendar)
-    redirect_to settings_calendars_path, notice: "New bookings go to #{calendar.name}.", status: :see_other
+    # No flash: the radio shows the choice, and a banner up top would shift
+    # the page under him while he is scrolled down to the calendar.
+    redirect_to settings_calendars_path, status: :see_other
   end
 end

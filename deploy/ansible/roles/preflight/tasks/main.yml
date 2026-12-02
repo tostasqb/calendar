@@ -1,0 +1,31 @@
+---
+# The app borrows a machine something else set up. If any of these is
+# missing, the box isn't what we think it is: stop rather than half-install.
+- name: Deploy user exists
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ app_user }}"
+
+- name: Ruby {{ ruby_version }} is installed under rbenv
+  ansible.builtin.stat:
+    path: "{{ rbenv_root }}/versions/{{ ruby_version }}/bin/ruby"
+  register: ruby_bin
+  failed_when: not ruby_bin.stat.exists
+
+- name: Docker compose and Caddy are present
+  ansible.builtin.command: "{{ item }}"
+  loop:
+    - docker compose version
+    - caddy version
+  changed_when: false
+
+- name: The Caddyfile imports per-app site files
+  ansible.builtin.command: grep -q '^import /etc/caddy/sites/\*.caddy' /etc/caddy/Caddyfile
+  changed_when: false
+
+- name: Puma's and Postgres's ports are free, or already ours
+  ansible.builtin.shell: |
+    ss -ltnp | grep -E ':({{ puma_port }}|{{ postgres_port }})\b' | grep -vE 'puma|calendar|docker-proxy' || true
+  register: port_check
+  changed_when: false
+  failed_when: port_check.stdout | length > 0

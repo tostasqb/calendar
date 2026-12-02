@@ -3,6 +3,8 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "weeks#show"
+  get "privacy", to: "pages#privacy"
+  get "terms", to: "pages#terms"
   get "week/:date", to: "weeks#show", as: :week, constraints: { date: /\d{4}-\d{2}-\d{2}/ }
   post "week/open", to: "weeks#toggle_open", as: :toggle_open
 

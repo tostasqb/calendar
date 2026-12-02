@@ -51,6 +51,17 @@ As in verniz: comments say why; the logic that *is* the product
 (`Availability`, `Booker`, `CalendarSync`) is plain Ruby with exhaustive
 specs; RuboCop omakase, no offenses committed; verify UI in a real browser.
 
+## Production
+
+- Provision / reconcile (idempotent), from `deploy/ansible/` on the host:
+  `ansible-playbook site.yml </dev/null` (`--tags env` rewrites only the
+  server's `.env`). Real values in the git-ignored `inventory.ini` and
+  `group_vars/all.yml`.
+- Deploy from the container:
+  `docker compose -p calendar exec -T web bash -lc 'bundle exec cap production deploy'`
+  (`DEPLOY_HOST` comes from the local `.env`). Roll back with
+  `cap production deploy:rollback`; logs with `cap production logs:tail`.
+
 ## Approvals (ask every time)
 
 - Never `git commit` / `git push` without explicit approval for that action.

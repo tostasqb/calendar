@@ -5,6 +5,7 @@ es:
       guest_day: "%A, %-d de %B"
       guest_short: "%a, %-d %b"
   guest:
+    privacy: "Privacidad"
     title: "Reserva una llamada con %{name}"
     language: "Idioma"
     invited: "%{name} te ha invitado"

@@ -1,0 +1,5 @@
+---
+# Only restart if a release is live; before the first deploy there is nothing
+# to start.
+- name: Restart calendar-puma
+  ansible.builtin.shell: "test -e {{ app_current }} && systemctl restart calendar-puma || true"

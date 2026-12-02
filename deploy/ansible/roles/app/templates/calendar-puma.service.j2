@@ -1,0 +1,20 @@
+[Unit]
+Description=calendar Puma (web + Solid Queue)
+After=network.target docker.service
+Wants=docker.service
+
+[Service]
+Type=simple
+User={{ app_user }}
+Group={{ app_group }}
+WorkingDirectory={{ app_current }}
+EnvironmentFile={{ env_file }}
+Environment=PATH={{ rbenv_root }}/shims:/usr/local/bin:/usr/bin:/bin
+ExecStart={{ rbenv_root }}/shims/bundle exec puma -C config/puma.rb
+Restart=always
+RestartSec=3
+TimeoutStopSec=25
+MemoryMax={{ puma_memory_max }}
+
+[Install]
+WantedBy=multi-user.target

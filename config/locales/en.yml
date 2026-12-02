@@ -13,6 +13,7 @@ en:
               before_opens_on: "can't be before the start"
               too_far: "is more than 90 days after the start"
   guest:
+    privacy: "Privacy"
     title: "Book a call with %{name}"
     language: "Language"
     invited: "%{name} invited you"

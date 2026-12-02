@@ -1,0 +1,36 @@
+# Copy to all.yml (git-ignored) and fill the CHANGE-ME values. This file holds
+# the real production secrets; shared/.env on the server is written from it.
+
+app_domain: calendar.example.com
+app_user: deploy            # must already exist (preflight checks)
+app_group: deploy
+app_root: /opt/calendar
+app_current: "{{ app_root }}/current"
+env_file: "{{ app_root }}/shared/.env"
+rbenv_root: "/home/{{ app_user }}/.rbenv"
+ruby_version: "4.0.5"       # must already be installed under rbenv
+puma_port: 3020
+postgres_port: 5434
+puma_memory_max: 512M       # a guest on a shared box: cap it
+
+app_env:
+  RAILS_ENV: production
+  RACK_ENV: production
+  SECRET_KEY_BASE: CHANGE-ME            # openssl rand -hex 64
+  APP_HOST: "{{ app_domain }}"
+  PORT: "{{ puma_port }}"
+  PUMA_BIND_HOST: 127.0.0.1
+  RAILS_MAX_THREADS: "3"
+  RAILS_LOG_LEVEL: info
+  POSTGRES_PASSWORD: CHANGE-ME          # read by docker-compose.yml too
+  POSTGRES_HOST_PORT: "{{ postgres_port }}"
+  DATABASE_URL: "postgres://calendar:CHANGE-ME@127.0.0.1:{{ postgres_port }}/calendar_production"
+  # bin/rails db:encryption:init prints a set. Losing them loses the Google
+  # tokens (reconnect the accounts), nothing else.
+  AR_ENCRYPTION_PRIMARY_KEY: CHANGE-ME
+  AR_ENCRYPTION_DETERMINISTIC_KEY: CHANGE-ME
+  AR_ENCRYPTION_KEY_DERIVATION_SALT: CHANGE-ME
+  OWNER_EMAILS: CHANGE-ME@example.com
+  GOOGLE_CLIENT_ID: CHANGE-ME.apps.googleusercontent.com
+  GOOGLE_CLIENT_SECRET: CHANGE-ME
+  # CONTACT_EMAIL: shown on /privacy and /terms (defaults to the owner's)

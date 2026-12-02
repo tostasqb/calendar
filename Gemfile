@@ -48,6 +48,12 @@ end
 
 group :development do
   gem "web-console"
+  # Deploy, as in verniz: plain Capistrano + rails (assets/migrations) + rbenv.
+  # Puma is a host systemd service restarted by a sudo task
+  # (lib/capistrano/tasks/calendar.rake); provisioning is Ansible (deploy/ansible).
+  gem "capistrano", "~> 3.19", require: false
+  gem "capistrano-rails", "~> 1.7", require: false
+  gem "capistrano-rbenv", "~> 2.2", require: false
 end
 
 group :test do

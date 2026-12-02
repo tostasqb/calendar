@@ -1,0 +1,65 @@
+---
+- name: Capistrano directory structure
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0755"
+  loop:
+    - "{{ app_root }}"
+    - "{{ app_root }}/releases"
+    - "{{ app_root }}/shared"
+    - "{{ app_root }}/shared/log"
+    - "{{ app_root }}/shared/tmp/pids"
+    - "{{ app_root }}/shared/tmp/cache"
+    - "{{ app_root }}/shared/tmp/sockets"
+    - "{{ app_root }}/shared/storage"
+
+- name: Write the production env file (Capistrano links it as .env; systemd loads it)
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ env_file }}"
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0600"
+  notify: Restart calendar-puma
+  tags: [env]
+
+- name: Copy the Postgres compose file
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../docker-compose.yml"
+    dest: "{{ app_root }}/docker-compose.yml"
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0644"
+
+- name: Bring up the app's Postgres
+  ansible.builtin.command:
+    cmd: "docker compose -f {{ app_root }}/docker-compose.yml --env-file {{ env_file }} up -d --wait"
+  register: compose_up
+  changed_when: "'Started' in compose_up.stderr or 'Created' in compose_up.stderr"
+
+- name: Install the Puma unit
+  ansible.builtin.template:
+    src: calendar-puma.service.j2
+    dest: /etc/systemd/system/calendar-puma.service
+    mode: "0644"
+  notify: Restart calendar-puma
+
+# Exactly what Capistrano and `cap production logs:tail` need.
+- name: Passwordless sudo for the restart and its logs
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/calendar
+    mode: "0440"
+    validate: "visudo -cf %s"
+    content: |
+      {{ app_user }} ALL=(ALL) NOPASSWD: /bin/systemctl restart calendar-puma, /usr/bin/systemctl restart calendar-puma, /usr/bin/journalctl -u calendar-puma *
+
+# Enable but don't start: `current` only exists after the first Capistrano
+# deploy, which restarts it via calendar:restart.
+- name: Enable calendar-puma
+  ansible.builtin.systemd:
+    name: calendar-puma
+    enabled: true
+    daemon_reload: true

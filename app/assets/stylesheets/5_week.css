@@ -64,7 +64,13 @@
 }
 .agenda__time { min-width: 46px; font-size: 13px; font-weight: 600; display: flex; flex-direction: column; }
 .agenda__open { padding: 10px 14px; border-radius: 12px; border: 1.5px dashed var(--open-line); background: var(--open-fill); color: var(--open-ink); font-size: 13px; }
+.agenda__earlier { display: none; padding: 8px 16px 0; font-size: 13px; color: var(--ink-subtle); }
+.agenda__earlier summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
 @media (max-width: 720px) {
   .week__scroll { display: none; }
   .agenda { display: flex; }
+  /* Today comes first; days already gone this week open on request. */
+  .agenda__earlier { display: block; }
+  .agenda__day--past { display: none; }
+  .split__main:has(.agenda__earlier[open]) .agenda__day--past { display: flex; }
 }

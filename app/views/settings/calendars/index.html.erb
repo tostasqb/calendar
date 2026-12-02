@@ -41,14 +41,14 @@
               <% account.calendars.sort_by { [ it.primary ? 0 : 1, it.name ] }.each do |calendar| %>
                 <tr>
                   <th scope="row"><span class="row" style="<%= cal_style(calendar) %>"><span class="dot"></span><%= calendar.name %></span></th>
-                  <% %i[shown blocks all_day_blocks].each do |switch| %>
-                    <td>
+                  <% { shown: "Show", blocks: "Closes slots", all_day_blocks: "All-day closes the day" }.each do |switch, label| %>
+                    <td data-label="<%= label %>">
                       <%= form_with model: calendar, url: settings_calendar_path(calendar), method: :patch, data: { controller: "autosubmit" } do |f| %>
                         <%= f.check_box switch, "aria-label": "#{switch.to_s.humanize}: #{calendar.name}", data: { action: "autosubmit#submit" } %>
                       <% end %>
                     </td>
                   <% end %>
-                  <td>
+                  <td data-label="New bookings go here" class="<%= "cal-table__ro" unless calendar.writable? %>">
                     <% if calendar.writable? %>
                       <%= form_with url: settings_booking_calendar_path, method: :patch, data: { controller: "autosubmit" } do %>
                         <input type="radio" name="calendar_id" value="<%= calendar.id %>" aria-label="New bookings go to <%= calendar.name %>"

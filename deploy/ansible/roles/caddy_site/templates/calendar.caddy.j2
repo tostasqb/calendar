@@ -1,0 +1,18 @@
+# Managed by Ansible (deploy/ansible, roles/caddy_site). Imported by the box's Caddyfile.
+{{ app_domain }} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:{{ puma_port }}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+	log {
+		output file /var/log/caddy/{{ app_domain }}.access.log {
+			roll_size 20MiB
+			roll_keep 5
+			roll_keep_for 336h
+		}
+		format json
+	}
+}

@@ -1,0 +1,21 @@
+<% content_for :title, "Privacy · Calendar" %>
+<main class="guest doc">
+  <h1 class="page__title">Privacy</h1>
+  <p class="muted">Last updated 2 December 2026</p>
+
+  <p>This site is a personal calendar run by <%= operator %>. It shows their own Google calendars in one place and sends people links to book a call with them. It is not a service open to sign-ups.</p>
+
+  <h2>If you booked a call</h2>
+  <p>We keep what you typed on the booking page: your name, your email address, the time you picked, your time zone and any message you wrote. They are used for one thing: putting the call in both calendars and sending you the Google Calendar invite with the Meet link. Your email address is added to that Google Calendar event as a guest.</p>
+  <p>The site sets two small cookies on the booking page: your time zone and your language. There is no analytics and no advertising, and nothing is sold or shared with anyone else.</p>
+
+  <h2>Google account data</h2>
+  <p>Only <%= operator %> connects Google accounts here. With their permission, the site reads the list of their calendars and their events to show them and to know when they are free, and it creates, moves or deletes events for calls booked through their links. Access tokens are stored encrypted, and disconnecting an account deletes its tokens, calendars and events from this site. Access can also be withdrawn at any time at <%= link_to "myaccount.google.com/permissions", "https://myaccount.google.com/permissions" %>.</p>
+  <p>This site's use and transfer of information received from Google APIs adheres to the <%= link_to "Google API Services User Data Policy", "https://developers.google.com/terms/api-services-user-data-policy" %>, including the Limited Use requirements. Google data is not used for advertising, is not sold, and is not used to train AI models.</p>
+
+  <h2>Keeping and removing data</h2>
+  <p>Booking details stay as long as the calendar event does. Ask and they will be deleted.</p>
+  <%= render "contact" %>
+
+  <p class="muted">The code that runs this site is open source: <%= link_to "github.com/tostasqb/calendar", "https://github.com/tostasqb/calendar" %>.</p>
+</main>

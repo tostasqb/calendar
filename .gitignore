@@ -42,3 +42,7 @@
 
 # Server and deploy notes for this instance (docs/private/ops.md): not for a public repo.
 /docs/private/
+
+# The real server and its secrets (deploy/ansible/*.example are the tracked shape).
+/deploy/ansible/inventory.ini
+/deploy/ansible/group_vars/all.yml

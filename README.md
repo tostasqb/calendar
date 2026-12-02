@@ -9,6 +9,41 @@ Meet link.
 Made for one person who runs their own calendar. It's a small Rails 8 app
 (Hotwire, PostgreSQL, no Node), meant to be self-hosted.
 
+![The week: every calendar from several Google accounts in one grid, with the times a booking link would offer drawn as dashed "Open" blocks, and a second clock for Madrid](docs/screenshots/week.png)
+
+## Screenshots
+
+These come from the design the app is built against (made with Claude
+Design), with invented people and events.
+
+**The guest.** They get a link for one call, pick a time in their own time
+zone, and confirm.
+
+<p>
+  <img src="docs/screenshots/guest-pick-time.png" width="260" alt="Guest: the invite (title, 45 min, Google Meet, a note) and the free times on Thursday, shown in Madrid time">
+  <img src="docs/screenshots/guest-confirm.png" width="260" alt="Guest: confirm the call, with name and email filled in from the link">
+</p>
+
+**You, on the phone.** Today at a glance, and a new link in a few taps.
+
+<p>
+  <img src="docs/screenshots/phone-today.png" width="260" alt="Phone: today and tomorrow, a booked intro call with its Meet link, and the times still open to book">
+  <img src="docs/screenshots/phone-new-link.png" width="260" alt="Phone: a new booking link with its title, length, guest, note and Meet">
+</p>
+
+**Settings.** Per calendar: does it show, does it close slots, do its
+all-day events close the day, and where new bookings are written.
+
+![Settings: two Google accounts, each calendar with its switches](docs/screenshots/settings-calendars.png)
+
+**Later, not built yet:** a public page with kinds of call people can pick
+from themselves.
+
+<p>
+  <img src="docs/screenshots/later-public-page.png" width="260" alt="Idea: a public page listing an intro call and a workshop">
+  <img src="docs/screenshots/later-kinds-of-call.png" width="260" alt="Idea: kinds of call, each with its own link">
+</p>
+
 ## What it does
 
 - **One week, all calendars.** Connect as many Google accounts as you like.
@@ -57,6 +92,35 @@ Any host that runs Rails and PostgreSQL. Set the variables in `.env.example`:
 tokens are encrypted at rest. Background sync runs inside Puma (Solid
 Queue), so there's no separate worker.
 
+What's in the repo assumes a Linux box that already has a `deploy` user,
+Ruby under rbenv, Docker and Caddy:
+
+1. `deploy/ansible`: copy `inventory.ini.example` and
+   `group_vars/all.yml.example` (both git-ignored once copied), fill them in,
+   and run `ansible-playbook site.yml`. It adds the app's own Postgres
+   container, a systemd unit for Puma, a Caddy site with automatic TLS, and
+   the server's `.env`.
+2. Put `DEPLOY_HOST=<your server>` in your local `.env`, then run
+   `bundle exec cap production deploy` from the dev container.
+
+## How it's built
+
+- **Availability** (`app/services/availability.rb`) is plain Ruby: working
+  hours per weekday, minus busy time, with buffers, notice, a daily limit
+  and a 30-minute grid. Times are built in the owner's zone, so daylight
+  saving changes don't shift slots.
+- **Booking is race-safe** (`app/services/booker.rb`): it locks the owner's
+  row, re-checks local availability *and* Google's freeBusy, then writes the
+  event with the guest invited and a Meet link, and mirrors it locally so
+  the slot disappears at once.
+- **Sync is incremental** (`app/services/calendar_sync.rb`): Google sync
+  tokens every 5 minutes, a full resync when Google expires one, all applied
+  in one transaction.
+- **Guest pages** are in English, Portuguese or Spanish, in the guest's own
+  time zone. OAuth tokens are encrypted at rest.
+- Specs cover the parts that are the product (availability, sync, booking,
+  the guest flow), with Google stubbed by WebMock.
+
 ## More
 
 - [`docs/plan.md`](docs/plan.md): the design decisions, the domain and the
@@ -65,4 +129,4 @@ Queue), so there's no separate worker.
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE).
+MIT, see [`LICENSE`](LICENSE). Made by Hugo Bento ([@tostasqb](https://github.com/tostasqb)).

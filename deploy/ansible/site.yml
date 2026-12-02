@@ -1,0 +1,17 @@
+# Provision the app on a box that already has a deploy user, rbenv Ruby,
+# Docker and Caddy (importing /etc/caddy/sites/*.caddy). Capistrano deploys
+# the code.
+#   ansible-playbook site.yml </dev/null              # everything
+#   ansible-playbook site.yml --tags env </dev/null   # only rewrite shared/.env
+#
+# Touches only what it owns: /opt/calendar, the calendar Postgres container,
+# the calendar-puma unit, /etc/sudoers.d/calendar and
+# /etc/caddy/sites/calendar.caddy. Never another app's files.
+---
+- name: calendar
+  hosts: calendar
+  become: true
+  roles:
+    - preflight   # refuse to run unless the box is what we expect
+    - app         # dirs, env file, Postgres container, systemd unit, sudoers
+    - { role: caddy_site, tags: [caddy] }  # the domain → Puma, automatic TLS
