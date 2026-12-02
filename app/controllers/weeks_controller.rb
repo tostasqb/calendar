@@ -1,21 +1,22 @@
-# The week: every shown calendar in one grid, with the times his booking
-# links would offer drawn as "Open" (design: Main).
+# The week (design: Calendar · Week; desktop: the planner). On a desk, the
+# grid with the rail and the side panel; on a phone, the seven days as one
+# list under a strip that scrolls to each day.
 class WeeksController < ApplicationController
+  include CalendarScreen
+
   def show
     @date = params[:date] ? Date.iso8601(params[:date]) : Date.current
     @days = (@date.beginning_of_week..@date.end_of_week).to_a
+    remember_view("week")
     user = Current.user
-    from = user.day_start(@days.first)
-    @events = user.visible_events(from, from.advance(days: 7))
+    @planner_month = @days.include?(Date.current) ? Date.current : @days.first
+    @events = user.visible_events(user.day_start(@days.first), user.day_start(@days.last + 1))
     @layout = WeekLayout.new(days: @days, events: @events, zone: user.zone)
-    @show_open = cookies[:show_open] != "0"
-    @open = @days.index_with { |day| day < Date.current ? [] : Availability.new(user, day).free_windows }
-    @accounts = user.google_accounts.includes(:calendars).order(:id)
-    @booked_this_week = user.booking_links.booked.where(starts_at: from...from.advance(days: 7)).count
-    @open_minutes = @open.values.flatten.sum(&:minutes)
+    @open = open_windows(@days)
+    @next = next_event(@events) if @days.include?(Date.current)
     @swipe_paths = { prev: week_path(@days.first - 7), next: week_path(@days.first + 7) }
   rescue Date::Error
-    redirect_to root_path
+    redirect_to calendar_path
   end
 
   # The sidebar's "Show open slots", remembered for this browser.

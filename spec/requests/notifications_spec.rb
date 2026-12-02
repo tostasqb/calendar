@@ -45,7 +45,7 @@ RSpec.describe "Notifications" do
 
   it "lists alerts and marks them read" do
     user.alerts.create!(kind: "invitation", key: "k", title: "Ana invited you: Planning", url: "/e/x")
-    get root_path
+    get week_path("2026-11-30")
     expect(response.body).to include("Inbox (1 new)")
     get alerts_path
     expect(response.body).to include("Ana invited you: Planning")

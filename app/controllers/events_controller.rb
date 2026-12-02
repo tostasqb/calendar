@@ -22,7 +22,8 @@ class EventsController < ApplicationController
     @form = EventForm.new(form_params.merge(user: Current.user))
     return render(:new, status: :unprocessable_content) unless @form.valid?
     event = EventWriter.new(Current.user).create(@form)
-    redirect_to event_path(event.google_id), notice: saved_notice(event, "Added"), status: :see_other
+    flash[:notice] = saved_notice(event, "Added")
+    done(event)
   rescue EventWriter::Failed
     flash.now[:alert] = "Google didn't take it. Try again in a moment."
     render :new, status: :unprocessable_content
@@ -60,7 +61,8 @@ class EventsController < ApplicationController
     @form = EventForm.new(form_params.merge(user: Current.user, event: @event, calendar_id: @event.calendar_id))
     return render(:edit, status: :unprocessable_content) unless @form.valid?
     event = EventWriter.new(Current.user).update(@event, @form)
-    redirect_to event_path(event.google_id), notice: saved_notice(event, "Saved"), status: :see_other
+    flash[:notice] = saved_notice(event, "Saved")
+    done(event)
   rescue EventWriter::Failed
     flash.now[:alert] = "Google didn't take it. Try again in a moment."
     render :edit, status: :unprocessable_content
@@ -70,7 +72,9 @@ class EventsController < ApplicationController
     date = @event.starts_at.to_date
     all = params[:scope] == "all"
     EventWriter.new(Current.user).delete(@event, all:)
-    redirect_to helpers.day_or_today_path(date), notice: "#{all ? "Deleted every date" : "Deleted"}#{" · Google tells the guests" if @event.attendees.any?}.", status: :see_other
+    flash[:notice] = "#{all ? "Deleted every date" : "Deleted"}#{" · Google tells the guests" if @event.attendees.any?}."
+    return render(turbo_stream: helpers.turbo_stream_action_tag(:visit, url: calendar_return)) if turbo_frame_request?
+    redirect_to day_path(date), status: :see_other
   rescue GoogleCalendar::Error, Faraday::Error
     redirect_to event_path(@event.google_id), alert: "Google didn't delete it. Try again in a moment.", status: :see_other
   end
@@ -94,8 +98,10 @@ class EventsController < ApplicationController
     end
     Event.where(google_id: @event.google_id, calendar: Current.user.calendars).update_all(
       response_status: answer, attendees:, transparent: answer == "declined")
-    # Back where he answered (Today, the Inbox, the event), to answer the next.
-    redirect_back_or_to event_path(@event.google_id), notice: REPLIED.fetch(answer), status: :see_other
+    flash[:notice] = REPLIED.fetch(answer)
+    return done(@event) if turbo_frame_request?
+    # Back where he answered (the Inbox, the event), to answer the next.
+    redirect_back_or_to event_path(@event.google_id), status: :see_other
   rescue GoogleCalendar::Error, Faraday::Error
     redirect_to event_path(@event.google_id), alert: "Google didn't take the answer. Try again in a moment.", status: :see_other
   end
@@ -103,6 +109,28 @@ class EventsController < ApplicationController
   REPLIED = { "accepted" => "You're going.", "declined" => "You declined.", "tentative" => "You said maybe." }.freeze
 
   private
+
+  # Saved from the planner's side panel: the calendar it sits on reloads (it
+  # changed) with the event open beside it. From its own page (a phone), the
+  # event's page.
+  def done(event)
+    if turbo_frame_request?
+      render turbo_stream: helpers.turbo_stream_action_tag(:visit, url: calendar_return(event.google_id))
+    else
+      redirect_to event_path(event.google_id), status: :see_other
+    end
+  end
+
+  # The calendar page the panel was opened from (Week or Month, the view it
+  # was on), with ?e= naming the event to show beside it.
+  def calendar_return(google_id = nil)
+    uri = URI.parse(request.referer.to_s) rescue nil
+    path = uri&.path.to_s
+    path = week_path(Date.current.beginning_of_week) unless path.match?(%r{\A/(week|day|3days|month)/[\d-]+\z})
+    query = Rack::Utils.parse_query(uri&.query.to_s).except("e")
+    query["e"] = google_id if google_id
+    query.empty? ? path : "#{path}?#{query.to_query}"
+  end
 
   def form_params
     params.expect(event_form: %i[title calendar_id date start minutes all_day days guests meet location description reminder client_id repeat repeat_until scope])
@@ -129,6 +157,9 @@ class EventsController < ApplicationController
       [ copy.organizer_email.to_s.casecmp?(copy.calendar.google_account.email) ? 0 : 1,
         copy.calendar.access_role == "owner" ? 0 : 1, copy.calendar.shown ? 0 : 1, copy.id ]
     end
-    redirect_to root_path, alert: "That event isn't in your calendars any more." unless @event
+    return if @event
+    gone = "That event isn't in your calendars any more."
+    return redirect_to(root_path, alert: gone) unless turbo_frame_request?
+    render html: helpers.turbo_frame_tag("panel") { helpers.tag.p(gone, class: "flash flash--alert panel-flash") }, layout: false
   end
 end

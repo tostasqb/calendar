@@ -1,4 +1,6 @@
 <% content_for :title, "Edit · #{@event.title} · Calendar" %>
+<%# In the planner's side panel on a desk (a frame request); a page of its own elsewhere. %>
+<%= panel_frame do %>
 <main class="page">
   <div class="page__narrow" style="max-width: 920px">
     <%= link_to event_path(@event.google_id), class: "back" do %><%= icon(:left, size: 16) %> <%= @event.title.presence || "Event" %><% end %>
@@ -14,3 +16,4 @@
     </div>
   </div>
 </main>
+<% end %>

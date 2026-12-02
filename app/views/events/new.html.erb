@@ -1,7 +1,10 @@
 <% content_for :title, "New event · Calendar" %>
+<%# In the planner's side panel on a desk (a frame request); a page of its own elsewhere. %>
+<%= panel_frame do %>
 <main class="page">
   <div class="page__narrow" style="max-width: 920px">
     <div style="max-width: 560px"><%= render "events/kind_switch", current: :event %></div>
     <%= render "events/form", form: @form %>
   </div>
 </main>
+<% end %>

@@ -1,6 +1,6 @@
 <% content_for :title, "#{l(@month, format: "%B %Y")} · Calendar" %>
 <% today = Date.current %>
-<section class="month-view">
+<%= render layout: "calendar/planner" do %>
   <%= render "calendar/header", title: l(@month, format: "%B %Y"), view: "month", date: (@month.all_month.cover?(today) ? today : @month),
         prev_path: month_path((@month << 1).strftime("%Y-%m")), next_path: month_path((@month >> 1).strftime("%Y-%m")), today_link: month_path(today.strftime("%Y-%m")) %>
   <div class="swipe-pane" data-swipe-target="pane">
@@ -29,4 +29,4 @@
       <% @chosen.each do |event| %><%= render "calendar/agenda_item", event: %><% end %>
     </section>
   </div>
-</section>
+<% end %>

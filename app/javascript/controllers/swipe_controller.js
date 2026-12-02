@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Swipe sideways to the neighbouring day, week or month: Today ↔ yesterday's
-// and tomorrow's Day, a Day ↔ the days beside it, a Week or a Month ↔ theirs.
+// Swipe sideways to the neighbouring day, three days, week or month: a Day ↔
+// the days beside it, 3 days ↔ the three before and after, a Week or a
+// Month ↔ theirs.
 // A shortcut: the ‹ › arrows stay.
 //
 // Only the content moves (the "pane": the day's timeline, the week's rows,

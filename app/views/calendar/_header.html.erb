@@ -1,13 +1,15 @@
-<%# Day / Week / Month share it: the title changes in place while the pane
-    below swipes (design: Calendar · Day/Week/Month). %>
+<%# Day / 3 days / Week / Month share it (design: Calendar). The title changes
+    in place while the pane below swipes. Day and 3 days are the phone's;
+    a desk has Week and Month. %>
 <div class="cal-head">
   <div class="cal-head__row">
     <%= link_to "Today", today_link, class: "btn cal-head__today" %>
-    <%= link_to prev_path, class: "btn btn--ghost btn--icon", "aria-label": "Previous #{view}" do %><%= icon(:left, size: 18) %><% end %>
-    <%= link_to next_path, class: "btn btn--ghost btn--icon", "aria-label": "Next #{view}" do %><%= icon(:right, size: 18) %><% end %>
+    <%= link_to prev_path, class: "btn btn--ghost btn--icon", "aria-label": "Previous" do %><%= icon(:left, size: 18) %><% end %>
+    <%= link_to next_path, class: "btn btn--ghost btn--icon", "aria-label": "Next" do %><%= icon(:right, size: 18) %><% end %>
     <h1 class="cal-head__title"><%= title %></h1>
     <nav class="segmented" aria-label="View">
-      <%= link_to "Day", day_or_today_path(date), "aria-current": (view == "day" ? "page" : nil) %>
+      <%= link_to "Day", day_path(date), class: "phone-view", "aria-current": (view == "day" ? "page" : nil) %>
+      <%= link_to "3 days", three_days_path(date), class: "phone-view", "aria-current": (view == "three" ? "page" : nil) %>
       <%= link_to "Week", week_path(date.beginning_of_week), "aria-current": (view == "week" ? "page" : nil) %>
       <%= link_to "Month", month_path(date.strftime("%Y-%m")), "aria-current": (view == "month" ? "page" : nil) %>
     </nav>

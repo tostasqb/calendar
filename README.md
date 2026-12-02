@@ -21,10 +21,14 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
 - Per calendar: show it, let it close booking slots, let its all-day events
   close the day (holidays), and whether it alerts you.
 - A second clock beside yours (say, Madrid next to Lisbon).
-- **Today**: what's next (with Join Meet), invitations waiting for an answer,
-  the rest of the day, what's still open to book, and a glance at tomorrow.
-- **Day, Week and Month** views. On the phone, swipe left and right between
-  days, weeks and months (the header stays; the next one is already loaded).
+- **On a desk, a planner**: a rail (new, a small month, calendars on and off,
+  open time), the week or month, and a side panel where an event's details,
+  or a new event, open without leaving the calendar.
+- **On the phone, four views**: Day and 3 days on an hour grid, Week as one
+  list under a strip of days, Month with a dot per calendar. Today's next
+  event stands out with Join Meet; swipe left and right between days, weeks
+  and months (the header stays; the next one is already loaded). The app
+  opens on the view you used last.
 - Add, edit and delete events, repeating ones too (every day, week,
   weekday, month or year; change one date or all of them). Guests get
   Google's invite, with a Meet link if you want one.

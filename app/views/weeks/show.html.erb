@@ -1,96 +1,38 @@
 <% content_for :title, "Week of #{l(@days.first, format: "%-d %b")} · Calendar" %>
-<% user = Current.user; second = user.second_zone; today = Date.current %>
-<div class="split">
-  <aside class="split__side">
-    <section class="stack" style="--gap: 10px" aria-labelledby="wk">
-      <h2 id="wk" class="eyebrow">This week</h2>
-      <div class="stats">
-        <div class="stat"><strong><%= @booked_this_week %></strong><span>calls booked by guests</span></div>
-        <div class="stat"><strong><%= duration_label(@open_minutes) %></strong><span>still open to book</span></div>
-      </div>
-    </section>
-
-    <section class="stack" style="--gap: 16px" aria-labelledby="cals">
-      <h2 id="cals" class="eyebrow">Calendars</h2>
-      <% @accounts.each do |account| %>
-        <div class="account">
-          <div class="account__head">
-            <span><%= account.email %></span>
-            <small><%= account.synced_at ? "synced #{time_ago_in_words(account.synced_at)} ago" : (account.connected? ? "syncing…" : "demo") %></small>
-          </div>
-          <% if account.sync_error %><p class="account__error"><%= account.sync_error %></p><% end %>
-          <% account.calendars.sort_by { [ it.primary ? 0 : 1, it.name ] }.each do |calendar| %>
-            <%= form_with model: calendar, url: settings_calendar_path(calendar), method: :patch, data: { controller: "autosubmit" } do |f| %>
-              <label class="check" style="<%= cal_style(calendar) %>">
-                <%= f.check_box :shown, data: { action: "autosubmit#submit" } %>
-                <span class="spacer"><%= calendar.name %></span>
-                <% if calendar == user.booking_calendar %><span class="chip chip--accent">bookings land here</span><% end %>
-              </label>
-            <% end %>
-          <% end %>
-        </div>
+<% today = Date.current %>
+<%= render layout: "calendar/planner" do %>
+  <%= render "calendar/header", title: "#{l(@days.first, format: "%-d %b")} – #{l(@days.last, format: "%-d %b")}", view: "week", date: (@days.include?(today) ? today : @days.first),
+        prev_path: week_path(@days.first - 7), next_path: week_path(@days.first + 7), today_link: week_path(today.beginning_of_week) do %>
+    <%# The phone's strip: tapping a day scrolls the list below to it. %>
+    <nav class="strip" aria-label="Days" data-controller="week-strip">
+      <% @days.each do |day| %>
+        <a href="#day-<%= day.iso8601 %>" class="<%= "strip--past" if day < today %>" <%= "aria-current=date" if day == today %> data-action="week-strip#go">
+          <span class="strip__dow"><%= l(day, format: "%a") %></span><span class="strip__num"><%= day.day %></span>
+          <span class="dots"><% @layout.dots(day).each do |color| %><span style="--cal: <%= color %>"></span><% end %></span>
+        </a>
       <% end %>
-      <% if @accounts.empty? %><p class="subtle">No Google account yet.</p><% end %>
-      <%= button_to "/auth/google_oauth2", class: "btn btn--ghost", data: { turbo: false } do %><%= icon(:plus) %> Connect a Google account<% end %>
-    </section>
+    </nav>
+  <% end %>
 
-    <section class="stack" style="--gap: 8px" aria-labelledby="gv">
-      <h2 id="gv" class="eyebrow">What guests see</h2>
-      <%= form_with url: toggle_open_path, data: { controller: "autosubmit" } do %>
-        <label class="check" style="--cal: var(--accent)">
-          <input type="checkbox" <%= "checked" if @show_open %> data-action="autosubmit#submit">
-          <span>Show open slots on the week</span>
-        </label>
-      <% end %>
-      <p class="subtle">Dashed blocks are what a booking link offers now: your hours, minus everything that blocks, minus <%= user.buffer_minutes %> min around it and <%= duration_label(user.min_notice_minutes) %> of notice.</p>
-    </section>
+  <div class="swipe-pane" data-swipe-target="pane">
+    <%= render "calendar/grid", days: @days, layout: @layout, open: @open, show_open: show_open?, next_event: @next %>
 
-    <section class="stack" style="--gap: 6px" aria-labelledby="tz">
-      <h2 id="tz" class="eyebrow">Time zones</h2>
-      <div class="row"><span><strong><%= zone_abbr(user.zone) %></strong> <%= user.zone.name %> · you</span><span class="spacer"></span><span class="muted"><%= hm(Time.current) %></span></div>
-      <% if second %>
-        <div class="row"><span><strong><%= zone_abbr(second) %></strong> <%= second.name %></span><span class="spacer"></span><span class="muted"><%= hm(Time.current, second) %></span></div>
-      <% end %>
-    </section>
-  </aside>
-
-  <section class="split__main">
-    <%= render "calendar/header", title: "#{l(@days.first, format: "%-d %b")} – #{l(@days.last, format: "%-d %b %Y")}", view: "week", date: (@days.include?(today) ? today : @days.first),
-          prev_path: week_path(@days.first - 7), next_path: week_path(@days.first + 7), today_link: root_path do %>
-      <div class="strip">
-        <% @days.each do |day| %>
-          <%= link_to day_path(day), class: ("strip--past" if day < today), "aria-current": ("date" if day == today) do %>
-            <span class="strip__dow"><%= l(day, format: "%a") %></span><span class="strip__num"><%= day.day %></span>
-            <span class="dots"><% @layout.dots(day).each do |color| %><span style="--cal: <%= color %>"></span><% end %></span>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
-
-    <div class="swipe-pane" data-swipe-target="pane">
-    <%= render "calendar/grid", days: @days, layout: @layout, open: @open, show_open: @show_open %>
-
-    <% if @days.first < today && @days.last >= today %>
-      <details class="agenda__earlier"><summary>Earlier this week</summary></details>
-    <% end %>
+    <%# Phone: the seven days as one list, each day's header with its open time. %>
     <ol class="agenda" aria-label="This week, day by day">
-      <% @days.select { it >= today || @layout.timed(it).any? }.each do |day| %>
-        <li class="agenda__day <%= "agenda__day--past" if day < today %>">
-          <h2 class="eyebrow"><%= day == today ? "Today · " : "" %><%= l(day, format: "%a %-d %b") %></h2>
-          <% @layout.all_day(day).each do |event| %><%= link_to (event.title.presence || "(busy)"), event_path(event.google_id), class: "allday", style: cal_style(event.calendar) %><% end %>
-          <% @layout.timed(day).each do |block| %>
-            <% event = block.event %>
-            <%= link_to event_path(event.google_id), class: "agenda__item", style: cal_style(event.calendar) do %>
-              <div class="agenda__time"><span><%= hm(event.starts_at) %></span><span><%= hm(event.ends_at) %></span></div>
-              <div class="stack" style="--gap: 2px"><strong><%= event.title.presence || "(busy)" %></strong><span class="subtle"><%= event.calendar.name %><%= " · booked via link" if event.booking_link_id %></span></div>
-            <% end %>
+      <% @days.each do |day| %>
+        <% open_minutes = @open[day].sum(&:minutes) %>
+        <li class="agenda__day <%= "agenda__day--past" if day < today %>" id="day-<%= day.iso8601 %>">
+          <div class="agenda__head">
+            <h2 class="eyebrow"><%= day == today ? "Today · " : "" %><%= l(day, format: "%a %-d %b") %></h2>
+            <% if open_minutes.positive? %><span class="agenda__free"><%= duration_label(open_minutes) %> open</span><% end %>
+          </div>
+          <% @layout.all_day(day).each do |event| %><%= link_to (event.title.presence || "(busy)"), event_path(event.google_id), class: "allday #{answer_class(event)}", style: cal_style(event.calendar) %><% end %>
+          <% @layout.timed(day).map(&:event).uniq.each do |event| %>
+            <%= render "calendar/agenda_item", event: %>
           <% end %>
-          <% if @show_open && @open[day].any? %>
-            <div class="agenda__open"><strong>Open to book:</strong> <%= @open[day].map { "#{hm(it.starts_at)}–#{hm(it.ends_at)}" }.join(" · ") %></div>
-          <% end %>
+          <% if @layout.timed(day).empty? && @layout.all_day(day).empty? %><p class="subtle">Nothing</p><% end %>
         </li>
       <% end %>
     </ol>
-    </div>
-  </section>
-</div>
+  </div>
+<% end %>

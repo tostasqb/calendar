@@ -1,5 +1,29 @@
 # AI follow-up (newest first)
 
+## 2026-12-02 — the chosen directions built
+
+- Canvas "Directions" page decided by Hugo: phone bar Calendar · Links · +
+  · Inbox · Me (no Today tab); Calendar = Day · 3 days · Week · Month (Day
+  and 3 days phone-only); desktop = A, the planner (rail · Week/Month ·
+  side panel), forms open in the panel.
+- /calendar remembers the last view per device (cookie cal_view; a phone's
+  first visit with ?first=day). /today redirects there. Day/3 days on the
+  hour grid with today's next event (is-next, Join Meet) and past faded;
+  Week = desk grid + phone list (week_strip scrolls/marks days); Month in
+  the planner. Panel: planner_controller (links with data-panel, free-time
+  clicks), events show/new/edit are turbo-frame "panel"; saving from it
+  answers a turbo-stream "visit" (custom StreamAction in application.js)
+  back to the week with ?e=.
+- pr-review: hold → fixed: event pages are wrapped in turbo-frame#panel
+  only for frame requests (panel_frame helper; flashes shown inside), so a
+  phone gets plain pages (back/Edit work, errors show); saving from the
+  panel returns to the view it was opened on (calendar_return, ?e=) rather
+  than forcing Week; the rail's small month turns with ?m= and its days open
+  in the view on screen; Day/3 days fit any width (a desk shows their tab
+  only when current); all-day chips open in the panel; a rail switch's morph
+  keeps an open panel (turbo:before-morph-element); Today leftovers removed.
+- Deployed before this: 33b403e (round two + Sentry).
+
 ## 2026-12-02 — round two of the plan
 
 - Sentry (production only, SENTRY_DSN_KEY; no PII). Production needs

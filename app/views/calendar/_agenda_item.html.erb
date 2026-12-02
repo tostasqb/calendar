@@ -1,4 +1,4 @@
-<%= link_to event_path(event.google_id), class: "agenda__item #{answer_class(event)}", style: cal_style(event.calendar) do %>
+<%= link_to event_path(event.google_id), class: "agenda__item #{answer_class(event)}", style: cal_style(event.calendar), data: { panel: true } do %>
   <div class="agenda__time"><% if event.all_day %><span>All day</span><% else %><span><%= hm(event.starts_at) %></span><span><%= hm(event.ends_at) %></span><% end %></div>
   <div class="stack" style="--gap: 2px">
     <strong><%= event.title.presence || "(busy)" %></strong>

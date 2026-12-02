@@ -22,7 +22,15 @@ export default class extends Controller {
   add(event) {
     if (!this.onEmpty(event)) return
     const start = label(this.firstHourValue * 60 + this.minutesAt(event))
-    window.Turbo.visit(`${this.urlValue}&start=${encodeURIComponent(start)}`)
+    const url = `${this.urlValue}&start=${encodeURIComponent(start)}`
+    // On a desk the planner opens it beside the grid; elsewhere, its page.
+    const planner = this.element.closest("[data-controller~=planner]")
+    const panel = planner?.querySelector("#panel")
+    if (panel && panel.offsetParent !== null) {
+      planner.dispatchEvent(new CustomEvent("planner:open", { detail: { url } }))
+    } else {
+      window.Turbo.visit(url)
+    }
   }
 
   onEmpty(event) {

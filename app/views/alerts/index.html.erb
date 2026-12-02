@@ -19,7 +19,7 @@
           <% group.each do |alert| %>
             <% pending = @pending[alert.url.to_s[%r{\A/e/([^/?]+)}, 1]] if alert.kind == "invitation" %>
             <li class="alert-item <%= "alert-item--new" unless alert.read_at %>">
-              <%= link_to (alert.url.presence || today_path), class: "alert-item__link" do %>
+              <%= link_to (alert.url.presence || calendar_path), class: "alert-item__link" do %>
                 <span class="alert-item__kind" data-kind="<%= alert.kind %>"><%= icon(ApplicationHelper::ALERT_ICONS.fetch(alert.kind, :bell), size: 16) %></span>
                 <span class="stack" style="--gap: 2px">
                   <strong><%= alert.title %></strong>

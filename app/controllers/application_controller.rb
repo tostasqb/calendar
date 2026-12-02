@@ -7,7 +7,7 @@ class ApplicationController < ActionController::Base
 
   private
 
-  # The screens before and after this one, for swiping (Today, Day, Week,
+  # The screens before and after this one, for swiping (Day, 3 days, Week,
   # Month set it); nil elsewhere.
   def swipe_paths = @swipe_paths
 

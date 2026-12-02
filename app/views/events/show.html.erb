@@ -1,5 +1,7 @@
 <% content_for :title, "#{@event.title.presence || "(no title)"} · Calendar" %>
 <% user = Current.user; second = user.second_zone; e = @event; cal = e.calendar %>
+<%# In the planner's side panel on a desk (a frame request); a page of its own elsewhere. %>
+<%= panel_frame do %>
 <main class="page">
   <article class="page__narrow event-page" style="max-width: 640px; <%= cal_style(cal) %>">
     <div class="row">
@@ -56,7 +58,7 @@
         <h2 id="link-h" class="eyebrow">Booked through your link</h2>
         <span><strong><%= @link.guest_name %></strong> · <%= mail_to @link.guest_email %><% if @link.guest_time_zone.present? && @link.guest_time_zone != user.zone.tzinfo.name %> · <%= hm(e.starts_at, ActiveSupport::TimeZone[@link.guest_time_zone]) %> for them<% end %></span>
         <% if @link.guest_message.present? %><p class="quote">“<%= @link.guest_message %>”</p><% end %>
-        <%= link_to "The link", link_path(@link) %>
+        <%= link_to "The link", link_path(@link), data: { turbo_frame: "_top" } %>
       </section>
     <% end %>
 
@@ -87,3 +89,4 @@
     <% end %>
   </article>
 </main>
+<% end %>

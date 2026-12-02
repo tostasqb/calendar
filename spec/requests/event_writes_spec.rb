@@ -197,4 +197,43 @@ RSpec.describe "Making and changing events" do
     get event_context_path(date: "2026-12-03", start: "14:30", minutes: "30")
     expect(response.body).to include("Overlaps Physio")
   end
+
+  it "saved from the planner's side panel, reloads the calendar with the event open beside it" do
+    stub_google(:post, "/calendars/me%40example.com/events", body: google_item(cid, title: "Review"))
+    post events_path, params: { event_form: { title: "Review", calendar_id: calendar.id, date: "2026-12-04", start: "14:00", minutes: "30", client_id: cid } },
+      headers: { "Turbo-Frame" => "panel", "Accept" => "text/vnd.turbo-stream.html, text/html" }
+    expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+    expect(response.body).to include(%(action="visit"), %(url="/week/2026-11-30?e=#{cid}"))
+  end
+
+  describe "in the planner's side panel" do
+    let(:frame) { { "Turbo-Frame" => "panel", "Accept" => "text/vnd.turbo-stream.html, text/html" } }
+    let(:params) { { event_form: { title: "Review", calendar_id: calendar.id, date: "2026-12-04", start: "14:00", minutes: "30", client_id: cid } } }
+
+    it "shows Google's refusal inside the panel" do
+      stub_google(:post, "/calendars/me%40example.com/events", status: 500, body: { error: { message: "Backend Error" } })
+      post events_path, params:, headers: frame
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to match(/<turbo-frame id="panel">\s*<p class="flash flash--alert panel-flash"[^>]*>Google didn&#39;t take it/)
+    end
+
+    it "goes back to the view it was opened on, not always the week" do
+      stub_google(:post, "/calendars/me%40example.com/events", body: google_item(cid, title: "Review"))
+      post events_path, params:, headers: frame.merge("Referer" => "http://www.example.com/month/2026-12?day=2026-12-04")
+      expect(response.body).to include(%(url="/month/2026-12?day=2026-12-04&amp;e=#{cid}"))
+    end
+
+    it "is a plain page, not a frame, when opened on its own (a phone)" do
+      create(:event, calendar:, google_id: "own", title: "Gym")
+      get event_path("own")
+      expect(response.body).not_to include(%(<turbo-frame id="panel">))
+      get event_path("own"), headers: { "Turbo-Frame" => "panel" }
+      expect(response.body).to include(%(<turbo-frame id="panel">))
+    end
+
+    it "says inside the panel when the event is gone" do
+      get event_path("nope"), headers: { "Turbo-Frame" => "panel" }
+      expect(response.body).to include("That event isn&#39;t in your calendars any more.")
+    end
+  end
 end

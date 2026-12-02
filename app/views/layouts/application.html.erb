@@ -18,37 +18,36 @@
   <body data-controller="pwa">
     <% unread = Current.user&.alerts&.unread&.where&.not(kind: "test")&.count.to_i %>
     <header class="topbar">
-      <%= link_to today_path, class: "brand" do %><img src="/icon.svg" alt="" width="30" height="30" class="brand__icon"><span>calendar</span><% end %>
+      <%= link_to calendar_path, class: "brand" do %><img src="/icon.svg" alt="" width="30" height="30" class="brand__icon"><span>calendar</span><% end %>
       <nav class="nav" aria-label="Main">
-        <%= nav_link "Today", today_path, current: controller_name == "today" %>
-        <%= nav_link "Calendar", root_path, current: calendar_screen? %>
+        <%= nav_link "Calendar", calendar_path, current: calendar_screen? %>
         <%= nav_link "Links", links_path, current: controller_name == "booking_links" %>
       </nav>
       <span class="spacer"></span>
       <%= link_to alerts_path, class: "btn btn--ghost btn--icon bell", data: { turbo_prefetch: false }, "aria-label": "Inbox#{" (#{unread} new)" if unread.positive?}" do %>
         <%= icon(:bell, size: 20) %><% if unread.positive? %><span class="bell__count"><%= unread > 9 ? "9+" : unread %></span><% end %>
       <% end %>
-      <%= link_to new_event_path, class: "btn btn--primary" do %><%= icon(:plus, stroke: 2.4) %> New<% end %>
-      <%= link_to settings_path, class: "avatar-btn", "aria-label": "Settings" do %><%= Current.user&.initials %><% end %>
+      <%= link_to new_event_path, class: "btn btn--primary", data: { panel: true } do %><%= icon(:plus, stroke: 2.4) %> New<% end %>
+      <%= link_to settings_path, class: "avatar-btn", "aria-label": "Me: profile and settings" do %><%= Current.user&.initials %><% end %>
     </header>
     <% if flash.any? %>
       <div class="flashes">
         <% flash.each do |kind, message| %><p class="flash flash--<%= kind %>" role="status"><%= message %></p><% end %>
       </div>
     <% end %>
-    <%# Today, Day, Week and Month name their neighbours: swipe between them. %>
+    <%# Day, 3 days, Week and Month name their neighbours: swipe between them. %>
     <%= tag.div class: ("swipe-host" if swipe_paths), data: (swipe_paths && { controller: "swipe", swipe_prev_value: swipe_paths[:prev], swipe_next_value: swipe_paths[:next] }) do %>
       <%= yield %>
     <% end %>
-    <%# Phones: the main nav at the thumb, with + in the middle (design: Today). %>
+    <%# Phones: the main nav at the thumb, with + in the middle (design: Directions). %>
     <nav class="tabbar" aria-label="Main">
-      <%= link_to today_path, "aria-current": (controller_name == "today" ? "page" : nil) do %><%= icon(:sun, size: 22) %>Today<% end %>
-      <%= link_to root_path, "aria-current": (calendar_screen? ? "page" : nil) do %><%= icon(:calendar, size: 22) %>Calendar<% end %>
-      <%= link_to new_event_path, class: "tabbar__plus", "aria-label": "New event or booking link" do %><%= icon(:plus, size: 22, stroke: 2.4) %><% end %>
+      <%= link_to calendar_path(first: "day"), "aria-current": (calendar_screen? ? "page" : nil) do %><%= icon(:calendar, size: 22) %>Calendar<% end %>
       <%= link_to links_path, "aria-current": (controller_name == "booking_links" ? "page" : nil) do %><%= icon(:link, size: 22) %>Links<% end %>
+      <%= link_to new_event_path, class: "tabbar__plus", "aria-label": "New event or booking link" do %><%= icon(:plus, size: 22, stroke: 2.4) %><% end %>
       <%= link_to alerts_path, data: { turbo_prefetch: false }, "aria-current": (controller_name == "alerts" ? "page" : nil) do %>
         <span class="tabbar__icon"><%= icon(:bell, size: 22) %><% if unread.positive? %><span class="bell__count"><%= unread > 9 ? "9+" : unread %></span><% end %></span>Inbox
       <% end %>
+      <%= link_to settings_path, "aria-current": (controller_path.start_with?("settings") ? "page" : nil) do %><%= icon(:me, size: 22) %>Me<% end %>
     </nav>
   </body>
 </html>

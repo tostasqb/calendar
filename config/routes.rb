@@ -2,7 +2,9 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
-  root "weeks#show"
+  root "calendar#show"
+  # The Calendar tab: the view used last on this device (Day · 3 days · Week · Month).
+  get "calendar", to: "calendar#show"
   # The installable app (Rails' PWA controller renders app/views/pwa/*).
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
@@ -21,7 +23,8 @@ Rails.application.routes.draw do
 
   get "privacy", to: "pages#privacy"
   get "terms", to: "pages#terms"
-  get "today", to: "today#show"
+  get "today", to: redirect("/calendar?first=day")
+  get "3days/:date", to: "three_days#show", as: :three_days, constraints: { date: /\d{4}-\d{2}-\d{2}/ }
   get "day/:date", to: "days#show", as: :day, constraints: { date: /\d{4}-\d{2}-\d{2}/ }
   get "week/:date", to: "weeks#show", as: :week, constraints: { date: /\d{4}-\d{2}-\d{2}/ }
   get "month/:month", to: "months#show", as: :month, constraints: { month: /\d{4}-\d{2}/ }
