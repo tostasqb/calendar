@@ -30,10 +30,6 @@
           <%= f.label :min_notice_minutes, "Notice" %>
           <%= f.select :min_notice_minutes, { "1 hour" => 60, "3 hours" => 180, "12 hours" => 720, "1 day" => 1440, "2 days" => 2880 } %>
         </div>
-        <div class="field">
-          <%= f.label :second_time_zone, "Second clock on the week" %>
-          <%= f.time_zone_select :second_time_zone, ActiveSupport::TimeZone.all.select { it.name.in?(%w[Madrid London Paris Berlin Lisbon]) }, include_blank: "None" %>
-        </div>
       </div>
 
       <div><%= f.submit "Save", class: "btn btn--primary" %></div>

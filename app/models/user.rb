@@ -19,6 +19,9 @@ class User < ApplicationRecord
   validates :second_time_zone, inclusion: { in: ->(_) { ActiveSupport::TimeZone.all.map(&:name) } }, allow_blank: true
   validates :buffer_minutes, :min_notice_minutes, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :max_per_day, numericality: { only_integer: true, greater_than: 0 }
+  validates :link_minutes, inclusion: { in: BookingLink::DURATIONS }
+  validates :link_window_days, numericality: { only_integer: true, in: 1..90 }
+  validates :name, length: { maximum: 80 }
 
   before_create { self.working_hours = DEFAULT_HOURS if working_hours.blank? }
 

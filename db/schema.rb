@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -302,6 +302,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
     t.integer "buffer_minutes", default: 10, null: false
     t.datetime "created_at", null: false
     t.string "email", null: false
+    t.boolean "link_meet", default: true, null: false
+    t.integer "link_minutes", default: 30, null: false
+    t.integer "link_window_days", default: 14, null: false
     t.integer "max_per_day", default: 3, null: false
     t.integer "min_notice_minutes", default: 720, null: false
     t.string "name", default: "", null: false

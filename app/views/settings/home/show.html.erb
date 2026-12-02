@@ -6,8 +6,9 @@
       <div class="stack spacer" style="--gap: 2px"><h1 class="page__title page__title--small"><%= @user.display_name %></h1><span class="subtle"><%= @user.zone.name %> · second clock <%= @user.second_zone&.name || "off" %></span></div>
     </div>
     <nav class="settings-list" aria-label="Settings">
-      <% [ [ settings_calendars_path, :calendar, "Accounts & calendars", "#{pluralize(@accounts.size, "Google account")} · what shows, blocks and alerts" ],
-           [ settings_hours_path, :clock, "Hours & limits", "When links offer time, breathing room, notice, time zones" ],
+      <% [ [ settings_profile_path, :people, "Profile", "Your name for guests, time zones, what new links start with" ],
+           [ settings_calendars_path, :calendar, "Accounts & calendars", "#{pluralize(@accounts.size, "Google account")} · what shows, blocks and alerts" ],
+           [ settings_hours_path, :clock, "Hours & limits", "When links offer time, breathing room, notice, a daily cap" ],
            [ settings_notifications_path, :bell, "Notifications", "This device, and what to tell you about" ],
            [ links_path, :link, "Booking links", "The ones you sent, and who booked" ] ].each do |path, ic, label, hint| %>
         <%= link_to path, class: "settings-list__row" do %>

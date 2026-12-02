@@ -8,14 +8,14 @@
 class EventsController < ApplicationController
   ANSWERS = %w[accepted declined tentative].freeze
 
-  before_action :set_event, except: %i[new create]
+  before_action :set_event, except: %i[new create context]
   before_action :editable!, only: %i[edit update destroy]
 
   def new
     date = params[:date].present? ? (Date.iso8601(params[:date]) rescue Date.current) : Date.current
-    start = (Time.current + 1.hour).beginning_of_hour
-    @form = EventForm.new(user: Current.user, calendar_id: Current.user.booking_calendar&.id, date:, client_id: EventForm.new_client_id,
-      start: date == Date.current ? start.strftime("%H:%M") : "10:00", minutes: 30)
+    start = params[:start].to_s[/\A([01]\d|2[0-3]):[0-5]\d\z/] || (date == Date.current ? (Time.current + 1.hour).beginning_of_hour.strftime("%H:%M") : "10:00")
+    @form = EventForm.new(user: Current.user, calendar_id: Current.user.booking_calendar&.id, date:, start:, minutes: 30,
+      client_id: EventForm.new_client_id)
   end
 
   def create
@@ -26,6 +26,30 @@ class EventsController < ApplicationController
   rescue EventWriter::Failed
     flash.now[:alert] = "Google didn't take it. Try again in a moment."
     render :new, status: :unprocessable_content
+  end
+
+  # Where the event being made would land (the form's side panel): that
+  # day's events with it slotted in, and what it overlaps. Reloaded as the
+  # day, time or length change (event_context_controller.js).
+  def context
+    user = Current.user
+    @date = Date.iso8601(params[:date].to_s) rescue Date.current
+    start = params[:start].to_s[/\A([01]\d|2[0-3]):[0-5]\d\z/]
+    minutes = params[:minutes].to_i.clamp(5, 24 * 60)
+    @all_day = params[:all_day] == "1"
+    @from = @all_day || start.nil? ? nil : user.zone.local(@date.year, @date.month, @date.day, *start.split(":").map(&:to_i))
+    @to = @from && @from + minutes.minutes
+    @events = user.visible_events(user.day_start(@date), user.day_start(@date + 1)).reject { it.google_id == params[:except] }
+    # What it overlaps: anything that takes his time, also in calendars he
+    # hides from the week (Availability counts those too).
+    @clashes = if @from
+      Event.live.overlapping(@from, @to).where(calendar_id: user.calendars.blocking.select(:id)).includes(:calendar).to_a
+        .select { it.blocks? && !it.all_day && it.google_id != params[:except] }.uniq(&:google_id)
+    else
+      []
+    end
+    @second = user.second_zone
+    render layout: false
   end
 
   def edit
@@ -44,8 +68,9 @@ class EventsController < ApplicationController
 
   def destroy
     date = @event.starts_at.to_date
-    EventWriter.new(Current.user).delete(@event)
-    redirect_to day_path(date), notice: "Deleted#{" · Google tells the guests" if @event.attendees.any?}.", status: :see_other
+    all = params[:scope] == "all"
+    EventWriter.new(Current.user).delete(@event, all:)
+    redirect_to helpers.day_or_today_path(date), notice: "#{all ? "Deleted every date" : "Deleted"}#{" · Google tells the guests" if @event.attendees.any?}.", status: :see_other
   rescue GoogleCalendar::Error, Faraday::Error
     redirect_to event_path(@event.google_id), alert: "Google didn't delete it. Try again in a moment.", status: :see_other
   end
@@ -80,7 +105,7 @@ class EventsController < ApplicationController
   private
 
   def form_params
-    params.expect(event_form: %i[title calendar_id date start minutes all_day days guests meet location description reminder client_id])
+    params.expect(event_form: %i[title calendar_id date start minutes all_day days guests meet location description reminder client_id repeat repeat_until scope])
   end
 
   # His own events in calendars he can write to; a booked call moves or

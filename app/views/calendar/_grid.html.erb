@@ -30,7 +30,10 @@
         <% end %>
       </div>
       <% days.each do |day| %>
-        <div class="week__col <%= "week__col--weekend" if day.saturday? || day.sunday? %>">
+        <%# Click an empty spot to add an event there (grid_click_controller). %>
+        <div class="week__col <%= "week__col--weekend" if day.saturday? || day.sunday? %>"
+             data-controller="grid-click" data-grid-click-url-value="<%= new_event_path(date: day.iso8601) %>"
+             data-grid-click-first-hour-value="<%= layout.hours.first %>" data-action="click->grid-click#add mousemove->grid-click#hover mouseleave->grid-click#leave">
           <% if show_open %>
             <% open[day].each do |window| %>
               <% if (span = layout.span(day, window.starts_at, window.ends_at)) %>

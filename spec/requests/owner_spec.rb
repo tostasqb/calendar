@@ -75,6 +75,31 @@ RSpec.describe "Hugo's side" do
       expect(response.body).to include(guest_booking_url(link))
     end
 
+    it "edits a link before anyone books it, not after" do
+      link = create(:booking_link, user:, title: "Kick-off")
+      patch link_path(link), params: { booking_link: { title: "Kick-off · Lumen", duration_minutes: 45 } }
+      expect(link.reload).to have_attributes(title: "Kick-off · Lumen", duration_minutes: 45)
+      link.update!(status: "booked", starts_at: 1.day.from_now, ends_at: 1.day.from_now + 45.minutes)
+      get edit_link_path(link)
+      expect(response).to redirect_to(link_path(link))
+    end
+
+    it "saves his profile, and new links start from it" do
+      patch settings_profile_path, params: { user: { name: "Hugo B.", time_zone: "Lisbon", second_time_zone: "", link_minutes: 45, link_window_days: 7, link_meet: "0" } }
+      expect(user.reload).to have_attributes(name: "Hugo B.", second_time_zone: nil, link_minutes: 45, link_window_days: 7, link_meet: false)
+      get new_link_path
+      expect(response.body).to include(%(value="45" checked="checked"), %(value="2026-12-08"))
+    end
+
+    it "edits an older link without the browser refusing its start date, and re-syncs on a new time zone" do
+      link = create(:booking_link, user:, opens_on: Date.current - 3, closes_on: Date.current + 10)
+      get edit_link_path(link)
+      expect(response.body).not_to include(%(min="#{Date.current.iso8601}"))
+      calendar.update!(sync_token: "kept")
+      patch settings_profile_path, params: { user: { time_zone: "Madrid", link_minutes: 30, link_window_days: 14 } }
+      expect(calendar.reload.sync_token).to be_nil
+    end
+
     it "flips a calendar's switches" do
       patch settings_calendar_path(calendar), params: { calendar: { blocks: "0", notify: "0" } }
       expect(calendar.reload).to have_attributes(blocks: false, notify: false)

@@ -1,0 +1,33 @@
+<% content_for :title, "Profile · Settings" %>
+<main class="page">
+  <div class="page__narrow" style="max-width: 640px">
+    <%= render "settings/nav" %>
+    <h1 class="page__title">Profile</h1>
+    <%= form_with model: @user, url: settings_profile_path, method: :patch, class: "stack", style: "--gap: 22px" do |f| %>
+      <% if @user.errors.any? %><div class="flash flash--alert" role="alert"><%= @user.errors.full_messages.to_sentence %></div><% end %>
+
+      <section class="stack" style="--gap: 12px" aria-labelledby="you-h">
+        <h2 id="you-h" class="eyebrow">You</h2>
+        <div class="field">
+          <%= f.label :name do %>Your name <span class="hint">(guests see “<%= @user.display_name %> invited you”)</span><% end %>
+          <%= f.text_field :name, maxlength: 80 %>
+        </div>
+        <div class="two-col">
+          <div class="field"><%= f.label :time_zone, "Your time zone" %><%= f.time_zone_select :time_zone %></div>
+          <div class="field"><%= f.label :second_time_zone, "Second clock" %><%= f.time_zone_select :second_time_zone, nil, include_blank: "None" %></div>
+        </div>
+      </section>
+
+      <section class="stack" style="--gap: 12px" aria-labelledby="links-h">
+        <h2 id="links-h" class="eyebrow">A new booking link starts with</h2>
+        <div class="two-col">
+          <div class="field"><%= f.label :link_minutes, "Length" %><%= f.select :link_minutes, BookingLink::DURATIONS.map { [ duration_label(it), it ] } %></div>
+          <div class="field"><%= f.label :link_window_days, "Open for" %><%= f.select :link_window_days, [ 3, 7, 14, 21, 30, 60, 90 ].map { [ "#{it} days", it ] } %></div>
+        </div>
+        <label class="check"><%= f.check_box :link_meet %><span><%= icon(:video) %> Add a Google Meet link</span></label>
+      </section>
+
+      <div><%= f.submit "Save", class: "btn btn--primary" %></div>
+    <% end %>
+  </div>
+</main>

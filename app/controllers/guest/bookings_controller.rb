@@ -25,7 +25,8 @@ class Guest::BookingsController < ApplicationController
 
   def show
     remember_zone
-    @day = picked_day || @days_with_slots.find { |_, slots| slots.any? }&.first if @link.open?
+    # An expired link has no days to offer (set_link): it shows that it closed.
+    @day = picked_day || @days_with_slots.find { |_, slots| slots.any? }&.first if @link.open? && !@link.expired?
   end
 
   def confirm

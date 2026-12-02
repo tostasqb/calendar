@@ -40,11 +40,16 @@
     </div>
   <% end %>
 
-<% elsif @link.cancelled? %>
-  <div class="panel"><%= t("guest.cancelled", name: owner_first_name) %></div>
-
-<% elsif @link.expired? %>
-  <div class="panel"><%= t("guest.expired", name: owner_first_name) %></div>
+<% elsif @link.cancelled? || @link.expired? %>
+  <% state = @link.cancelled? ? "cancelled" : "expired" %>
+  <section class="guest-state stack" style="--gap: 12px">
+    <span class="guest-state__mark" aria-hidden="true"><%= icon(@link.cancelled? ? :close : :clock, size: 26) %></span>
+    <h2 class="page__title"><%= t("guest.#{state}_title") %></h2>
+    <p class="muted"><%= t("guest.#{state}", name: owner_first_name) %></p>
+    <% if (contact = ENV["CONTACT_EMAIL"].presence || owner.email) %>
+      <%= mail_to contact, t("guest.write_to", name: owner_first_name), subject: @link.title, class: "btn btn--big" %>
+    <% end %>
+  </section>
 
 <% else %>
   <%= render "picker" %>

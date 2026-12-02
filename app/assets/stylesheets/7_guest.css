@@ -36,3 +36,5 @@
 .doc h2 { margin: 12px 0 0; font-size: 17px; font-weight: 600; }
 .doc p { margin: 0; }
 .small-links { font-size: 13px; }
+.guest-state { padding-top: 12px; }
+.guest-state__mark { width: 56px; height: 56px; border-radius: 999px; background: var(--surface-strong); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }

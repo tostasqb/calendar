@@ -14,9 +14,15 @@
         data-controller="push" data-push-key-value="<%= PushKeys.public_key %>" data-push-url-value="<%= settings_push_subscription_path %>">
         <h2 id="device-h" class="eyebrow">This device</h2>
         <p data-push-target="when" data-push-states="checking">Checking…</p>
-        <div data-push-target="when" data-push-states="install" hidden class="stack" style="--gap: 6px">
-          <strong>Add it to your Home Screen first</strong>
-          <span class="subtle">On iPhone, notifications only work in the installed app: tap Share, then “Add to Home Screen”, open Calendar from there and come back to this page.</span>
+        <div data-push-target="when" data-push-states="install" hidden class="stack" style="--gap: 10px">
+          <strong>On iPhone, notifications work in the installed app</strong>
+          <ol class="steps">
+            <li><span class="steps__n">1</span><span>In Safari, tap <strong>Share</strong> <%= icon(:share, size: 16) %> at the bottom of the screen.</span></li>
+            <li><span class="steps__n">2</span><span>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</span></li>
+            <li><span class="steps__n">3</span><span>Open <strong>Calendar</strong> from your Home Screen and come back here: Settings › Notifications.</span></li>
+            <li><span class="steps__n">4</span><span>Tap <strong>Turn on notifications</strong> and allow them.</span></li>
+          </ol>
+          <span class="subtle">On Android, Chrome offers <strong>Install app</strong> in its ⋮ menu; notifications also work without installing.</span>
         </div>
         <p data-push-target="when" data-push-states="unsupported" hidden class="subtle">This browser can't show notifications.</p>
         <p data-push-target="when" data-push-states="blocked" hidden class="subtle">Notifications are blocked for this site. Allow them in the browser's or phone's settings, then reload.</p>

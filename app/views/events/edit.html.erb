@@ -1,10 +1,16 @@
 <% content_for :title, "Edit · #{@event.title} · Calendar" %>
 <main class="page">
-  <div class="page__narrow" style="max-width: 560px">
+  <div class="page__narrow" style="max-width: 920px">
     <%= link_to event_path(@event.google_id), class: "back" do %><%= icon(:left, size: 16) %> <%= @event.title.presence || "Event" %><% end %>
     <h1 class="page__title">Edit</h1>
     <%= render "events/form", form: @form %>
-    <%= button_to "Delete event", event_path(@event.google_id), method: :delete, class: "btn btn--ghost btn--danger",
-          form: { data: { turbo_confirm: "Delete #{@event.title}?#{" Google tells the guests." if @event.attendees.any?}" } } %>
+    <div class="row">
+      <%= button_to (@event.recurring_event_id ? "Delete this date" : "Delete event"), event_path(@event.google_id), method: :delete, class: "btn btn--ghost btn--danger",
+            form: { data: { turbo_confirm: "Delete #{@event.title}#{" on #{l(@event.starts_at.to_date, format: "%a %-d %b")}" if @event.recurring_event_id}?#{" Google tells the guests." if @event.attendees.any?}" } } %>
+      <% if @event.recurring_event_id %>
+        <%= button_to "Delete all dates", event_path(@event.google_id), method: :delete, params: { scope: "all" }, class: "btn btn--ghost btn--danger",
+              form: { data: { turbo_confirm: "Delete every date of #{@event.title}?#{" Google tells the guests." if @event.attendees.any?}" } } %>
+      <% end %>
+    </div>
   </div>
 </main>

@@ -1,0 +1,11 @@
+<% content_for :title, "Edit · #{@link.title} · Calendar" %>
+<main class="page">
+  <div class="page__narrow" style="max-width: 560px">
+    <%= link_to link_path(@link), class: "back" do %><%= icon(:left, size: 16) %> <%= @link.title %><% end %>
+    <div class="stack" style="--gap: 6px">
+      <h1 class="page__title">Edit the link</h1>
+      <p class="page__lede">Nobody has booked it yet: changes show the next time they open it. The link itself stays the same.</p>
+    </div>
+    <%= render "booking_links/form", link: @link %>
+  </div>
+</main>

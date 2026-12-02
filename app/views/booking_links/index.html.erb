@@ -1,10 +1,10 @@
 <% content_for :title, "Booking links · Calendar" %>
 <main class="page">
-  <div class="page__narrow">
+  <div class="page__narrow" style="max-width: 640px">
     <div class="row">
       <h1 class="page__title">Booking links</h1>
       <span class="spacer"></span>
-      <%= link_to new_link_path, class: "btn btn--primary" do %><%= icon(:plus) %> New booking link<% end %>
+      <%= link_to new_link_path, class: "btn btn--primary" do %><%= icon(:plus) %> New link<% end %>
     </div>
     <% if [ @waiting, @upcoming, @done ].all?(&:empty?) %>
       <div class="panel stack" style="--gap: 6px">
@@ -12,12 +12,18 @@
         <span class="muted">Make one when you know what a call is about and how long it takes; send it, and they pick the time.</span>
       </div>
     <% end %>
-    <% { "Booked, coming up" => @upcoming, "Waiting for them to pick" => @waiting, "Earlier" => @done }.each do |heading, links| %>
+    <% { "Booked, coming up" => @upcoming, "Waiting for them to pick" => @waiting }.each do |heading, links| %>
       <% next if links.empty? %>
       <section class="stack" aria-label="<%= heading %>">
-        <h2 class="eyebrow"><%= heading %></h2>
+        <h2 class="eyebrow"><%= heading %> · <%= links.size %></h2>
         <div class="link-list"><%= render partial: "item", collection: links, as: :link %></div>
       </section>
+    <% end %>
+    <% if @done.any? %>
+      <details class="link-done">
+        <summary class="eyebrow">Earlier · <%= @done.size %></summary>
+        <div class="link-list"><%= render partial: "item", collection: @done, as: :link %></div>
+      </details>
     <% end %>
   </div>
 </main>

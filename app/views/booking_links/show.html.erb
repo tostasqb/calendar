@@ -47,8 +47,11 @@
     </dl>
 
     <% unless @link.cancelled? || @link.past? %>
-      <%= button_to (@link.booked? ? "Cancel the call" : "Turn this link off"), link_path(@link), method: :delete, class: "btn btn--danger",
-            form: { data: { turbo_confirm: @link.booked? ? "Cancel the call? Google tells #{@link.guest_name}." : "Turn this link off?" } } %>
+      <div class="row">
+        <% if @link.open? %><%= link_to "Edit", edit_link_path(@link), class: "btn" %><% end %>
+        <%= button_to (@link.booked? ? "Cancel the call" : "Turn this link off"), link_path(@link), method: :delete, class: "btn btn--danger",
+              form: { data: { turbo_confirm: @link.booked? ? "Cancel the call? Google tells #{@link.guest_name}." : "Turn this link off?" } } %>
+      </div>
     <% end %>
   </div>
 </main>

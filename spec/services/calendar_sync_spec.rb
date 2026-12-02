@@ -81,9 +81,39 @@ RSpec.describe CalendarSync do
     end
 
     it "cancels the link when he deletes the event" do
+      create(:calendar, google_account: account, google_id: "personal@example.com", access_role: "owner")
+      stub_google(:get, "/calendars/personal%40example.com/events/call", status: 404, body: { error: { message: "Not Found" } })
+      stub_google(:get, "/calendars/personal%40example.com/events", body: { "items" => [], "nextSyncToken" => "p" })
       stub_events([ { "id" => "call", "status" => "cancelled" } ], query: hash_including("syncToken" => "old"))
       described_class.new(account).run
       expect(link.reload).to have_attributes(status: "cancelled", cancelled_at: Time.current)
+    end
+
+    it "follows the call when he moves it to another of his calendars" do
+      personal = create(:calendar, google_account: account, google_id: "personal@example.com", access_role: "owner")
+      stub_google(:get, "/users/me/calendarList", body: { "items" => [
+        { "id" => cal_id, "summary" => "Business", "accessRole" => "owner", "primary" => true },
+        { "id" => "personal@example.com", "summary" => "Personal", "accessRole" => "owner" }
+      ] })
+      stub_google(:get, "/calendars/personal%40example.com/events/call", body: moved.merge("status" => "confirmed"))
+      stub_events([ { "id" => "call", "status" => "cancelled" } ], query: hash_including("syncToken" => "old"))
+      stub_google(:get, "/calendars/personal%40example.com/events", body: { "items" => [], "nextSyncToken" => "p" })
+      described_class.new(account).run
+      expect(link.reload).to have_attributes(status: "booked", calendar: personal)
+    end
+
+    it "leaves a booked call as it is when another calendar can't be asked" do
+      create(:calendar, google_account: account, google_id: "personal@example.com", access_role: "owner")
+      stub_google(:get, "/users/me/calendarList", body: { "items" => [
+        { "id" => cal_id, "summary" => "Business", "accessRole" => "owner", "primary" => true },
+        { "id" => "personal@example.com", "summary" => "Personal", "accessRole" => "owner" }
+      ] })
+      stub_google(:get, "/calendars/personal%40example.com/events/call", status: 503, body: { error: { message: "Backend Error" } })
+      stub_google(:get, "/calendars/personal%40example.com/events", body: { "items" => [], "nextSyncToken" => "p" })
+      stub_events([ { "id" => "call", "status" => "cancelled" } ], query: hash_including("syncToken" => "old"))
+      described_class.new(account).run
+      expect(link.reload.status).to eq("booked")
+      expect(account.reload.sync_error).to be_nil
     end
 
     it "leaves the link alone when a copy elsewhere changes" do

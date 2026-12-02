@@ -8,7 +8,7 @@ class Settings::HoursController < ApplicationController
 
   def update
     @user = Current.user
-    @user.assign_attributes(params.expect(user: %i[buffer_minutes min_notice_minutes max_per_day second_time_zone]))
+    @user.assign_attributes(params.expect(user: %i[buffer_minutes min_notice_minutes max_per_day]))
     @user.working_hours = parsed_hours
     if @user.errors.empty? && @user.save
       redirect_to settings_hours_path, notice: "Saved.", status: :see_other

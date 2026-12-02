@@ -14,6 +14,9 @@ class EventForm
   REMINDERS = { "Calendar default" => "default", "None" => "none", "5 min before" => "5", "10 min before" => "10",
                 "30 min before" => "30", "1 hour before" => "60", "1 day before" => "1440" }.freeze
   KEEP = "keep" # reminders as set in Google (more than one, or a time not listed)
+  REPEATS = { "Doesn't repeat" => "", "Every day" => "DAILY", "Every week" => "WEEKLY",
+              "Every weekday (Mon–Fri)" => "WEEKDAYS", "Every month" => "MONTHLY", "Every year" => "YEARLY" }.freeze
+  SCOPES = %w[this all].freeze # editing one date of a repeating event, or all of them
 
   attribute :title, :string
   attribute :calendar_id, :integer
@@ -28,6 +31,9 @@ class EventForm
   attribute :description, :string
   attribute :reminder, :string, default: "default"
   attribute :client_id, :string # Google event id chosen up front: a resubmit can't duplicate
+  attribute :repeat, :string, default: ""
+  attribute :repeat_until, :date
+  attribute :scope, :string, default: "this"
 
   attr_accessor :user, :event
 
@@ -38,6 +44,10 @@ class EventForm
   validates :days, numericality: { only_integer: true, in: 1..366 }
   validates :reminder, inclusion: { in: REMINDERS.values + [ KEEP ] }
   validates :client_id, format: { with: /\A[a-v0-9]{26}\z/ }, unless: :persisted?
+  validates :repeat, inclusion: { in: REPEATS.values + [ KEEP ] }
+  validates :repeat, exclusion: { in: [ "" ], message: "can't stop on an existing series (delete its later dates)" }, if: :series?
+  validates :scope, inclusion: { in: SCOPES }
+  validate :until_after_start
   validate :calendar_is_writable
   validate :guests_are_emails
 
@@ -51,7 +61,8 @@ class EventForm
       minutes: ((event.ends_at - event.starts_at) / 60).round, all_day: event.all_day,
       days: event.all_day ? [ (event.ends_at.in_time_zone(zone).to_date - starts.to_date).to_i, 1 ].max : 1,
       guests: event.attendees.reject { it["organizer"] || user_emails(user).include?(it["email"].to_s.downcase) }.map { it["email"] }.join(", "),
-      meet: event.meet_url.present?, location: event.location, description: event.description, reminder: reminder_of(event))
+      meet: event.meet_url.present?, location: event.location, description: event.description, reminder: reminder_of(event),
+      repeat: KEEP)
   end
 
   def self.reminder_of(event)
@@ -64,6 +75,29 @@ class EventForm
   def self.user_emails(user) = user.google_accounts.pluck(:email).map(&:downcase)
 
   def calendar = user.calendars.writable.find_by(id: calendar_id)
+  def series? = event&.recurring_event_id.present? && scope == "all"
+  def repeating? = repeat.present? && repeat != KEEP
+
+  # An existing series keeps repeating (stop it by deleting its later dates):
+  # "As it is", or another rhythm.
+  def repeat_options
+    persisted? ? { "As it is" => KEEP }.merge(REPEATS.except("Doesn't repeat")) : REPEATS
+  end
+
+  # Google's recurrence rule. The first date is the event's own.
+  def rrule
+    rule = case repeat
+    when "WEEKDAYS" then "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"
+    else "RRULE:FREQ=#{repeat}"
+    end
+    with_until(rule)
+  end
+
+  # RFC 5545: an all-day series ends on a date, a timed one at a UTC moment.
+  def with_until(rule)
+    return rule unless repeat_until
+    rule.sub(/;UNTIL=[^;]+/, "") + (all_day ? ";UNTIL=#{repeat_until.strftime("%Y%m%d")}" : ";UNTIL=#{repeat_until.strftime("%Y%m%d")}T235959Z")
+  end
   def guest_emails = guests.to_s.split(/[\s,;]+/).map(&:strip).reject(&:blank?).map(&:downcase).uniq
   def persisted? = event.present?
 
@@ -81,10 +115,32 @@ class EventForm
     body[:reminders] = reminders_body unless reminder == KEEP
     body.merge!(times_body) if times_changed?
     body[:attendees] = attendees_body
+    # The rhythm is the series' business: a new event, or "All dates".
+    body[:recurrence] = [ rrule ] if repeating? && (event.nil? || series?)
     if meet && event&.meet_url.blank?
       body[:conferenceData] = { createRequest: { requestId: SecureRandom.uuid, conferenceSolutionKey: { type: "hangoutsMeet" } } }
     end
     body
+  end
+
+  # All dates of a series: the series keeps its first date, takes the form's
+  # time of day and length (Google moves every date with it).
+  def to_google_series(master)
+    body = to_google.except(:start, :end)
+    # "As it is" with a new Until: the series' own rule, ending then.
+    if repeat == KEEP && repeat_until && (rule = Array(master["recurrence"]).find { it.start_with?("RRULE:") })
+      body[:recurrence] = Array(master["recurrence"]).map { it == rule ? with_until(rule) : it }
+    end
+    return body unless times_changed?
+    first = master.dig("start", "date") || master.dig("start", "dateTime")
+    day = Date.iso8601(first[0, 10])
+    if all_day
+      body.merge(start: { date: day.iso8601 }, end: { date: (day + days).iso8601 })
+    else
+      from = user.zone.local(day.year, day.month, day.day, *start.split(":").map(&:to_i))
+      tz = user.zone.tzinfo.name
+      body.merge(start: { dateTime: from.iso8601, timeZone: tz }, end: { dateTime: (from + minutes.minutes).iso8601, timeZone: tz })
+    end
   end
 
   private
@@ -115,6 +171,10 @@ class EventForm
     kept = current.select { it["organizer"] || mine.include?(it["email"].to_s.downcase) || guest_emails.include?(it["email"].to_s.downcase) }
     known = kept.map { it["email"].to_s.downcase }
     kept.map { it.except("organizer") } + (guest_emails - known).map { { "email" => it } }
+  end
+
+  def until_after_start
+    errors.add(:repeat_until, "is before the first date") if repeating? && repeat_until && date && repeat_until < date
   end
 
   def calendar_is_writable

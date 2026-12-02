@@ -172,3 +172,7 @@
 }
 .is-declined { opacity: 0.6; }
 .is-declined .block__title, .agenda__item.is-declined strong, .allday.is-declined, .month__title.is-declined { text-decoration: line-through; }
+
+/* Where a click on empty grid space would add an event. */
+.week__col[data-controller~=grid-click] { cursor: cell; }
+.block--ghost { left: 4px; width: calc(100% - 8px); pointer-events: none; border: 1.5px solid var(--accent); background: var(--accent-tint); color: var(--accent-strong); font-size: 11px; font-weight: 600; z-index: 1; }

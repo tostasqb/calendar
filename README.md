@@ -25,8 +25,14 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
   the rest of the day, what's still open to book, and a glance at tomorrow.
 - **Day, Week and Month** views. On the phone, swipe left and right between
   days, weeks and months (the header stays; the next one is already loaded).
-- Add, edit and delete events: guests get Google's invite, with a Meet link
-  if you want one, and you're told if it overlaps something.
+- Add, edit and delete events, repeating ones too (every day, week,
+  weekday, month or year; change one date or all of them). Guests get
+  Google's invite, with a Meet link if you want one.
+- Click an empty spot in the week to add an event there; while you fill it
+  in, that day's agenda shows where it lands and what it would overlap.
+- Your own colour per calendar.
+- A profile: your name as guests see it, your time zone and second clock,
+  and what a new booking link starts with (length, days open, Meet).
 - An event page: when (in both zones), where (opens Maps), the Meet link,
   notes, who's coming and their answers. Answer invitations with
   Yes / Maybe / No, and Google tells the organiser.
@@ -40,7 +46,9 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
   buffer around calls, minimum notice and a daily limit. Google's freeBusy is
   checked again just before booking, so nobody lands on something you added
   a minute ago.
-- Move or delete the booked call in Google and the link follows.
+- Edit a link until someone books it; the address they have stays the same.
+- Move the booked call in Google (even to another calendar), or delete it,
+  and the link follows.
 - Guest pages need no sign-in (the link is the key) and are rate-limited.
 
 **Notifications** (an installable web app with Web Push)
@@ -53,7 +61,7 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
   been told. A repeating event alerts once, not once per week.
 
 **Planned**
-- Profile and default settings for links (video, places).
+- A usual place for in-person calls, offered on links.
 - Near-instant sync with Google push channels (today it's every 5 minutes).
 - iCloud and Outlook calendars.
 

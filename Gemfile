@@ -38,6 +38,10 @@ gem "icalendar", "~> 2.12"
 # Notifications on his phone: Web Push with VAPID keys from ENV (PushKeys).
 gem "web-push", "~> 3.1"
 
+# Errors in production go to Sentry (SENTRY_DSN_KEY in .env; nothing sent without it).
+gem "sentry-ruby", "~> 7.3"
+gem "sentry-rails", "~> 7.3"
+
 gem "rails-i18n", "~> 8.0"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

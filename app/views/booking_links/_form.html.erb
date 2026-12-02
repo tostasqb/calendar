@@ -1,0 +1,53 @@
+<%= form_with model: link, url: (link.persisted? ? link_path(link) : links_path), method: (link.persisted? ? :patch : :post), class: "stack", style: "--gap: 20px" do |f| %>
+  <% if link.errors.any? %>
+    <div class="flash flash--alert" role="alert"><%= link.errors.full_messages.to_sentence %></div>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :title, "What it's about" %>
+    <%= f.text_field :title, placeholder: "Kick-off: website rebuild", required: true, maxlength: 120, autofocus: true %>
+  </div>
+
+  <fieldset class="field" style="border: 0; padding: 0; margin: 0">
+    <legend class="label" style="margin-bottom: 6px">Length</legend>
+    <div class="choices">
+      <% BookingLink::DURATIONS.each do |minutes| %>
+        <label class="choice"><%= f.radio_button :duration_minutes, minutes %><span><%= duration_label(minutes) %></span></label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="two-col">
+    <div class="field">
+      <%= f.label :guest_name do %>For <span class="hint">(optional)</span><% end %>
+      <%= f.text_field :guest_name, placeholder: "Their name", autocomplete: "off" %>
+    </div>
+    <div class="field">
+      <%= f.label :guest_email do %>Their email <span class="hint">(optional)</span><% end %>
+      <%= f.email_field :guest_email, placeholder: "Filled in for them", autocomplete: "off" %>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= f.label :notes do %>A note for them <span class="hint">(optional, they see it)</span><% end %>
+    <%= f.text_area :notes, rows: 3, placeholder: "Bring the current sitemap if you have it." %>
+  </div>
+
+  <div class="two-col">
+    <div class="field"><%= f.label :opens_on, "From" %><%= f.date_field :opens_on, min: (Date.current unless link.persisted?) %></div>
+    <div class="field"><%= f.label :closes_on, "Until" %><%= f.date_field :closes_on, min: (Date.current unless link.persisted?) %></div>
+  </div>
+
+  <label class="check"><%= f.check_box :meet %><span><%= icon(:video) %> Add a Google Meet link</span></label>
+
+  <% if Current.user.calendars.writable.exists? %>
+    <div class="field">
+      <%= f.label :calendar_id, "Goes in" %>
+      <%= f.select :calendar_id, calendar_options(Current.user, link.calendar_id) %>
+    </div>
+  <% end %>
+
+  <div class="row">
+    <%= f.submit (link.persisted? ? "Save" : "Create link"), class: "btn btn--primary btn--big" %>
+  </div>
+<% end %>

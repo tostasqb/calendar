@@ -125,4 +125,76 @@ RSpec.describe "Making and changing events" do
     expect(picker.scan(/<optgroup label="([^"]+)"/).flatten).to eq([ "me@example.com" ])
     expect(picker.scan(/<option[^>]*>([^<]+)</).flatten).to eq([ "Main calendar", "Alpha", "zeta" ])
   end
+
+  it "opens the form where he clicked, and shows where it lands" do
+    get new_event_path(date: "2026-12-03", start: "14:00")
+    expect(response.body).to include('value="2026-12-03"', 'value="14:00"', %(id="event_context"))
+    create(:event, calendar:, title: "Workshop", starts_at: Time.zone.local(2026, 12, 3, 13), ends_at: Time.zone.local(2026, 12, 3, 15))
+    get event_context_path(date: "2026-12-03", start: "14:00", minutes: "30")
+    expect(response.body).to include("Thursday 3 December", "Overlaps Workshop", "This one")
+    get event_context_path(date: "2026-12-03", start: "16:00", minutes: "30")
+    expect(response.body).to include("Free in all your calendars")
+  end
+
+  describe "repeating events" do
+    it "makes a weekly series and shows its first date" do
+      inserted = stub_request(:post, "#{GoogleStubs::API}/calendars/me%40example.com/events").with(query: hash_including({}))
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: google_item(cid, title: "Gym", "recurrence" => [ "RRULE:FREQ=WEEKLY" ]).to_json)
+      calendar.update!(sync_token: "t")
+      stub_google(:get, "/calendars/me%40example.com/events", body: { "nextSyncToken" => "t2", "items" => [ 4, 11 ].map { |d|
+        google_item("#{cid}_202612#{format("%02d", d)}", title: "Gym", "recurringEventId" => cid, from: "2026-12-#{format("%02d", d)}T08:00:00Z", to: "2026-12-#{format("%02d", d)}T09:00:00Z") } })
+      post events_path, params: { event_form: { title: "Gym", calendar_id: calendar.id, date: "2026-12-04", start: "08:00", minutes: "60",
+        repeat: "WEEKLY", repeat_until: "2027-03-01", client_id: cid, reminder: "default" } }
+      expect(inserted.with { |req| JSON.parse(req.body)["recurrence"] == [ "RRULE:FREQ=WEEKLY;UNTIL=20270301T235959Z" ] }).to have_been_requested
+      expect(response).to redirect_to(event_path("#{cid}_20261204"))
+      expect(calendar.events.where(recurring_event_id: cid).count).to eq(2)
+    end
+
+    it "changes all dates through the series, keeping its first date, and deletes all dates" do
+      calendar.update!(sync_token: "t")
+      create(:event, calendar:, google_id: "gym_20261211", recurring_event_id: "gym", title: "Gym",
+        starts_at: Time.zone.local(2026, 12, 11, 8), ends_at: Time.zone.local(2026, 12, 11, 9))
+      stub_google(:get, "/calendars/me%40example.com/events/gym", body: google_item("gym", title: "Gym", from: "2026-12-04T08:00:00Z", to: "2026-12-04T09:00:00Z"))
+      patched = stub_google(:patch, "/calendars/me%40example.com/events/gym", body: google_item("gym", title: "Gym"))
+      stub_google(:get, "/calendars/me%40example.com/events", body: { "nextSyncToken" => "t2", "items" => [] })
+      patch event_path("gym_20261211"), params: { event_form: { scope: "all", title: "Gym", date: "2026-12-11", start: "07:00", minutes: "60", repeat: "keep", reminder: "default" } }
+      expect(patched.with { |req| JSON.parse(req.body).dig("start", "dateTime") == "2026-12-04T07:00:00+00:00" }).to have_been_requested
+
+      deleted = stub_google(:delete, "/calendars/me%40example.com/events/gym")
+      delete event_path("gym_20261211"), params: { scope: "all" }
+      expect(deleted).to have_been_requested
+      expect(calendar.events.where(recurring_event_id: "gym")).to be_empty
+    end
+  end
+
+  describe "the repeat fields on an edit" do
+    let!(:date) do
+      create(:event, calendar:, google_id: "gym_20261211", recurring_event_id: "gym", title: "Gym",
+        starts_at: Time.zone.local(2026, 12, 11, 8), ends_at: Time.zone.local(2026, 12, 11, 9))
+    end
+
+    it "leaves the rhythm alone when changing this date only" do
+      patched = stub_google(:patch, "/calendars/me%40example.com/events/gym_20261211", body: google_item("gym_20261211", title: "Gym"))
+      patch event_path("gym_20261211"), params: { event_form: { scope: "this", title: "Gym", date: "2026-12-11", start: "08:00", minutes: "60", repeat: "DAILY", reminder: "default" } }
+      expect(patched.with { |req| !JSON.parse(req.body).key?("recurrence") }).to have_been_requested
+    end
+
+    it "ends the series' own rule on a new Until, keeping its rhythm" do
+      calendar.update!(sync_token: "t")
+      stub_google(:get, "/calendars/me%40example.com/events/gym", body: google_item("gym", title: "Gym", from: "2026-12-04T08:00:00Z", to: "2026-12-04T09:00:00Z",
+        "recurrence" => [ "RRULE:FREQ=WEEKLY;BYDAY=FR" ]))
+      patched = stub_google(:patch, "/calendars/me%40example.com/events/gym", body: google_item("gym", title: "Gym"))
+      stub_google(:get, "/calendars/me%40example.com/events", body: { "nextSyncToken" => "t2", "items" => [] })
+      patch event_path("gym_20261211"), params: { event_form: { scope: "all", title: "Gym", date: "2026-12-11", start: "08:00", minutes: "60",
+        repeat: "keep", repeat_until: "2027-01-29", reminder: "default" } }
+      expect(patched.with { |req| JSON.parse(req.body)["recurrence"] == [ "RRULE:FREQ=WEEKLY;BYDAY=FR;UNTIL=20270129T235959Z" ] }).to have_been_requested
+    end
+  end
+
+  it "says it overlaps something in a calendar hidden from the week but still taking his time" do
+    hidden = create(:calendar, google_account: account, shown: false, blocks: true)
+    create(:event, calendar: hidden, title: "Physio", starts_at: Time.zone.local(2026, 12, 3, 14), ends_at: Time.zone.local(2026, 12, 3, 15))
+    get event_context_path(date: "2026-12-03", start: "14:30", minutes: "30")
+    expect(response.body).to include("Overlaps Physio")
+  end
 end

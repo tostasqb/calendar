@@ -90,4 +90,13 @@ RSpec.describe "A guest's invite" do
       expect(response).to have_http_status(:too_many_requests)
     end
   end
+
+  it "says plainly when the link is off or has closed, in their language, with a way to write" do
+    link.update!(status: "cancelled", cancelled_at: Time.current)
+    get guest_booking_path(link, lang: "pt")
+    expect(response.body).to include("Esta chamada foi cancelada", "Escrever a Hugo")
+    link.update!(status: "open", closes_on: Date.current - 1, opens_on: Date.current - 5)
+    get guest_booking_path(link, lang: "es")
+    expect(response.body).to include("Este enlace ya se cerró")
+  end
 end

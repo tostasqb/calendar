@@ -1,5 +1,6 @@
 <nav class="row" aria-label="Settings" style="--gap: 4px">
   <%= link_to settings_path, class: "btn btn--ghost btn--icon", "aria-label": "All settings" do %><%= icon(:left, size: 18) %><% end %>
+  <%= link_to "Profile", settings_profile_path, class: "btn #{"btn--primary" if controller_name == "profile"}" %>
   <%= link_to "Calendars", settings_calendars_path, class: "btn #{"btn--primary" if controller_name == "calendars"}" %>
   <%= link_to "Hours & limits", settings_hours_path, class: "btn #{"btn--primary" if controller_name == "hours"}" %>
   <%= link_to "Notifications", settings_notifications_path, class: "btn #{"btn--primary" if controller_name.in?(%w[notifications push_subscriptions])}" %>

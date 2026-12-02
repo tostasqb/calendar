@@ -1,0 +1,27 @@
+<%= turbo_frame_tag "event_context" do %>
+  <section class="context" aria-label="Where it lands">
+    <h2 class="eyebrow"><%= l(@date, format: "%A %-d %B") %></h2>
+    <% if @from %>
+      <% if @clashes.any? %>
+        <p class="context__verdict context__verdict--clash"><%= icon(:clock) %> Overlaps <%= @clashes.map { it.title.presence || "(busy)" }.to_sentence %></p>
+      <% else %>
+        <p class="context__verdict"><%= icon(:check) %> Free in all your calendars<% if @second && @second.utc_offset != Current.user.zone.utc_offset %> · <%= hm(@from) %> is <%= hm(@from, @second) %> in <%= @second.name %><% end %></p>
+      <% end %>
+    <% end %>
+    <ol class="context__list">
+      <% items = @events.map { [ it.all_day ? 0 : 1, it.starts_at, :event, it ] } %>
+      <% items << [ @all_day ? 0 : 1, @from || Current.user.day_start(@date), :new, nil ] %>
+      <% items.sort_by { [ it[0], it[1], it[2] == :new ? 0 : 1 ] }.each do |_, _, kind, e| %>
+        <% if kind == :new %>
+          <li class="context__item context__item--new"><span class="context__time"><%= @from ? "#{hm(@from)}–#{hm(@to)}" : "All day" %></span><strong>This one</strong></li>
+        <% else %>
+          <li class="context__item <%= "context__item--clash" if @clashes.any? { it.google_id == e.google_id } %> <%= answer_class(e) %>" style="<%= cal_style(e.calendar) %>">
+            <span class="context__time"><%= e.all_day ? "All day" : "#{hm(e.starts_at)}–#{hm(e.ends_at)}" %></span>
+            <span><%= e.title.presence || "(busy)" %></span>
+          </li>
+        <% end %>
+      <% end %>
+    </ol>
+    <% if @events.empty? %><p class="subtle">Nothing else that day.</p><% end %>
+  </section>
+<% end %>

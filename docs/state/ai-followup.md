@@ -1,5 +1,33 @@
 # AI follow-up (newest first)
 
+## 2026-12-02 — round two of the plan
+
+- Sentry (production only, SENTRY_DSN_KEY; no PII). Production needs
+  `ansible-playbook site.yml --tags env` to get the key.
+- Week grid: click empty space → /events/new?date&start (grid_click);
+  the form's side panel (/events/context, a turbo-frame) shows that day
+  with the new event slotted in and what it overlaps.
+- Repeating events: Repeats + Until on new; "This date only / All dates"
+  on edit and delete (series = patch/delete the master, keeping its first
+  date; then an immediate sync of that calendar brings the dates).
+- Booking links editable while open (same address). A booked call moved to
+  another of his calendars in Google moves the link (get_event on his other
+  writable calendars) instead of cancelling it.
+- Links list restyled (date tiles, Copy, Earlier folded); install steps on
+  Settings › Notifications; Settings › Profile (name, zones, link
+  defaults: length, window, Meet); guest cancelled/expired states (and a
+  crash fix: an expired link raised for guests).
+- pr-review: hold → fixed: Open blocks accept the click-to-create; an older
+  link's edit form no longer blocks a past From; repeat fields only touch
+  the rhythm on "All dates" (Until on "As it is" rewrites the series' own
+  rule; all-day UNTIL is a date); an existing series can't be set to "Doesn't
+  repeat" (delete later dates instead); the save-time resync is quiet and
+  tolerates the 5-minute sync racing it; a sync that can't ask another
+  calendar leaves a booked call as it is (no cancel, no stall); a new time
+  zone re-syncs everything; the panel's clash check counts hidden blocking
+  calendars. Unverified against Google: all-day UNTIL format in practice.
+- Not doing for now: Google push channels (5 min is fine), Ruby upgrade.
+
 ## 2026-12-02 — the design built (step C, first part)
 
 - Phone nav: Today · Calendar · + · Links · Inbox; desktop top bar Today ·

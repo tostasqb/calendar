@@ -17,19 +17,37 @@ class EventWriter
   def create(form)
     calendar = form.calendar
     item = google(calendar) { |client| insert_once(client, calendar, form) } || local_item(form.client_id, form)
-    absorb(calendar, item)
+    return absorb(calendar, item) unless item["recurrence"].present?
+
+    # A series comes back as its rule; the dates arrive one by one (the sync
+    # asks for single events), so fetch them now and show the first.
+    resync(calendar)
+    calendar.events.where(recurring_event_id: item["id"]).order(:starts_at).first || raise(Failed, "the series didn't show up")
   end
 
+  # One date, or (form.series?) every date of a repeating event.
   def update(event, form)
     calendar = event.calendar
+    if form.series?
+      google(calendar) do |client|
+        master = client.get_event(calendar.google_id, event.recurring_event_id)
+        client.patch_event(calendar.google_id, event.recurring_event_id, form.to_google_series(master))
+      end
+      resync(calendar)
+      return calendar.events.where(recurring_event_id: event.recurring_event_id).order(:starts_at)
+        .find_by("starts_at >= ?", event.starts_at.beginning_of_day) || calendar.events.find_by(google_id: event.google_id) ||
+        calendar.events.find_by(google_id: event.recurring_event_id) || event
+    end
     item = google(calendar) { |client| client.patch_event(calendar.google_id, event.google_id, form.to_google) } || local_item(event.google_id, form)
     absorb(calendar, item)
   end
 
-  def delete(event)
+  def delete(event, all: false)
     calendar = event.calendar
-    google(calendar) { |client| client.delete_event(calendar.google_id, event.google_id) }
-    Event.where(google_id: event.google_id, calendar: @user.calendars).delete_all
+    id = all && event.recurring_event_id ? event.recurring_event_id : event.google_id
+    google(calendar) { |client| client.delete_event(calendar.google_id, id) }
+    scope = Event.where(calendar: @user.calendars)
+    all && event.recurring_event_id ? scope.where(recurring_event_id: id).delete_all : scope.where(google_id: id).delete_all
   end
 
   private
@@ -47,6 +65,15 @@ class EventWriter
   rescue GoogleCalendar::Error => error
     raise unless error.status == 409 # made by an earlier submit of this same form
     client.get_event(calendar.google_id, form.client_id)
+  end
+
+  # The dates of a series he just saved, now. Quiet (it's his own doing),
+  # and if the 5-minute sync is doing the same at this moment, its result
+  # stands.
+  def resync(calendar)
+    google(calendar) { CalendarSync.new(calendar.google_account).sync_events(calendar, quiet: true) }
+  rescue ActiveRecord::RecordNotUnique
+    nil
   end
 
   def absorb(calendar, item)

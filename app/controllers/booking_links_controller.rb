@@ -1,7 +1,8 @@
 # the owner's invites: make one (he knows what it's about and how long), copy or
 # send it, see who booked, cancel.
 class BookingLinksController < ApplicationController
-  before_action :set_link, only: %i[show destroy]
+  before_action :set_link, only: %i[show edit update destroy]
+  before_action :still_open!, only: %i[edit update]
 
   def index
     links = Current.user.booking_links.includes(:calendar).recent_first
@@ -11,7 +12,9 @@ class BookingLinksController < ApplicationController
   end
 
   def new
-    @link = Current.user.booking_links.new(calendar: Current.user.booking_calendar)
+    user = Current.user
+    @link = user.booking_links.new(calendar: user.booking_calendar, duration_minutes: user.link_minutes, meet: user.link_meet,
+      closes_on: Date.current + user.link_window_days)
   end
 
   def create
@@ -24,6 +27,19 @@ class BookingLinksController < ApplicationController
   end
 
   def show
+  end
+
+  # Before anyone books, everything about the link can change; the address
+  # stays the same, so what he sent still works.
+  def edit
+  end
+
+  def update
+    if @link.update(link_params)
+      redirect_to link_path(@link), notice: "Saved.", status: :see_other
+    else
+      render :edit, status: :unprocessable_content
+    end
   end
 
   # An open link stops working; a booked one is cancelled in Google too, and
@@ -43,6 +59,10 @@ class BookingLinksController < ApplicationController
 
   def set_link
     @link = Current.user.booking_links.find_by!(token: params[:token])
+  end
+
+  def still_open!
+    redirect_to link_path(@link), alert: "Booked already: move or cancel the call instead." unless @link.open?
   end
 
   def link_params

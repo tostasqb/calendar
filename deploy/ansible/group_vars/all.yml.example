@@ -37,4 +37,5 @@ app_env:
   #   bin/rails runner 'k = WebPush.generate_key; puts k.public_key, k.private_key'
   VAPID_PUBLIC_KEY: CHANGE-ME
   VAPID_PRIVATE_KEY: CHANGE-ME
+  # SENTRY_DSN_KEY: errors in production (optional)
   # CONTACT_EMAIL: shown on /privacy and /terms (defaults to the owner's)

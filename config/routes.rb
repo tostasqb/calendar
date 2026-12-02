@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   get "events/new", to: "events#new", as: :new_event
+  get "events/context", to: "events#context", as: :event_context
   post "events", to: "events#create", as: :events
   scope "e/:google_id", controller: "events", constraints: { google_id: %r{[^/]+} } do
     get "", action: :show, as: :event
@@ -34,7 +35,7 @@ Rails.application.routes.draw do
   get "auth/google_oauth2/callback", to: "google_accounts#create"
   get "auth/failure", to: "google_accounts#failure"
 
-  resources :links, controller: "booking_links", param: :token, only: %i[index new create show destroy]
+  resources :links, controller: "booking_links", param: :token, only: %i[index new create show edit update destroy]
 
   get "settings", to: "settings/home#show"
   scope "settings", module: "settings", as: "settings" do
@@ -47,6 +48,8 @@ Rails.application.routes.draw do
     patch "notifications", to: "notifications#update"
     post "notifications/test", to: "notifications#test", as: :test_notification
     resource :push_subscription, path: "notifications/device", only: %i[create destroy]
+    get "profile", to: "profile#edit", as: :profile
+    patch "profile", to: "profile#update"
     get "hours", to: "hours#edit", as: :hours
     patch "hours", to: "hours#update"
   end

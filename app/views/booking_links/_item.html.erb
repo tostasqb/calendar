@@ -1,15 +1,28 @@
-<%= link_to link_path(link), class: "link-item" do %>
-  <span class="link-item__main">
-    <span class="link-item__title"><%= link.title %></span>
-    <span class="subtle">
-      <%= duration_label(link.duration_minutes) %>
-      <% if link.booked? %> · <%= l(link.starts_at, format: "%a %-d %b, %H:%M") %> · <%= link.guest_name %>
-      <% elsif link.open? %> · until <%= l(link.closes_on, format: "%a %-d %b") %><%= " · for #{link.guest_name}" if link.guest_name.present? %><% end %>
+<%# One link in the list (design: Links): a date tile for a booked call, a
+    link mark for one still waiting (with Copy at hand). %>
+<div class="link-item">
+  <%= link_to link_path(link), class: "link-item__body" do %>
+    <% if link.booked? %>
+      <span class="link-item__tile"><span><%= l(link.starts_at, format: "%a") %></span><strong><%= link.starts_at.day %></strong></span>
+    <% else %>
+      <span class="link-item__tile link-item__tile--mark"><%= icon(:link, size: 18) %></span>
+    <% end %>
+    <span class="link-item__main">
+      <span class="link-item__title"><%= link.title %></span>
+      <span class="subtle">
+        <% if link.booked? %><%= hm(link.starts_at) %>–<%= hm(link.ends_at) %> · <%= link.guest_name %>
+        <% elsif link.open? %><%= duration_label(link.duration_minutes) %><%= " · for #{link.guest_name}" if link.guest_name.present? %> · until <%= l(link.closes_on, format: "%a %-d %b") %>
+        <% else %><%= duration_label(link.duration_minutes) %><%= " · #{link.guest_name}" if link.guest_name.present? %><% end %>
+      </span>
     </span>
-  </span>
-  <% if link.booked? && !link.past? %><span class="chip chip--ok">Booked</span>
-  <% elsif link.booked? %><span class="chip">Done</span>
-  <% elsif link.cancelled? %><span class="chip">Cancelled</span>
-  <% elsif link.expired? %><span class="chip chip--warn">Window passed</span>
-  <% else %><span class="chip chip--accent">Waiting</span><% end %>
-<% end %>
+    <% if link.booked? && link.past? %><span class="chip">Done</span>
+    <% elsif link.cancelled? %><span class="chip">Cancelled</span>
+    <% elsif link.expired? %><span class="chip chip--warn">Window passed</span>
+    <% elsif link.booked? %><span class="chip chip--ok">Booked</span><% end %>
+  <% end %>
+  <% if link.open? && !link.expired? %>
+    <span data-controller="clipboard" data-clipboard-text-value="<%= guest_booking_url(link) %>">
+      <button type="button" class="btn link-item__copy" data-action="clipboard#copy"><%= icon(:copy) %> <span data-clipboard-target="label">Copy</span></button>
+    </span>
+  <% end %>
+</div>

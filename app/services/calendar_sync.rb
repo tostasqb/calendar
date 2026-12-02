@@ -51,7 +51,8 @@ class CalendarSync
     account.calendars.where.not(id: seen).destroy_all
   end
 
-  def sync_events(calendar, retried: false)
+  # quiet: the sync right after his own save (EventWriter) tells him nothing.
+  def sync_events(calendar, retried: false, quiet: false)
     full = calendar.sync_token.blank?
     items = []
     page_token = nil
@@ -65,13 +66,13 @@ class CalendarSync
 
     Event.transaction do
       calendar.events.delete_all if full
-      items.each { apply(calendar, it, alerting: !full) }
+      items.each { apply(calendar, it, alerting: !full && !quiet) }
       calendar.update!(sync_token: next_sync_token, synced_at: Time.current)
     end
   rescue GoogleCalendar::GoneError
     raise if retried
     calendar.update!(sync_token: nil)
-    sync_events(calendar, retried: true)
+    sync_events(calendar, retried: true, quiet:)
   end
 
   # One event Google just returned to a write of ours (EventWriter): mirrored
@@ -154,8 +155,33 @@ class CalendarSync
     account.user.booking_links.booked.find_by(calendar:, google_event_id: google_id)
   end
 
+  # Gone from the link's calendar: deleted, or moved to another of his
+  # calendars (Google keeps the id when an event changes calendar, and the
+  # old calendar reports it cancelled). Moved, the link follows it there.
+  # When a calendar can't be asked (another account's access lapsed, Google
+  # hiccups), the link stays as it is: better a booked call left in place
+  # than one cancelled by mistake, and this account's sync carries on.
   def follow_cancelled_booking(calendar, google_id)
-    booked_link(calendar, google_id)&.update!(status: "cancelled", cancelled_at: Time.current)
+    link = booked_link(calendar, google_id) or return
+    case (moved_to = calendar_now_holding(google_id, except: calendar))
+    when Calendar then link.update!(calendar: moved_to)
+    when :unknown then Rails.logger.warn("[sync] link #{link.id}: couldn't tell whether its call moved; left as it is")
+    else link.update!(status: "cancelled", cancelled_at: Time.current)
+    end
+  end
+
+  # The other calendar of his now holding the event, nil if none does,
+  # :unknown if one couldn't be asked.
+  def calendar_now_holding(google_id, except:)
+    unknown = false
+    found = account.user.calendars.writable.where.not(id: except.id).includes(:google_account).find do |other|
+      next false unless other.google_account.connected?
+      other.google_account.client.get_event(other.google_id, google_id)["status"] != "cancelled"
+    rescue GoogleCalendar::Error, Faraday::Error => error
+      unknown = true unless error.respond_to?(:status) && error.status.in?([ 404, 410 ])
+      false
+    end
+    found || (unknown ? :unknown : nil)
   end
 
   def follow_moved_booking(calendar, google_id, starts_at, ends_at)
