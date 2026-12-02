@@ -1,0 +1,52 @@
+<%= form_with model: form, scope: :event_form, url: (form.persisted? ? event_path(form.event.google_id) : events_path),
+      method: (form.persisted? ? :patch : :post), class: "stack", style: "--gap: 18px" do |f| %>
+  <% if form.errors.any? %><div class="flash flash--alert" role="alert"><%= form.errors.full_messages.to_sentence %></div><% end %>
+
+  <%= f.hidden_field :client_id unless form.persisted? %>
+  <%= f.hidden_field :days %>
+  <div class="field"><%= f.label :title, "What" %><%= f.text_field :title, required: true, maxlength: 200, autofocus: !form.persisted?, placeholder: "Proposal review · Atlas" %></div>
+
+  <div class="two-col">
+    <div class="field"><%= f.label :date, "Day" %><%= f.date_field :date, required: true %></div>
+    <div class="field"><%= f.label :start, "Starts" %><%= f.time_field :start, step: 300 %></div>
+  </div>
+
+  <fieldset class="field fieldset">
+    <legend class="label">Length</legend>
+    <div class="choices">
+      <% (EventForm::LENGTHS | [ form.minutes.to_i ]).select(&:positive?).sort.each do |minutes| %>
+        <label class="choice"><%= f.radio_button :minutes, minutes %><span><%= duration_label(minutes) %></span></label>
+      <% end %>
+    </div>
+    <label class="check"><%= f.check_box :all_day %><span>All day</span></label>
+  </fieldset>
+
+  <div class="field">
+    <%= f.label :guests do %>Guests <span class="hint">(emails; Google sends them the invite)</span><% end %>
+    <%= f.text_field :guests, placeholder: "sofia@atlas.pt", autocomplete: "off", inputmode: "email" %>
+  </div>
+
+  <% if form.event&.meet_url.present? %>
+    <p class="row subtle" style="--gap: 6px"><%= icon(:video) %> Has a Google Meet link</p>
+  <% else %>
+    <label class="check"><%= f.check_box :meet %><span><%= icon(:video) %> Add a Google Meet link</span></label>
+  <% end %>
+
+  <div class="field"><%= f.label :location do %>Where <span class="hint">(optional)</span><% end %><%= f.text_field :location, placeholder: "Rua Augusta 120, Lisboa" %></div>
+  <div class="field"><%= f.label :description do %>Notes <span class="hint">(optional; guests see them)</span><% end %><%= f.text_area :description, rows: 3 %></div>
+
+  <div class="two-col">
+    <div class="field">
+      <%= f.label :calendar_id, "Calendar" %>
+      <% if form.persisted? %>
+        <span class="subtle"><%= form.event.calendar.name %></span>
+      <% else %>
+        <%= f.select :calendar_id, calendar_options(Current.user, form.calendar_id) %>
+      <% end %>
+    </div>
+    <div class="field"><%= f.label :reminder, "Remind me" %><%= f.select :reminder, form.reminder_options %></div>
+  </div>
+
+  <% if form.event&.recurring_event_id %><p class="subtle">It repeats: this changes this date only. Change the series in Google Calendar.</p><% end %>
+  <%= f.submit (form.persisted? ? "Save" : "Add to calendar"), class: "btn btn--primary btn--big" %>
+<% end %>

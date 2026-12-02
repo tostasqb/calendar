@@ -1,0 +1,23 @@
+<% content_for :title, "Settings · Calendar" %>
+<main class="page">
+  <div class="page__narrow" style="max-width: 560px">
+    <div class="row">
+      <span class="avatar-btn" aria-hidden="true"><%= @user.initials %></span>
+      <div class="stack spacer" style="--gap: 2px"><h1 class="page__title page__title--small"><%= @user.display_name %></h1><span class="subtle"><%= @user.zone.name %> · second clock <%= @user.second_zone&.name || "off" %></span></div>
+    </div>
+    <nav class="settings-list" aria-label="Settings">
+      <% [ [ settings_calendars_path, :calendar, "Accounts & calendars", "#{pluralize(@accounts.size, "Google account")} · what shows, blocks and alerts" ],
+           [ settings_hours_path, :clock, "Hours & limits", "When links offer time, breathing room, notice, time zones" ],
+           [ settings_notifications_path, :bell, "Notifications", "This device, and what to tell you about" ],
+           [ links_path, :link, "Booking links", "The ones you sent, and who booked" ] ].each do |path, ic, label, hint| %>
+        <%= link_to path, class: "settings-list__row" do %>
+          <span class="settings-list__icon"><%= icon(ic) %></span>
+          <span class="stack spacer" style="--gap: 2px"><strong><%= label %></strong><span class="subtle"><%= hint %></span></span>
+          <%= icon(:right) %>
+        <% end %>
+      <% end %>
+    </nav>
+    <%= button_to "Sign out", sign_out_path, method: :delete, class: "btn btn--big" %>
+    <p class="subtle"><%= link_to "Privacy", privacy_path %> · <%= link_to "Terms", terms_path %> · <%= link_to "Source code", "https://github.com/tostasqb/calendar" %></p>
+  </div>
+</main>

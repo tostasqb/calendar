@@ -8,7 +8,47 @@
 class EventsController < ApplicationController
   ANSWERS = %w[accepted declined tentative].freeze
 
-  before_action :set_event
+  before_action :set_event, except: %i[new create]
+  before_action :editable!, only: %i[edit update destroy]
+
+  def new
+    date = params[:date].present? ? (Date.iso8601(params[:date]) rescue Date.current) : Date.current
+    start = (Time.current + 1.hour).beginning_of_hour
+    @form = EventForm.new(user: Current.user, calendar_id: Current.user.booking_calendar&.id, date:, client_id: EventForm.new_client_id,
+      start: date == Date.current ? start.strftime("%H:%M") : "10:00", minutes: 30)
+  end
+
+  def create
+    @form = EventForm.new(form_params.merge(user: Current.user))
+    return render(:new, status: :unprocessable_content) unless @form.valid?
+    event = EventWriter.new(Current.user).create(@form)
+    redirect_to event_path(event.google_id), notice: saved_notice(event, "Added"), status: :see_other
+  rescue EventWriter::Failed
+    flash.now[:alert] = "Google didn't take it. Try again in a moment."
+    render :new, status: :unprocessable_content
+  end
+
+  def edit
+    @form = EventForm.from(@event, Current.user)
+  end
+
+  def update
+    @form = EventForm.new(form_params.merge(user: Current.user, event: @event, calendar_id: @event.calendar_id))
+    return render(:edit, status: :unprocessable_content) unless @form.valid?
+    event = EventWriter.new(Current.user).update(@event, @form)
+    redirect_to event_path(event.google_id), notice: saved_notice(event, "Saved"), status: :see_other
+  rescue EventWriter::Failed
+    flash.now[:alert] = "Google didn't take it. Try again in a moment."
+    render :edit, status: :unprocessable_content
+  end
+
+  def destroy
+    date = @event.starts_at.to_date
+    EventWriter.new(Current.user).delete(@event)
+    redirect_to day_path(date), notice: "Deleted#{" · Google tells the guests" if @event.attendees.any?}.", status: :see_other
+  rescue GoogleCalendar::Error, Faraday::Error
+    redirect_to event_path(@event.google_id), alert: "Google didn't delete it. Try again in a moment.", status: :see_other
+  end
 
   def show
     @link = @event.booking_link
@@ -29,7 +69,8 @@ class EventsController < ApplicationController
     end
     Event.where(google_id: @event.google_id, calendar: Current.user.calendars).update_all(
       response_status: answer, attendees:, transparent: answer == "declined")
-    redirect_to event_path(@event.google_id), notice: REPLIED.fetch(answer), status: :see_other
+    # Back where he answered (Today, the Inbox, the event), to answer the next.
+    redirect_back_or_to event_path(@event.google_id), notice: REPLIED.fetch(answer), status: :see_other
   rescue GoogleCalendar::Error, Faraday::Error
     redirect_to event_path(@event.google_id), alert: "Google didn't take the answer. Try again in a moment.", status: :see_other
   end
@@ -38,9 +79,31 @@ class EventsController < ApplicationController
 
   private
 
+  def form_params
+    params.expect(event_form: %i[title calendar_id date start minutes all_day days guests meet location description reminder client_id])
+  end
+
+  # His own events in calendars he can write to; a booked call moves or
+  # cancels through its link (Booker), an invitation is answered, not edited.
+  def editable!
+    return if @event.mine && @event.calendar.writable? && !@event.booking_link_id
+    redirect_to event_path(@event.google_id), alert: "This one is edited where it came from.", status: :see_other
+  end
+
+  # Saved, and a heads-up when it lands on something that takes his time.
+  def saved_notice(event, verb)
+    clash = Current.user.visible_events(event.starts_at, event.ends_at).find { it.google_id != event.google_id && it.blocks? && !it.all_day }
+    clash ? "#{verb}. Heads-up: it overlaps #{clash.title.presence || "another event"} (#{helpers.hm(clash.starts_at)})." : "#{verb}."
+  end
+
   def set_event
     copies = Event.where(google_id: params[:google_id], calendar: Current.user.calendars).includes(:calendar).to_a
-    @event = copies.min_by { [ it.calendar.access_role == "owner" ? 0 : 1, it.calendar.shown ? 0 : 1, it.id ] }
+    # The organiser's own copy first (when he invited another of his accounts,
+    # that's the one Google lets him change), then a calendar he owns.
+    @event = copies.min_by do |copy|
+      [ copy.organizer_email.to_s.casecmp?(copy.calendar.google_account.email) ? 0 : 1,
+        copy.calendar.access_role == "owner" ? 0 : 1, copy.calendar.shown ? 0 : 1, copy.id ]
+    end
     redirect_to root_path, alert: "That event isn't in your calendars any more." unless @event
   end
 end

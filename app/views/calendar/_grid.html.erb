@@ -1,0 +1,58 @@
+<%# The time grid: Week (seven columns) and Day (one). %>
+<% user = Current.user; second = user.second_zone; today = Date.current %>
+<div class="week__scroll">
+  <div class="week__grid" style="--hours: <%= layout.hours.size %>">
+    <div class="week__row week__head">
+      <div class="week__tz"><span title="<%= user.zone.name %>"><%= zone_city(user.zone) %></span><span title="<%= second&.name %>"><%= second && zone_city(second) %></span></div>
+      <% days.each do |day| %>
+        <div class="week__day <%= "week__day--today" if day == today %>">
+          <span class="week__dow"><%= l(day, format: "%a").upcase %></span><span class="week__num"><%= day.day %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="week__row week__allday">
+      <div class="week__allday-label">all-day</div>
+      <% days.each do |day| %>
+        <div class="week__allday-cell">
+          <% layout.all_day(day).each do |event| %>
+            <%= link_to (event.title.presence || "(busy)"), event_path(event.google_id), class: "allday #{answer_class(event)}", style: cal_style(event.calendar), title: "#{event.calendar.name}#{answer_note(event)}" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="week__row">
+      <div class="week__gutter" aria-hidden="true">
+        <% layout.hours.each do |hour| %>
+          <% at = user.zone.local(days.first.year, days.first.month, days.first.day, hour) %>
+          <div class="week__hour"><span><%= hour_label(at) %></span><span><%= second && hour_label(at, second) %></span></div>
+        <% end %>
+      </div>
+      <% days.each do |day| %>
+        <div class="week__col <%= "week__col--weekend" if day.saturday? || day.sunday? %>">
+          <% if show_open %>
+            <% open[day].each do |window| %>
+              <% if (span = layout.span(day, window.starts_at, window.ends_at)) %>
+                <div class="block block--open" style="--top: <%= span.top %>; --len: <%= span.length %>">Open</div>
+              <% end %>
+            <% end %>
+          <% end %>
+          <% layout.timed(day).each do |block| %>
+            <% event = block.event %>
+            <%= link_to event_path(event.google_id),
+                  class: "block block--event #{"block--free" unless event.blocks? || answer_class(event)} #{"block--short" if block.length < 30} #{answer_class(event)}",
+                  style: cal_style(event.calendar, "--top": block.top, "--len": block.length, "--col": block.column, "--cols": block.columns),
+                  title: "#{event.title.presence || "(busy)"} · #{hm(event.starts_at)}–#{hm(event.ends_at)} · #{event.calendar.name}#{answer_note(event)}" do %>
+              <span class="block__title"><%= event.title.presence || "(busy)" %></span>
+              <% if block.length < 30 %><span class="block__meta"><%= hm(event.starts_at) %></span>
+              <% elsif block.length >= 40 %><span class="block__meta"><%= hm(event.starts_at) %>–<%= hm(event.ends_at) %></span><% end %>
+              <% if event.booking_link_id && block.length >= 55 %><span class="block__tag"><%= icon(:link, size: 11, stroke: 2.4) %> booked via link</span><% end %>
+            <% end %>
+          <% end %>
+          <% if (top = layout.now_top(day)) %><div class="now-line" style="--top: <%= top %>" aria-hidden="true"></div><% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

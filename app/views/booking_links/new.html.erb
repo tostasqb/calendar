@@ -1,6 +1,7 @@
 <% content_for :title, "New booking link · Calendar" %>
 <main class="page">
   <div class="page__narrow" style="max-width: 560px">
+    <%= render "events/kind_switch", current: :link %>
     <div class="stack" style="--gap: 6px">
       <h1 class="page__title">New booking link</h1>
       <p class="page__lede">You set what it's about and how long. They pick a time that suits them and confirm.</p>
@@ -48,11 +49,10 @@
 
       <label class="check"><%= f.check_box :meet %><span><%= icon(:video) %> Add a Google Meet link</span></label>
 
-      <% writable = Current.user.calendars.writable.includes(:google_account).ordered %>
-      <% if writable.any? %>
+      <% if Current.user.calendars.writable.exists? %>
         <div class="field">
           <%= f.label :calendar_id, "Goes in" %>
-          <%= f.select :calendar_id, writable.map { ["#{it.name} · #{it.google_account.email}", it.id] } %>
+          <%= f.select :calendar_id, calendar_options(Current.user, @link.calendar_id) %>
         </div>
       <% end %>
 

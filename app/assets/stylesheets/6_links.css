@@ -1,14 +1,17 @@
 .link-list { display: flex; flex-direction: column; gap: 10px; }
-.link-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 16px; border: 1px solid #e3e3e3; border-radius: 12px; color: var(--ink); }
+.link-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 16px; border: 1px solid var(--line-card); border-radius: 12px; color: var(--ink); }
 .link-item:hover { color: var(--ink); border-color: var(--line-strong); }
 .link-item__main { flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px; }
 .link-item__title { font-weight: 600; font-size: 15px; }
 .ready { background: var(--ink); color: var(--ground); border-radius: var(--radius-lg); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .ready .eyebrow { color: #c9c9c9; }
-.ready__url { font-size: 15px; font-weight: 600; word-break: break-all; }
+.ready__url { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ready__copy { width: 100%; min-height: 44px; justify-content: center; font-size: 15px; }
+.ready__share { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ready__share .btn { min-height: 44px; justify-content: center; padding: 0 8px; gap: 6px; white-space: nowrap; }
 .ready .btn { border-color: #555555; background: transparent; color: var(--ground); }
 .ready .btn--primary { background: var(--ground); color: var(--ink); border-color: var(--ground); }
-.facts { margin: 0; display: flex; flex-direction: column; border: 1px solid #e3e3e3; border-radius: var(--radius-lg); overflow: hidden; }
+.facts { margin: 0; display: flex; flex-direction: column; border: 1px solid var(--line-card); border-radius: var(--radius-lg); overflow: hidden; }
 .facts > div { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line-soft); }
 .facts > div:last-child { border-bottom: 0; }
 .facts dt { width: 90px; flex: none; font-size: 13px; color: #4a4a4a; }
@@ -21,7 +24,7 @@
 .cal-table th:first-child { text-align: left; padding-left: 18px; font-weight: 500; }
 .cal-table input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .cal-table input[type=radio] { accent-color: var(--accent); }
-.account-card { border: 1px solid #e3e3e3; border-radius: var(--radius-lg); overflow: hidden; }
+.account-card { border: 1px solid var(--line-card); border-radius: var(--radius-lg); overflow: hidden; }
 .account-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 18px; border-bottom: 1px solid #ececec; }
 .avatar { width: 36px; height: 36px; border-radius: 999px; background: var(--ink); color: var(--ground); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; flex: none; }
 .synced { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ok); }
@@ -47,3 +50,17 @@
   .cal-table input { width: 22px; height: 22px; }
 }
 @media (max-width: 720px) { .cal-table td.cal-table__ro { display: none; } }
+
+/* Settings home: one list. */
+.settings-list { display: flex; flex-direction: column; border: 1px solid var(--line-card); border-radius: var(--radius-lg); overflow: hidden; }
+.settings-list__row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: var(--ink); border-top: 1px solid var(--line-soft); }
+.settings-list__row:first-child { border-top: 0; }
+.settings-list__row:hover { color: var(--ink); background: var(--surface); }
+.settings-list__icon { width: 34px; height: 34px; border-radius: 10px; background: var(--surface-strong); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+
+/* The "+": event or booking link. */
+.kind-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface-strong); }
+.kind-switch a { padding: 8px 6px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--ink); }
+.kind-switch a strong { font-size: 14px; font-weight: 600; }
+.kind-switch a span { font-size: 11px; color: var(--ink-muted); }
+.kind-switch a[aria-current=page] { background: var(--ground); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }

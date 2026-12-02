@@ -21,7 +21,12 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
 - Per calendar: show it, let it close booking slots, let its all-day events
   close the day (holidays), and whether it alerts you.
 - A second clock beside yours (say, Madrid next to Lisbon).
-- On the phone, the week starts today as a list of days.
+- **Today**: what's next (with Join Meet), invitations waiting for an answer,
+  the rest of the day, what's still open to book, and a glance at tomorrow.
+- **Day, Week and Month** views. On the phone, swipe left and right between
+  days, weeks and months (the header stays; the next one is already loaded).
+- Add, edit and delete events: guests get Google's invite, with a Meet link
+  if you want one, and you're told if it overlaps something.
 - An event page: when (in both zones), where (opens Maps), the Meet link,
   notes, who's coming and their answers. Answer invitations with
   Yes / Maybe / No, and Google tells the organiser.
@@ -48,9 +53,6 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
   been told. A repeating event alerts once, not once per week.
 
 **Planned**
-- A Today screen for the phone.
-- Create, edit and delete events, and schedule a call with guests directly.
-- Day and Month views.
 - Profile and default settings for links (video, places).
 - Near-instant sync with Google push channels (today it's every 5 minutes).
 - iCloud and Outlook calendars.

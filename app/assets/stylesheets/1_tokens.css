@@ -21,6 +21,10 @@
   --ok: #2c6b2f;
   --ok-tint: #dff1e1;
   --now: #d33a1f;
+  --ink-faint: #767676;     /* days outside the month, past days: still 4.5:1 */
+  --ink-hover: #333333;     /* a dark button under the pointer */
+  --on-ink-muted: #d0d0d0;  /* secondary text on a dark card */
+  --line-card: #e3e3e3;
 
   --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --radius-sm: 6px;

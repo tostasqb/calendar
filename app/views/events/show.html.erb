@@ -2,7 +2,10 @@
 <% user = Current.user; second = user.second_zone; e = @event; cal = e.calendar %>
 <main class="page">
   <article class="page__narrow event-page" style="max-width: 640px; <%= cal_style(cal) %>">
-    <%= link_to week_path(e.starts_at.in_time_zone(user.zone).to_date), class: "back" do %><%= icon(:left, size: 16) %> Week of <%= l(e.starts_at.in_time_zone(user.zone).to_date.beginning_of_week, format: "%-d %b") %><% end %>
+    <div class="row">
+      <%= link_to day_path(e.starts_at.in_time_zone(user.zone).to_date), class: "back spacer" do %><%= icon(:left, size: 16) %> <%= l(e.starts_at.in_time_zone(user.zone).to_date, format: "%a %-d %b") %><% end %>
+      <% if e.mine && cal.writable? && !e.booking_link_id %><%= link_to "Edit", edit_event_path(e.google_id), class: "btn" %><% end %>
+    </div>
 
     <header class="stack" style="--gap: 6px">
       <span class="row subtle" style="--gap: 6px"><span class="dot"></span><%= [ cal.name, cal.google_account.email ].uniq.join(" · ") %></span>
@@ -44,12 +47,7 @@
       <section class="panel stack" style="--gap: 10px" aria-labelledby="rsvp-h">
         <h2 id="rsvp-h" class="eyebrow"><%= e.organizer_label %> invited you · going?</h2>
         <% if e.recurring_event_id %><span class="subtle">It repeats: your answer here is for this date only. Answer the whole series in Google Calendar.</span><% end %>
-        <div class="rsvp">
-          <% { "accepted" => "Yes", "tentative" => "Maybe", "declined" => "No" }.each do |answer, label| %>
-            <%= button_to label, event_reply_path(e.google_id), method: :patch, params: { answer: },
-                  class: "btn #{"btn--primary" if e.response_status == answer}", "aria-pressed": (e.response_status == answer).to_s %>
-          <% end %>
-        </div>
+        <%= render "events/rsvp", event: e %>
       </section>
     <% end %>
 

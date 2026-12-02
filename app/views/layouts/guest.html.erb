@@ -7,6 +7,10 @@
     <%= render "layouts/shared/icons" %>
     <meta name="referrer" content="no-referrer">
     <%= csrf_meta_tags %>
+    <%# Picking a day or a zone reloads this page: morph it in place, so the
+        page and the day strip keep their scroll. %>
+    <%= turbo_refresh_method_tag :morph %>
+    <%= turbo_refresh_scroll_tag :preserve %>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>

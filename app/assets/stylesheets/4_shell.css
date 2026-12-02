@@ -6,12 +6,18 @@
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; color: var(--ink); }
 .brand:hover { color: var(--ink); }
+.brand__icon { width: 30px; height: 30px; border-radius: 8px; }
+.avatar-btn {
+  width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: var(--ground);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;
+}
+.avatar-btn:hover { color: var(--ground); background: var(--ink-hover); }
 .brand__mark {
   width: 30px; height: 30px; border-radius: 8px; background: var(--ink); color: var(--ground);
   display: inline-flex; align-items: center; justify-content: center; font-size: 12px; letter-spacing: 0.02em;
 }
 .nav { display: flex; gap: 2px; }
-.nav a { padding: 8px 12px; border-radius: 8px; color: #333333; font-weight: 500; }
+.nav a { padding: 8px 12px; border-radius: 8px; color: var(--ink-hover); font-weight: 500; }
 .nav a[aria-current=page] { background: var(--surface-strong); color: var(--ink); }
 .page { padding: 28px clamp(16px, 4vw, 48px) 64px; }
 .page__narrow { max-width: 880px; display: flex; flex-direction: column; gap: 24px; }
@@ -40,12 +46,12 @@
 .tabbar { display: none; }
 .phone-only { display: none; }
 @media (max-width: 720px) {
-  .topbar { flex-wrap: nowrap; padding: 10px 16px; }
-  .topbar .nav, .wide-only { display: none; }
+  /* Each phone screen carries its own header; the nav is the tab bar. */
+  .topbar, .wide-only { display: none; }
   .phone-only { display: flex; }
   body:has(.tabbar) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .tabbar {
-    position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center;
     padding: 4px 8px env(safe-area-inset-bottom); background: var(--ground); border-top: 1px solid var(--line);
   }
   .tabbar a {
@@ -53,6 +59,12 @@
     font-size: 11px; font-weight: 500; color: var(--ink-subtle);
   }
   .tabbar a[aria-current=page] { color: var(--ink); font-weight: 600; }
+  .tabbar .tabbar__plus {
+    justify-self: center; width: 52px; height: 52px; min-height: 0; border-radius: 16px; background: var(--ink); color: var(--ground);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  }
+  .tabbar__icon { position: relative; display: inline-flex; }
+  .tabbar__icon .bell__count { top: -4px; right: -10px; }
   /* The week: days first, the side panel (stats, calendars, zones) after. */
   .split__main { order: -1; }
   .split__side { border-bottom: 0; border-top: 1px solid var(--line); }
@@ -95,3 +107,25 @@
 .people li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .avatar--sm { width: 26px; height: 26px; font-size: 11px; }
 .app-icon { width: 56px; height: 56px; border-radius: 14px; }
+
+/* Swiping between days, weeks and months (swipe_controller) moves only the
+   pane; the neighbour is drawn beside it from its fetched page, laid exactly
+   over the pane's own box. */
+.swipe-host { position: relative; overflow-x: clip; }
+/* The swipe area fills the screen, so a swipe below short content (Today
+   in the evening) still counts. */
+body:has(.swipe-host) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.swipe-host { flex: 1 0 auto; }
+body { overflow-x: hidden; }
+.swipe-pane { touch-action: pan-y; }
+.swipe-pane--neighbour { position: absolute; margin: 0; pointer-events: none; background: var(--ground); }
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-pane { transition: transform .18s ease-out; }
+  .swipe-pane--leaving { transition-duration: .16s; transition-timing-function: ease-in; }
+  .swipe-pane--enter-next { animation: swipe-pane-from-right .2s ease-out; }
+  .swipe-pane--enter-prev { animation: swipe-pane-from-left .2s ease-out; }
+  @keyframes swipe-pane-from-right { from { transform: translateX(40%); opacity: 0; } }
+  @keyframes swipe-pane-from-left { from { transform: translateX(-40%); opacity: 0; } }
+}
+.alert-item__rsvp { padding: 0 4px 14px 48px; }
+.page__title--small { font-size: 22px; }

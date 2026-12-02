@@ -1,0 +1,6 @@
+<%# The "+" asks one thing first (design: + New): an event (he picks the
+    time) or a booking link (they pick). %>
+<nav class="kind-switch" aria-label="What to make">
+  <%= link_to new_event_path, "aria-current": (current == :event ? "page" : nil) do %><strong>Event</strong><span>You pick the time</span><% end %>
+  <%= link_to new_link_path, "aria-current": (current == :link ? "page" : nil) do %><strong>Booking link</strong><span>They pick the time</span><% end %>
+</nav>

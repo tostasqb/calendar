@@ -1,0 +1,23 @@
+<% content_for :title, "#{l(@date, format: "%a %-d %b")} · Calendar" %>
+<section class="day-view">
+  <%= render "calendar/header", title: l(@date, format: "%a %-d %B"), view: "day", date: @date,
+        prev_path: day_or_today_path(@date - 1), next_path: day_or_today_path(@date + 1), today_link: today_path %>
+  <div class="swipe-pane day-list" data-swipe-target="pane">
+    <% if @holiday %>
+      <div class="panel row" style="--gap: 10px"><%= icon(:calendar) %><span><strong><%= @holiday.title %></strong> · a holiday: your links offer no time this day.</span></div>
+    <% end %>
+    <% @all_day.reject { it == @holiday }.each do |e| %>
+      <%= link_to e.title.presence || "(busy)", event_path(e.google_id), class: "allday #{answer_class(e)}", style: cal_style(e.calendar) %>
+    <% end %>
+    <% items = @timed.map { [ it.starts_at, :event, it ] } + @open.map { [ it.starts_at, :open, it ] } %>
+    <% if items.empty? %><p class="subtle">Nothing on this day.</p><% end %>
+    <% items.sort_by(&:first).each do |_, kind, item| %>
+      <% if kind == :open %>
+        <div class="agenda__open"><strong>Open to book</strong> <%= hm(item.starts_at) %>–<%= hm(item.ends_at) %></div>
+      <% else %>
+        <%= render "calendar/agenda_item", event: item %>
+      <% end %>
+    <% end %>
+    <%= link_to new_event_path(date: @date.iso8601), class: "btn btn--ghost day-list__add" do %><%= icon(:plus) %> Add to this day<% end %>
+  </div>
+</section>

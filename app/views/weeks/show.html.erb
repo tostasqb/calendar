@@ -54,69 +54,21 @@
     </section>
   </aside>
 
-  <section class="split__main" aria-labelledby="week-title">
-    <div class="week__toolbar">
-      <%= link_to "Today", root_path, class: "btn" %>
-      <%= link_to week_path(@days.first - 7), class: "btn btn--ghost btn--icon", "aria-label": "Previous week" do %><%= icon(:left, size: 18) %><% end %>
-      <%= link_to week_path(@days.first + 7), class: "btn btn--ghost btn--icon", "aria-label": "Next week" do %><%= icon(:right, size: 18) %><% end %>
-      <h1 id="week-title" class="week__title"><%= l(@days.first, format: "%-d %b") %> – <%= l(@days.last, format: "%-d %b %Y") %></h1>
-    </div>
-
-    <div class="week__scroll">
-      <div class="week__grid" style="--hours: <%= @layout.hours.size %>">
-        <div class="week__row week__head">
-          <div class="week__tz"><span><%= zone_abbr(user.zone) %></span><span><%= second && zone_abbr(second) %></span></div>
-          <% @days.each do |day| %>
-            <div class="week__day <%= "week__day--today" if day == today %>">
-              <span class="week__dow"><%= l(day, format: "%a").upcase %></span><span class="week__num"><%= day.day %></span>
-            </div>
+  <section class="split__main">
+    <%= render "calendar/header", title: "#{l(@days.first, format: "%-d %b")} – #{l(@days.last, format: "%-d %b %Y")}", view: "week", date: (@days.include?(today) ? today : @days.first),
+          prev_path: week_path(@days.first - 7), next_path: week_path(@days.first + 7), today_link: root_path do %>
+      <div class="strip">
+        <% @days.each do |day| %>
+          <%= link_to day_path(day), class: ("strip--past" if day < today), "aria-current": ("date" if day == today) do %>
+            <span class="strip__dow"><%= l(day, format: "%a") %></span><span class="strip__num"><%= day.day %></span>
+            <span class="dots"><% @layout.dots(day).each do |color| %><span style="--cal: <%= color %>"></span><% end %></span>
           <% end %>
-        </div>
-
-        <div class="week__row week__allday">
-          <div class="week__allday-label">all-day</div>
-          <% @days.each do |day| %>
-            <div class="week__allday-cell">
-              <% @layout.all_day(day).each do |event| %>
-                <%= link_to (event.title.presence || "(busy)"), event_path(event.google_id), class: "allday", style: cal_style(event.calendar), title: event.calendar.name %>
-              <% end %>
-            </div>
-          <% end %>
-        </div>
-
-        <div class="week__row">
-          <div class="week__gutter" aria-hidden="true">
-            <% @layout.hours.each do |hour| %>
-              <% at = user.zone.local(@days.first.year, @days.first.month, @days.first.day, hour) %>
-              <div class="week__hour"><span><%= hm(at) %></span><span><%= second && hm(at, second) %></span></div>
-            <% end %>
-          </div>
-          <% @days.each do |day| %>
-            <div class="week__col <%= "week__col--weekend" if day.saturday? || day.sunday? %>">
-              <% if @show_open %>
-                <% @open[day].each do |window| %>
-                  <% if (span = @layout.span(day, window.starts_at, window.ends_at)) %>
-                    <div class="block block--open" style="--top: <%= span.top %>; --len: <%= span.length %>">Open</div>
-                  <% end %>
-                <% end %>
-              <% end %>
-              <% @layout.timed(day).each do |block| %>
-                <% event = block.event %>
-                <%= link_to event_path(event.google_id),
-                      class: "block block--event #{"block--free" unless event.blocks?}",
-                      style: cal_style(event.calendar, "--top": block.top, "--len": block.length, "--col": block.column, "--cols": block.columns),
-                      title: "#{event.title} · #{event.calendar.name}" do %>
-                  <span class="block__title"><%= event.title.presence || "(busy)" %></span>
-                  <% if block.length >= 40 %><span class="block__meta"><%= hm(event.starts_at) %>–<%= hm(event.ends_at) %></span><% end %>
-                  <% if event.booking_link_id && block.length >= 55 %><span class="block__tag"><%= icon(:link, size: 11, stroke: 2.4) %> booked via link</span><% end %>
-                <% end %>
-              <% end %>
-              <% if (top = @layout.now_top(day)) %><div class="now-line" style="--top: <%= top %>" aria-hidden="true"></div><% end %>
-            </div>
-          <% end %>
-        </div>
+        <% end %>
       </div>
-    </div>
+    <% end %>
+
+    <div class="swipe-pane" data-swipe-target="pane">
+    <%= render "calendar/grid", days: @days, layout: @layout, open: @open, show_open: @show_open %>
 
     <% if @days.first < today && @days.last >= today %>
       <details class="agenda__earlier"><summary>Earlier this week</summary></details>
@@ -139,5 +91,6 @@
         </li>
       <% end %>
     </ol>
+    </div>
   </section>
 </div>

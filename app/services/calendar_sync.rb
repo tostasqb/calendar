@@ -74,6 +74,10 @@ class CalendarSync
     sync_events(calendar, retried: true)
   end
 
+  # One event Google just returned to a write of ours (EventWriter): mirrored
+  # now, never alerting (he did it).
+  def absorb(calendar, item) = apply(calendar, item)
+
   private
 
   def client = @client ||= account.client

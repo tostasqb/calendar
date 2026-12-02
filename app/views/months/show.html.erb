@@ -1,0 +1,32 @@
+<% content_for :title, "#{l(@month, format: "%B %Y")} · Calendar" %>
+<% today = Date.current %>
+<section class="month-view">
+  <%= render "calendar/header", title: l(@month, format: "%B %Y"), view: "month", date: (@month.all_month.cover?(today) ? today : @month),
+        prev_path: month_path((@month << 1).strftime("%Y-%m")), next_path: month_path((@month >> 1).strftime("%Y-%m")), today_link: month_path(today.strftime("%Y-%m")) %>
+  <div class="swipe-pane" data-swipe-target="pane">
+    <div class="month">
+      <% %w[Mon Tue Wed Thu Fri Sat Sun].each do |name| %><span class="month__dow"><%= name %></span><% end %>
+      <% @weeks.flatten.each do |day| %>
+        <% events = @layout.all_day(day) + @layout.timed(day).map(&:event).uniq %>
+        <%= link_to month_path(@month.strftime("%Y-%m"), day: day.iso8601),
+              class: [ "month__day", ("month__day--out" unless day.month == @month.month), ("month__day--chosen" if day == @day) ].compact.join(" "),
+              "aria-current": ("date" if day == today), "aria-label": "#{l(day, format: "%A %-d %B")}, #{pluralize(events.size, "event")}" do %>
+          <span class="month__num"><%= day.day %></span>
+          <span class="dots month__dots"><% @layout.dots(day).each do |color| %><span style="--cal: <%= color %>"></span><% end %></span>
+          <span class="month__titles">
+            <% events.first(3).each do |e| %><span class="month__title <%= answer_class(e) %>" style="<%= cal_style(e.calendar) %>"><%= "#{hm(e.starts_at)} " unless e.all_day %><%= e.title.presence || "(busy)" %></span><% end %>
+            <% if events.size > 3 %><span class="subtle">+<%= events.size - 3 %> more</span><% end %>
+          </span>
+        <% end %>
+      <% end %>
+    </div>
+    <section class="month__chosen stack" style="--gap: 6px" aria-labelledby="chosen-h">
+      <div class="row">
+        <h2 id="chosen-h" class="eyebrow spacer"><%= l(@day, format: "%A %-d %B") %></h2>
+        <%= link_to "Day view", day_path(@day), class: "btn btn--ghost" %>
+      </div>
+      <% if @chosen.empty? %><p class="subtle">Nothing on this day.</p><% end %>
+      <% @chosen.each do |event| %><%= render "calendar/agenda_item", event: %><% end %>
+    </section>
+  </div>
+</section>

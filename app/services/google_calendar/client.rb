@@ -35,9 +35,13 @@ module GoogleCalendar
         params: { conferenceDataVersion: 1, sendUpdates: "all" }, body:)
     end
 
+    def get_event(calendar_id, event_id)
+      request(:get, "/calendars/#{escape(calendar_id)}/events/#{escape(event_id)}")
+    end
+
     def patch_event(calendar_id, event_id, body)
       request(:patch, "/calendars/#{escape(calendar_id)}/events/#{escape(event_id)}",
-        params: { sendUpdates: "all" }, body:)
+        params: { conferenceDataVersion: 1, sendUpdates: "all" }, body:)
     end
 
     def delete_event(calendar_id, event_id)

@@ -32,7 +32,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .btn:hover { color: var(--ink); background: var(--surface); }
 .btn--primary { background: var(--ink); border-color: var(--ink); color: var(--ground); }
-.btn--primary:hover { background: #333333; color: var(--ground); }
+.btn--primary:hover { background: var(--ink-hover); color: var(--ground); }
 .btn--ghost { border-color: transparent; background: transparent; }
 .btn--danger { color: var(--danger); }
 .btn--big { min-height: 52px; border-radius: 12px; font-size: 16px; font-weight: 600; width: 100%; }
@@ -42,7 +42,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 9px;
-  background: var(--surface-strong); color: #333333;
+  background: var(--surface-strong); color: var(--ink-hover);
 }
 .chip--accent { background: var(--accent-tint); color: var(--accent-strong); }
 .chip--ok { background: var(--ok-tint); color: var(--ok); }
@@ -54,5 +54,5 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--cal, var(--accent)); flex: none; }
 
-.card { border: 1px solid #e3e3e3; border-radius: var(--radius-lg); padding: 16px; }
+.card { border: 1px solid var(--line-card); border-radius: var(--radius-lg); padding: 16px; }
 .panel { background: var(--surface); border-radius: 12px; padding: 14px 16px; }

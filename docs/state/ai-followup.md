@@ -1,5 +1,40 @@
 # AI follow-up (newest first)
 
+## 2026-12-02 — the design built (step C, first part)
+
+- Phone nav: Today · Calendar · + · Links · Inbox; desktop top bar Today ·
+  Calendar · Links, bell, + New, initials → /settings (a settings home).
+- /today (installed app starts there), /day/:date, /month/:yyyy-mm, the week
+  with a phone strip; one header (calendar/_header) and grid
+  (calendar/_grid). User#visible_events loads and dedupes for all of them.
+- Swipe (swipe_controller.js, ported): checked with scripted touches in
+  headless Chromium (tmp/shots/swipe.rb): Today→tomorrow, days, weeks,
+  months, short drag springs back.
+- Events: + Event / Booking link switch; EventForm + EventWriter write to
+  Google (insert/patch/delete, sendUpdates=all) and mirror at once
+  (CalendarSync#absorb); only his own events in writable calendars, not
+  booked calls (those move via their link) nor invitations.
+- Inbox: New / Earlier, Yes/Maybe/No in place for pending invitations.
+- Week grid: events under 30 min get one line (title · time) and never go
+  below 20px.
+- Day is a list like Today (Hugo dislikes the Google-style day grid; it
+  mimics his other app's day): events, open time, all-day/holiday on top,
+  "Add to this day". /day/<today> redirects to /today and swipes land
+  there. The time grid remains only for the desktop Week; its gutter is
+  labelled with city codes (LIS / MAD).
+- Invitations show as Google does: outline (not answered), dashed (maybe),
+  struck through (declined). Grid gutter says "9h" (68px desk, 56px phone).
+- pr-review (fresh agent): hold → fixed: Google/network errors on save show
+  the form (EventWriter wraps every call); new events carry a client-chosen
+  id so a resubmit after a timeout finds the first (409 → get) instead of a
+  second invite; edits send times only when changed (keeps the event's
+  zone), keep multi-day all-day spans, keep unlisted/multiple reminders
+  ("As set in Google"), keep guests' answers; the organiser's copy is the
+  one edited when he invited another of his accounts; Yes/Maybe/No return
+  to where he answered; Inbox queries only its invitations; no nested
+  <main>; new raw colours moved to tokens (--ink-faint passes AA). Older
+  raw hexes in the M1 stylesheets remain.
+
 ## 2026-12-02 — goal: replace the other calendar apps
 
 Hugo's goal: use this app alone (phone PWA + notifications), then turn
@@ -24,6 +59,12 @@ on purpose (events live in Google).
   in the old one and cancels the link (needs a cross-account check after
   the sync). Rejected: a guest reschedule racing a sync reverts the link
   until the next sync (self-heals in ≤ 5 min).
+- Design pass (2026-12-02): the canvas's new page "The app" holds the
+  phone row (Today, Week, Day, Month, Event, +, Inbox, a mid-swipe board).
+  Hugo wants swipe left/right between days/weeks/months, Today ↔ the days
+  beside it, exactly as in his other app: only the pane moves, the header
+  changes in place, neighbours prefetched, edge/vertical/side-scrollers
+  left alone, ‹ › arrows kept (spec in the canvas's blue note).
 - Next (C): Today screen, create/edit/delete events + "schedule a call",
   Day/Month, settings pages. Production needs its own VAPID pair in
   group_vars/all.yml, then `--tags env` and a deploy.

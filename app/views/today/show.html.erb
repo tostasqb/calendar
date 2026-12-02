@@ -1,0 +1,73 @@
+<% content_for :title, "Today · Calendar" %>
+<% user = Current.user; now = Time.current %>
+<div class="today">
+  <header class="today__head">
+    <div class="stack" style="--gap: 2px">
+      <span class="subtle"><%= l(@date, format: "%A") %> · <%= hm(now) %></span>
+      <h1 class="today__date"><%= l(@date, format: "%-d %B") %></h1>
+    </div>
+    <div class="row" style="--gap: 2px">
+      <%= link_to day_path(@date - 1), class: "btn btn--ghost btn--icon", "aria-label": "Yesterday" do %><%= icon(:left, size: 20) %><% end %>
+      <%= link_to day_path(@date + 1), class: "btn btn--ghost btn--icon", "aria-label": "Tomorrow" do %><%= icon(:right, size: 20) %><% end %>
+      <%= link_to user.initials, settings_path, class: "avatar-btn phone-only", "aria-label": "Settings" %>
+    </div>
+  </header>
+
+  <div class="swipe-pane today__pane" data-swipe-target="pane">
+    <% if @holiday %>
+      <div class="panel row" style="--gap: 10px"><%= icon(:calendar) %><span><strong><%= @holiday.title %></strong> · a holiday: your links offer no time today.</span></div>
+    <% end %>
+
+    <% if @next %>
+      <% e = @next; started = e.starts_at <= now; link = e.booking_link %>
+      <%= link_to event_path(e.google_id), class: "next-card" do %>
+        <span class="row" style="--gap: 8px">
+          <span class="next-card__when"><%= started ? "Now · until #{hm(e.ends_at)}" : "Next · #{next_in(e.starts_at - now)}" %></span>
+          <span class="spacer"></span><span class="next-card__cal"><%= e.calendar.name %></span>
+        </span>
+        <strong class="next-card__title"><%= e.title.presence || "(no title)" %></strong>
+        <span class="next-card__meta"><%= next_card_meta(e, link) %></span>
+        <% if e.meet_url.present? %><span class="next-card__join"><%= icon(:video) %> Join Meet</span><% end %>
+      <% end %>
+    <% end %>
+
+    <% if @invites.any? %>
+      <section class="stack" style="--gap: 8px" aria-labelledby="needs-h">
+        <h2 id="needs-h" class="eyebrow">Needs your answer</h2>
+        <% @invites.each do |e| %>
+          <div class="invite-card">
+            <%= link_to event_path(e.google_id), class: "row invite-card__what", style: "--gap: 10px" do %>
+              <span class="alert-item__kind" data-kind="invitation"><%= icon(:mail) %></span>
+              <span class="stack" style="--gap: 2px"><strong><%= e.title.presence || "(no title)" %></strong><span class="subtle"><%= e.organizer_label %> · <%= l(e.starts_at, format: "%a %-d %b") %>, <%= hm(e.starts_at) %>–<%= hm(e.ends_at) %><%= " · repeats" if e.recurring_event_id %></span></span>
+            <% end %>
+            <%= render "events/rsvp", event: e %>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
+
+    <section class="stack" style="--gap: 6px" aria-labelledby="rest-h">
+      <h2 id="rest-h" class="eyebrow"><%= @done.positive? ? "Rest of today" : "Today" %></h2>
+      <% @all_day.reject { it == @holiday }.each do |e| %>
+        <%= link_to e.title.presence || "(busy)", event_path(e.google_id), class: "allday", style: cal_style(e.calendar) %>
+      <% end %>
+      <% items = @rest.map { [ it.starts_at, :event, it ] } + @open.map { [ it.starts_at, :open, it ] } %>
+      <% if items.empty? %><p class="subtle">Nothing else today.</p><% end %>
+      <% items.sort_by(&:first).each do |_, kind, item| %>
+        <% if kind == :open %>
+          <div class="agenda__open"><strong>Open to book</strong> <%= hm(item.starts_at) %>–<%= hm(item.ends_at) %></div>
+        <% else %>
+          <%= render "calendar/agenda_item", event: item %>
+        <% end %>
+      <% end %>
+    </section>
+
+    <%= link_to day_path(@date + 1), class: "tomorrow-card" do %>
+      <span class="stack" style="--gap: 2px">
+        <strong>Tomorrow · <%= l(@date + 1, format: "%a %-d %b") %></strong>
+        <span class="subtle"><%= tomorrow_summary(@tomorrow) %></span>
+      </span>
+      <%= icon(:right) %>
+    <% end %>
+  </div>
+</div>

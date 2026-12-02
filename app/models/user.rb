@@ -32,6 +32,18 @@ class User < ApplicationRecord
       GoogleAccount.exists?(email:)
   end
 
+  # His events between two moments, from every shown calendar, each once:
+  # a calendar shared between two of his accounts, or an invitation sitting
+  # in both his and the organiser's calendar, arrives once per copy, and
+  # Google gives every copy the same id. The copy from a calendar he owns wins.
+  def visible_events(from, to)
+    Event.live.overlapping(from, to).where(calendar_id: calendars.shown.select(:id)).includes(:calendar).to_a
+      .sort_by { [ it.calendar.access_role == "owner" ? 0 : 1, it.calendar_id ] }
+      .uniq(&:google_id).sort_by(&:starts_at)
+  end
+
+  def day_start(date) = zone.local(date.year, date.month, date.day)
+
   # What guests see: the Google profile name, else the email's local part.
   def display_name = name.presence || email.split("@").first
   def first_name = display_name.split.first
@@ -45,6 +57,17 @@ class User < ApplicationRecord
 
   # Where a new booking is written: his pick, else the first calendar he can
   # write to (primary first).
+  # The calendars a new event or booking may go in, grouped by account for a
+  # picker: shown ones (plus `keep`, if hidden), the main one first, then
+  # A–Z; a calendar shared between his accounts once, under the account
+  # that owns it.
+  def writable_calendars_by_account(keep: nil)
+    list = calendars.writable.includes(:google_account).to_a.select { it.shown || it.id == keep }
+      .sort_by { [ it.access_role == "owner" ? 0 : 1, it.google_account_id ] }.uniq(&:google_id)
+    list.group_by(&:google_account).sort_by { |account, _| account.id }
+      .map { |account, cals| [ account, cals.sort_by { [ it.primary ? 0 : 1, it.name.downcase ] } ] }
+  end
+
   def booking_calendar
     target_calendar || calendars.writable.order(primary: :desc, id: :asc).first
   end

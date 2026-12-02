@@ -27,6 +27,9 @@ class WeekLayout
 
   def grid_minutes = hours.size * 60
 
+  # Up to three calendar colours for a day's dots (the phone's strip, Month).
+  def dots(day) = (all_day(day) + timed(day).map(&:event)).map { it.calendar.display_color }.uniq.first(3)
+
   def all_day(day)
     @events.select { it.all_day && it.starts_at < day_end(day) && it.ends_at > day_start(day) }
   end

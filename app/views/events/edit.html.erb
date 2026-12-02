@@ -1,0 +1,10 @@
+<% content_for :title, "Edit · #{@event.title} · Calendar" %>
+<main class="page">
+  <div class="page__narrow" style="max-width: 560px">
+    <%= link_to event_path(@event.google_id), class: "back" do %><%= icon(:left, size: 16) %> <%= @event.title.presence || "Event" %><% end %>
+    <h1 class="page__title">Edit</h1>
+    <%= render "events/form", form: @form %>
+    <%= button_to "Delete event", event_path(@event.google_id), method: :delete, class: "btn btn--ghost btn--danger",
+          form: { data: { turbo_confirm: "Delete #{@event.title}?#{" Google tells the guests." if @event.attendees.any?}" } } %>
+  </div>
+</main>

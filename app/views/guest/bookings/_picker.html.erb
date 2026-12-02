@@ -9,7 +9,7 @@
 <% else %>
   <section class="stack" style="--gap: 10px" aria-labelledby="days-h">
     <h2 id="days-h" class="label"><%= t("guest.pick_day") %></h2>
-    <nav class="days" aria-labelledby="days-h">
+    <nav class="days" aria-labelledby="days-h" data-controller="reveal">
       <% @days_with_slots.each do |day, slots| %>
         <% if slots.empty? %>
           <span class="day day--none" aria-label="<%= l(day, format: :guest_day) %> — <%= t("guest.none_that_day") %>"><span class="day__dow"><%= l(day, format: :guest_dow) %></span><span class="day__num"><%= day.day %></span></span>

@@ -7,13 +7,23 @@ Rails.application.routes.draw do
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  get "e/:google_id", to: "events#show", as: :event, constraints: { google_id: %r{[^/]+} }
-  patch "e/:google_id/reply", to: "events#reply", as: :event_reply, constraints: { google_id: %r{[^/]+} }
+  get "events/new", to: "events#new", as: :new_event
+  post "events", to: "events#create", as: :events
+  scope "e/:google_id", controller: "events", constraints: { google_id: %r{[^/]+} } do
+    get "", action: :show, as: :event
+    get "edit", action: :edit, as: :edit_event
+    patch "", action: :update
+    delete "", action: :destroy
+    patch "reply", action: :reply, as: :event_reply
+  end
   get "alerts", to: "alerts#index"
 
   get "privacy", to: "pages#privacy"
   get "terms", to: "pages#terms"
+  get "today", to: "today#show"
+  get "day/:date", to: "days#show", as: :day, constraints: { date: /\d{4}-\d{2}-\d{2}/ }
   get "week/:date", to: "weeks#show", as: :week, constraints: { date: /\d{4}-\d{2}-\d{2}/ }
+  get "month/:month", to: "months#show", as: :month, constraints: { month: /\d{4}-\d{2}/ }
   post "week/open", to: "weeks#toggle_open", as: :toggle_open
 
   get "sign_in", to: "sessions#new"
@@ -26,6 +36,7 @@ Rails.application.routes.draw do
 
   resources :links, controller: "booking_links", param: :token, only: %i[index new create show destroy]
 
+  get "settings", to: "settings/home#show"
   scope "settings", module: "settings", as: "settings" do
     get "calendars", to: "calendars#index", as: :calendars
     patch "calendars/:id", to: "calendars#update", as: :calendar

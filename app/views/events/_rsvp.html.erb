@@ -1,0 +1,7 @@
+<div class="rsvp">
+  <% { "accepted" => "Yes", "tentative" => "Maybe", "declined" => "No" }.each do |answer, label| %>
+    <%= button_to label, event_reply_path(event.google_id), method: :patch, params: { answer: },
+          class: "btn #{"btn--primary" if event.response_status == answer}",
+          "aria-pressed": (event.response_status == answer).to_s %>
+  <% end %>
+</div>

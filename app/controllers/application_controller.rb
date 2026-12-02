@@ -3,8 +3,13 @@ class ApplicationController < ActionController::Base
 
   allow_browser versions: :modern
   around_action :in_owner_zone
+  helper_method :swipe_paths
 
   private
+
+  # The screens before and after this one, for swiping (Today, Day, Week,
+  # Month set it); nil elsewhere.
+  def swipe_paths = @swipe_paths
 
   # Every date and time on the owner's screens is in his zone; guests' pages
   # convert to theirs explicitly (Guest::BookingsController).

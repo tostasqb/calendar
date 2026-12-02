@@ -5,19 +5,19 @@
 <main class="page">
   <div class="page__narrow" style="max-width: 640px">
     <div class="stack" style="--gap: 6px">
-      <%= link_to "← Booking links", links_path, class: "subtle" %>
+      <%= link_to links_path, class: "back" do %><%= icon(:left, size: 16) %> Booking links<% end %>
       <h1 class="page__title"><%= @link.title %></h1>
     </div>
 
     <% if @link.open? && !@link.expired? %>
       <section class="ready" data-controller="clipboard" data-clipboard-text-value="<%= url %>" aria-labelledby="ready-h">
         <h2 id="ready-h" class="eyebrow">Link ready</h2>
-        <p class="ready__url"><%= url %></p>
-        <div class="row">
-          <button type="button" class="btn btn--primary" data-action="clipboard#copy"><%= icon(:copy) %> <span data-clipboard-target="label">Copy link</span></button>
+        <p class="ready__url" title="<%= url %>"><%= url.sub(%r{\Ahttps?://}, "") %></p>
+        <button type="button" class="btn btn--primary ready__copy" data-action="clipboard#copy"><%= icon(:copy) %> <span data-clipboard-target="label">Copy link</span></button>
+        <div class="ready__share">
           <%= link_to "mailto:#{@link.guest_email}?#{{ subject: @link.title, body: message }.to_query.gsub("+", "%20")}", class: "btn" do %><%= icon(:mail) %> Email<% end %>
           <%= link_to "https://wa.me/?#{{ text: message }.to_query}", class: "btn", target: "_blank", rel: "noopener" do %><%= icon(:chat) %> WhatsApp<% end %>
-          <%= link_to "Preview", url, class: "btn", target: "_blank", rel: "noopener" %>
+          <%= link_to url, class: "btn", target: "_blank", rel: "noopener" do %><%= icon(:external) %> Preview<% end %>
         </div>
       </section>
     <% end %>
