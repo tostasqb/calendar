@@ -3,7 +3,9 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Puma's threads, but never under 5: Solid Queue's worker (3 threads, in
+  # this same database) needs its threads plus 2.
+  max_connections: <%= [ ENV.fetch("RAILS_MAX_THREADS") { 5 }.to_i, 5 ].max %>
   host: <%= ENV["POSTGRES_HOST"] %>
   port: <%= ENV["POSTGRES_PORT"] %>
   username: <%= ENV["POSTGRES_USER"] %>
