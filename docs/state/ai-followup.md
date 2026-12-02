@@ -1,5 +1,13 @@
 # AI follow-up (newest first)
 
+## 2026-12-02 — live at calendar.hugobento.com
+
+- deploy/ (Ansible + Capistrano, as verniz) committed; real values in
+  git-ignored files, instance notes in docs/private/ops.md. Two deploys,
+  joris and verniz 200 before and after.
+- Next: Hugo connects his accounts in production (fresh DB, separate
+  encryption keys from dev). No backups yet (see ops notes).
+
 ## 2026-12-02 — real Google accounts, phone pass
 
 - OAuth client exists; the consent screen is External and "In production"
