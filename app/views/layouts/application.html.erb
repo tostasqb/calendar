@@ -4,12 +4,7 @@
     <title><%= content_for(:title) || "Calendar" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#ffffff">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Calendar">
-    <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
-    <link rel="icon" href="/icon-192.png" type="image/png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <%= render "layouts/shared/icons", installable: true %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%# Saving a switch redirects back here: morph in place, keep the scroll. %>

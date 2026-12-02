@@ -1,0 +1,11 @@
+<%# The app's icons. The owner's pages (and sign-in, where the app gets
+    installed from) also link the manifest; guest pages never do. %>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<% if local_assigns[:installable] %>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Calendar">
+  <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
+<% end %>

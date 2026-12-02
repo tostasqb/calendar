@@ -1,6 +1,6 @@
 /* The guest's pages (design: GuestTime, GuestDetails, GuestDone): one
    column, phone first, held at 480px on bigger screens. */
-.guest { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 20px 20px 32px; display: flex; flex-direction: column; gap: 22px; }
+.guest { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: 20px 20px 32px; display: flex; flex-direction: column; gap: 22px; }
 .guest__top { display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
 .langs { display: inline-flex; gap: 2px; }
 .langs a { min-width: 36px; height: 32px; padding: 0 8px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--ink-muted); }

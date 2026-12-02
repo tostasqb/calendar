@@ -32,7 +32,7 @@
   .page { padding: 20px 16px 48px; }
 }
 
-.sign-in { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+.sign-in { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
 .sign-in__box { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 20px; }
 
 /* Phones: brand and "New link" on top, the main nav as tabs at the bottom
@@ -43,7 +43,7 @@
   .topbar { flex-wrap: nowrap; padding: 10px 16px; }
   .topbar .nav, .wide-only { display: none; }
   .phone-only { display: flex; }
-  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body:has(.tabbar) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .tabbar {
     position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 4px 8px env(safe-area-inset-bottom); background: var(--ground); border-top: 1px solid var(--line);
@@ -94,3 +94,4 @@
 .people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .people li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .avatar--sm { width: 26px; height: 26px; font-size: 11px; }
+.app-icon { width: 56px; height: 56px; border-radius: 14px; }
