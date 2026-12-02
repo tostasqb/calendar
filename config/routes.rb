@@ -19,6 +19,7 @@ Rails.application.routes.draw do
     delete "", action: :destroy
     patch "reply", action: :reply, as: :event_reply
   end
+  get "search", to: "search#index"
   get "alerts", to: "alerts#index"
 
   get "privacy", to: "pages#privacy"
@@ -56,6 +57,9 @@ Rails.application.routes.draw do
     get "hours", to: "hours#edit", as: :hours
     patch "hours", to: "hours#update"
   end
+
+  # The open page: his free times, read only (off unless he turns it on).
+  get "open", to: "open#show"
 
   # The guest's side: no sign-in, the token is the credential.
   scope "b/:token", controller: "guest/bookings", constraints: { token: /[A-Za-z0-9]{24}/ } do

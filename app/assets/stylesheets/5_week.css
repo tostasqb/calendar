@@ -76,9 +76,10 @@
 .segmented a[aria-current=page] { background: var(--ground); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 @media (max-width: 720px) {
   .cal-head { padding: 14px 16px 10px; }
-  .cal-head__row { display: grid; grid-template-columns: 1fr auto auto auto; }
+  .cal-head__row { display: grid; grid-template-columns: 1fr auto auto; }
   .cal-head__title { grid-column: 1; grid-row: 1; margin: 0; font-size: 22px; font-weight: 700; }
-  .cal-head__today { grid-column: 4; grid-row: 1; }
+  .cal-head__today { grid-column: 3; grid-row: 1; }
+  .cal-head__search { grid-column: 2; grid-row: 1; }
   .segmented { grid-column: 1 / -1; }
   .segmented a { flex: 1 1 0; }
 }
@@ -99,8 +100,12 @@
 /* Month. */
 .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 8px 20px; }
 .month__dow { padding: 6px 8px; font-size: 11px; font-weight: 600; color: var(--ink-subtle); text-transform: uppercase; letter-spacing: 0.04em; }
-.month__day { min-height: 104px; padding: 6px; border-top: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 4px; color: var(--ink); }
-.month__day:hover { color: var(--ink); background: var(--surface); }
+.month__day { position: relative; min-height: 104px; padding: 6px; border-top: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 4px; color: var(--ink); }
+.month__hit { display: flex; flex-direction: column; gap: 4px; color: var(--ink); align-self: flex-start; }
+.month__hit:hover { color: var(--ink); }
+.month__hit:hover .month__num { background: var(--surface-strong); }
+.month__more { font-size: 11px; padding-left: 5px; }
+a.month__title:hover { filter: brightness(0.96); }
 .month__day--out { color: var(--ink-faint); }
 .month__day--chosen { background: var(--surface); }
 .month__num { width: 26px; height: 26px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
@@ -116,6 +121,9 @@
   .month { padding: 6px 12px; }
   .month__dow { text-align: center; padding: 4px 0; }
   .month__day { min-height: 54px; align-items: center; border-top: 0; border-radius: 10px; padding: 4px 0; }
+  /* The whole cell is the phone's tap target. */
+  .month__hit { align-self: center; align-items: center; }
+  .month__hit::after { content: ""; position: absolute; inset: 0; }
   .month__dots { display: flex; }
   .month__titles { display: none; }
   .month__chosen { padding: 10px 16px 20px; }

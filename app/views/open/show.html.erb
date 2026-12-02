@@ -1,0 +1,33 @@
+<% content_for :title, t("open.title", name: owner.display_name) %>
+<section class="stack" style="--gap: 8px">
+  <h1 class="page__title"><%= t("open.title", name: owner_first_name) %></h1>
+  <p class="muted"><%= t("open.lede", name: owner_first_name, days: owner.open_days) %></p>
+</section>
+
+<%= form_with url: request.path, method: :get, class: "tzline", data: { controller: "autosubmit", turbo_action: "replace" } do %>
+  <label for="tz" class="row" style="--gap: 6px"><%= icon(:globe) %> <%= t("guest.your_time") %></label>
+  <select id="tz" name="tz" data-action="autosubmit#submit"><%= zone_options %></select>
+<% end %>
+
+<% open_days = @days.reject { |_, windows| windows.empty? } %>
+<% if open_days.empty? %>
+  <div class="panel"><%= t("open.none", name: owner_first_name) %></div>
+<% else %>
+  <ol class="open-days">
+    <% open_days.each do |day, windows| %>
+      <li class="open-day">
+        <span class="open-day__date"><%= l(day, format: :guest_day) %></span>
+        <span class="open-day__times">
+          <% windows.each do |w| %><span class="open-slot"><%= guest_time(w.starts_at) %>–<%= guest_time(w.ends_at) %></span><% end %>
+        </span>
+      </li>
+    <% end %>
+  </ol>
+<% end %>
+
+<div class="guest__foot">
+  <span class="subtle"><%= t("open.how", name: owner_first_name) %></span>
+  <% if (contact = ENV["CONTACT_EMAIL"].presence || owner.email) %>
+    <%= mail_to contact, t("guest.write_to", name: owner_first_name), subject: t("open.subject"), class: "btn btn--primary btn--big" %>
+  <% end %>
+</div>

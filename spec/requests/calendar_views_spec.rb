@@ -57,8 +57,10 @@ RSpec.describe "The Calendar tab: Day, 3 days, Week, Month" do
     expect(response.body).to include("December 2026", "Thursday 3 December", "Dentist", %(data-swipe-prev-value="/month/2026-11"))
   end
 
-  it "turns the rail's small month without leaving the week on screen" do
-    get week_path("2026-11-30", m: "2027-01")
-    expect(response.body).to include("January 2027", %(href="/week/2026-11-30?m=2027-02"), %(href="/week/2026-11-30?m=2026-12"))
+  it "lets a desk open a Month event in the side panel, and a day's week from its number" do
+    create(:event, calendar:, google_id: "dent", title: "Dentist", starts_at: Time.zone.local(2026, 12, 3, 15), ends_at: Time.zone.local(2026, 12, 3, 16))
+    get month_path("2026-12")
+    expect(response.body).to include(%(data-desk-href="/week/2026-11-30"), %(href="/e/dent"))
+    expect(response.body).to match(/class="month__title[^"]*"[^>]*data-panel="true"/)
   end
 end

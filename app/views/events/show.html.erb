@@ -5,7 +5,8 @@
 <main class="page">
   <article class="page__narrow event-page" style="max-width: 640px; <%= cal_style(cal) %>">
     <div class="row">
-      <%= link_to day_path(e.starts_at.in_time_zone(user.zone).to_date), class: "back spacer" do %><%= icon(:left, size: 16) %> <%= l(e.starts_at.in_time_zone(user.zone).to_date, format: "%a %-d %b") %><% end %>
+      <%# Back where he came from (the week, the inbox…); the event's day if he landed here directly. %>
+      <%= link_to day_path(e.starts_at.in_time_zone(user.zone).to_date), class: "back spacer", data: { controller: "back", action: "back#go" } do %><%= icon(:left, size: 16) %> Back<% end %>
       <% if e.mine && cal.writable? && !e.booking_link_id %><%= link_to "Edit", edit_event_path(e.google_id), class: "btn" %><% end %>
     </div>
 

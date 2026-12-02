@@ -1,11 +1,6 @@
-/* The desk's planner (design: Desktop A): rail · view · side panel. From
-   1024px; below it only the view shows (the phone's screens). */
-.planner { display: grid; grid-template-columns: 240px minmax(0, 1fr) 340px; min-height: calc(100vh - 61px); }
-.planner__rail { border-right: 1px solid var(--line); padding: 18px 16px; display: flex; flex-direction: column; gap: 22px; }
-.planner__new { width: 100%; min-height: 40px; }
-.planner__account { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.planner__cal { min-height: 30px; font-size: 13px; }
-.planner__cal span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The desk's planner (design: Desktop A, no rail): the view and a side
+   panel from 900px; below that only the view shows (the phone's screens). */
+.planner { display: grid; grid-template-columns: minmax(0, 1fr) 360px; min-height: calc(100vh - 61px); }
 .planner__main { min-width: 0; }
 .planner__panel { position: relative; border-left: 1px solid var(--line); background: var(--ground); }
 .planner__panel turbo-frame { display: block; height: 100%; }
@@ -14,23 +9,10 @@
 .planner__panel .event-form { grid-template-columns: minmax(0, 1fr); }
 .planner__panel .event-form__context { position: static; order: -1; }
 .planner__panel .back { display: none; }
-.planner__panel .kind-switch { margin-right: 36px; }
 .planner__close { position: absolute; top: 10px; right: 10px; z-index: 2; display: none; }
 .planner--open .planner__close { display: inline-flex; }
 .planner__hint { height: 100%; min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; color: var(--ink-subtle); }
 .planner__hint p { margin: 0; max-width: 220px; font-size: 13px; }
-
-/* The rail's month. */
-.mini-month { display: flex; flex-direction: column; gap: 6px; }
-.mini-month__head { gap: 2px; }
-.mini-month__head a { color: var(--ink); display: inline-flex; padding: 4px; border-radius: 6px; }
-.mini-month__title { font-size: 13px; font-weight: 600; }
-.mini-month__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; }
-.mini-month__dow { text-align: center; font-size: 10px; color: var(--ink-subtle); padding-bottom: 2px; }
-.mini-month__day { height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-size: 11px; color: var(--ink); }
-.mini-month__day:hover { background: var(--surface-strong); color: var(--ink); }
-.mini-month__day.is-out { color: var(--ink-faint); }
-.mini-month__day.is-today { background: var(--ink); color: var(--ground); font-weight: 600; }
 
 /* Day and 3 days are the phone's views; a desk switches Week and Month
    (and shows one of them only when it's the one on screen). */
@@ -42,12 +24,21 @@
 .week__scroll--narrow .week__row { grid-template-columns: 68px repeat(var(--days, 1), minmax(0, 1fr)); }
 .panel-flash { margin: 14px 20px 0 20px; margin-right: 52px; }
 
-@media (max-width: 1279px) {
-  .planner { grid-template-columns: 220px minmax(0, 1fr) 300px; }
+/* Month on a desk: no list under the grid (an event opens in the panel). */
+@media (min-width: 900px) {
+  .planner .month__chosen { display: none; }
 }
-@media (max-width: 1023px) {
+.month__title.is-selected { outline: 2px solid var(--ink); outline-offset: 0; }
+/* In the panel, a new event is just the form: the grid behind shows the
+   day, and booking links have their own page. */
+.planner__panel .kind-switch, .planner__panel .context > .eyebrow, .planner__panel .context__list { display: none; }
+.planner__panel .context { padding: 0; background: none; }
+@media (max-width: 1199px) {
+  .planner { grid-template-columns: minmax(0, 1fr) 320px; }
+}
+@media (max-width: 899px) {
   .planner { display: block; min-height: 0; }
-  .planner__rail, .planner__panel { display: none; }
+  .planner__panel { display: none; }
 }
 @media (max-width: 720px) {
   .segmented .phone-view { display: inline-flex; }
@@ -67,12 +58,12 @@
   .agenda__day--past { opacity: 0.55; }
 }
 
-/* Sticky day names. On a desk the hours scroll inside the planner (rail and
-   panel stay put), under the pinned day names and all-day row. */
+/* Sticky day names. On a desk the hours scroll inside the planner (the
+   panel stays put), under the pinned day names and all-day row. */
 .week__top { position: sticky; top: 0; z-index: 5; background: var(--ground); }
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   .planner { height: calc(100vh - 61px); height: calc(100dvh - 61px); min-height: 0; }
-  .planner__rail, .planner__panel { overflow-y: auto; }
+  .planner__panel { overflow-y: auto; }
   .planner__main { display: flex; flex-direction: column; min-height: 0; }
   .planner__main > .swipe-pane { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
   .planner__main .week__scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
@@ -85,3 +76,7 @@
   .cal-head:has(.strip) { position: sticky; top: var(--pin, 0); z-index: 6; background: var(--ground); }
   .agenda__head { position: sticky; top: var(--under-strip, 0); z-index: 4; margin: 0 -16px; padding: 8px 16px 6px; background: var(--ground); }
 }
+
+/* The header's "Open time" toggle (desk). */
+.open-toggle { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1.5px dashed var(--open-line); background: var(--open-fill); color: var(--open-ink); font-size: 13px; font-weight: 500; cursor: pointer; margin-right: 8px; }
+.open-toggle input { margin: 0; accent-color: var(--open-ink); }

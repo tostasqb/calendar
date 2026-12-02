@@ -1,0 +1,40 @@
+<% content_for :title, "Search · Calendar" %>
+<main class="page">
+  <div class="page__narrow" style="max-width: 640px">
+    <%= form_with url: search_path, method: :get, class: "search-box", role: "search", data: { controller: "search", turbo_frame: "results", turbo_action: "replace" } do %>
+      <%= icon(:search, size: 18) %>
+      <input type="search" name="q" value="<%= @q %>" placeholder="Events, places, people, links" aria-label="Search" autofocus
+             autocomplete="off" data-action="input->search#changed">
+    <% end %>
+
+    <%= turbo_frame_tag "results" do %>
+      <% if @q.length < 2 %>
+        <p class="subtle">Search your events by title, place, notes or who's coming, and your booking links by title or guest.</p>
+      <% elsif @upcoming.empty? && @past.empty? && @links.empty? %>
+        <p class="subtle">Nothing for “<%= @q %>”.</p>
+      <% else %>
+        <% [ [ "Coming up", @upcoming ], [ "Earlier", @past ] ].each do |label, events| %>
+          <% next if events.empty? %>
+          <section class="stack" style="--gap: 6px" aria-label="<%= label %>">
+            <h2 class="eyebrow"><%= label %> · <%= events.size %></h2>
+            <% events.each do |event| %>
+              <div class="search-hit">
+                <span class="search-hit__date"><span><%= l(event.starts_at, format: "%a") %></span><strong><%= event.starts_at.day %></strong><span><%= l(event.starts_at, format: "%b") %></span></span>
+                <div class="spacer stack" style="--gap: 2px" data-turbo-frame="_top">
+                  <%= render "calendar/agenda_item", event: %>
+                  <% if event.recurring_event_id %><span class="subtle search-hit__repeats"><%= label == "Earlier" ? "Repeats · the last one" : "Repeats · the next one" %></span><% end %>
+                </div>
+              </div>
+            <% end %>
+          </section>
+        <% end %>
+        <% if @links.any? %>
+          <section class="stack" style="--gap: 6px" aria-label="Booking links">
+            <h2 class="eyebrow">Booking links · <%= @links.size %></h2>
+            <div class="link-list" data-turbo-frame="_top"><%= render partial: "booking_links/item", collection: @links, as: :link %></div>
+          </section>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</main>

@@ -34,6 +34,8 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
   Google's invite, with a Meet link if you want one.
 - Click an empty spot in the week to add an event there; while you fill it
   in, that day's agenda shows where it lands and what it would overlap.
+- Search your events (title, place, notes, guests) and your booking links;
+  a repeating event shows once.
 - Your own colour per calendar.
 - A profile: your name as guests see it, your time zone and second clock,
   and what a new booking link starts with (length, days open, Meet).
@@ -54,6 +56,9 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
 - Move the booked call in Google (even to another calendar), or delete it,
   and the link follows.
 - Guest pages need no sign-in (the link is the key) and are rate-limited.
+- An open page (`/open`, off until you switch it on): your free times for
+  the next days, read only, in the visitor's time zone and language. Never
+  what you're doing; they pick a moment and write to you.
 
 **Notifications** (an installable web app with Web Push)
 - A guest booked, moved, cancelled or declined.

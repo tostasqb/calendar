@@ -119,3 +119,8 @@ body { overflow-x: hidden; }
 }
 .alert-item__rsvp { padding: 0 4px 14px 48px; }
 .page__title--small { font-size: 22px; }
+.phone-only-inline { display: none; }
+@media (max-width: 720px) {
+  .desk-only { display: none; }
+  .phone-only-inline { display: inline-flex; }
+}

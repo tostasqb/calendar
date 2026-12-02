@@ -1,37 +1,7 @@
-<%# The desk's planner (design: Desktop A): a rail, the view, and a side
-    panel where an event's details or a new event open without leaving it.
-    On a phone only the view shows; the same links open full pages. %>
+<%# The desk's planner (design: Desktop A, without the rail): the view and
+    a side panel where an event's details or a new event open without
+    leaving it. On a phone only the view shows; the same links open pages. %>
 <div class="planner" data-controller="planner">
-  <aside class="planner__rail" aria-label="Calendars">
-    <%= link_to new_event_path(date: planner_month.iso8601), class: "btn btn--primary planner__new", data: { panel: true } do %><%= icon(:plus, stroke: 2.4) %> New<% end %>
-    <%= render "calendar/mini_month", month: planner_month %>
-    <section class="stack" style="--gap: 12px" aria-labelledby="cals-h">
-      <h2 id="cals-h" class="eyebrow">Calendars</h2>
-      <% planner_accounts.each do |account| %>
-        <div class="stack" style="--gap: 2px">
-          <span class="subtle planner__account" title="<%= account.email %>"><%= account.email %><% if account.sync_error %> · <span class="errors">sync error</span><% end %></span>
-          <% account.calendars.sort_by { [ it.primary ? 0 : 1, it.name.downcase ] }.each do |calendar| %>
-            <%= form_with model: calendar, url: settings_calendar_path(calendar), method: :patch, data: { controller: "autosubmit" } do |f| %>
-              <label class="check planner__cal" style="<%= cal_style(calendar) %>">
-                <%= f.check_box :shown, data: { action: "autosubmit#submit" } %><span><%= calendar.name %></span>
-              </label>
-            <% end %>
-          <% end %>
-        </div>
-      <% end %>
-      <%= link_to "Manage calendars", settings_calendars_path, class: "subtle" %>
-    </section>
-    <%= form_with url: toggle_open_path, data: { controller: "autosubmit" } do %>
-      <label class="check planner__cal" style="--cal: var(--open-line)">
-        <input type="checkbox" <%= "checked" if show_open? %> data-action="autosubmit#submit"><span>Show open time</span>
-      </label>
-    <% end %>
-    <% user = Current.user %>
-    <div class="stack subtle" style="--gap: 2px">
-      <span><%= zone_city(user.zone) %> <%= hm(Time.current) %> · you</span>
-      <% if user.second_zone %><span><%= zone_city(user.second_zone) %> <%= hm(Time.current, user.second_zone) %></span><% end %>
-    </div>
-  </aside>
   <section class="planner__main"><%= yield %></section>
   <aside class="planner__panel" aria-label="Details">
     <button type="button" class="btn btn--ghost btn--icon planner__close" data-action="planner#close" aria-label="Close"><%= icon(:close, size: 18) %></button>

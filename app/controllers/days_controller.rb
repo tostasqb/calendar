@@ -18,7 +18,6 @@ class DaysController < ApplicationController
   def grid_for(days)
     user = Current.user
     @days = days
-    @planner_month = days.first
     @events = user.visible_events(user.day_start(days.first), user.day_start(days.last + 1))
     @layout = WeekLayout.new(days:, events: @events, zone: user.zone)
     @open = open_windows(days)

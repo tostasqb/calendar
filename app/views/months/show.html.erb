@@ -8,16 +8,22 @@
       <% %w[Mon Tue Wed Thu Fri Sat Sun].each do |name| %><span class="month__dow"><%= name %></span><% end %>
       <% @weeks.flatten.each do |day| %>
         <% events = @layout.all_day(day) + @layout.timed(day).map(&:event).uniq %>
-        <%= link_to month_path(@month.strftime("%Y-%m"), day: day.iso8601),
-              class: [ "month__day", ("month__day--out" unless day.month == @month.month), ("month__day--chosen" if day == @day) ].compact.join(" "),
-              "aria-current": ("date" if day == today), "aria-label": "#{l(day, format: "%A %-d %B")}, #{pluralize(events.size, "event")}" do %>
-          <span class="month__num"><%= day.day %></span>
-          <span class="dots month__dots"><% @layout.dots(day).each do |color| %><span style="--cal: <%= color %>"></span><% end %></span>
+        <%# A phone taps the day (its list shows under the month); a desk opens
+            an event in the side panel, or the day's week from its number. %>
+        <div class="<%= [ "month__day", ("month__day--out" unless day.month == @month.month), ("month__day--chosen" if day == @day) ].compact.join(" ") %>"
+             <%= "aria-current=date" if day == today %>>
+          <%= link_to month_path(@month.strftime("%Y-%m"), day: day.iso8601), class: "month__hit", data: { desk_href: week_path(day.beginning_of_week) },
+                "aria-label": "#{l(day, format: "%A %-d %B")}, #{pluralize(events.size, "event")}" do %>
+            <span class="month__num"><%= day.day %></span>
+            <span class="dots month__dots"><% @layout.dots(day).each do |color| %><span style="--cal: <%= color %>"></span><% end %></span>
+          <% end %>
           <span class="month__titles">
-            <% events.first(3).each do |e| %><span class="month__title <%= answer_class(e) %>" style="<%= cal_style(e.calendar) %>"><%= "#{hm(e.starts_at)} " unless e.all_day %><%= e.title.presence || "(busy)" %></span><% end %>
-            <% if events.size > 3 %><span class="subtle">+<%= events.size - 3 %> more</span><% end %>
+            <% events.first(3).each do |e| %>
+              <%= link_to event_path(e.google_id), class: "month__title #{answer_class(e)}", style: cal_style(e.calendar), data: { panel: true } do %><%= "#{hm(e.starts_at)} " unless e.all_day %><%= e.title.presence || "(busy)" %><% end %>
+            <% end %>
+            <% if events.size > 3 %><%= link_to "+#{events.size - 3} more", week_path(day.beginning_of_week), class: "subtle month__more" %><% end %>
           </span>
-        <% end %>
+        </div>
       <% end %>
     </div>
     <section class="month__chosen stack" style="--gap: 6px" aria-labelledby="chosen-h">

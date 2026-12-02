@@ -22,6 +22,7 @@ class User < ApplicationRecord
   validates :link_minutes, inclusion: { in: BookingLink::DURATIONS }
   validates :link_window_days, numericality: { only_integer: true, in: 1..90 }
   validates :name, length: { maximum: 80 }
+  validates :open_days, numericality: { only_integer: true, in: 1..30 }
 
   before_create { self.working_hours = DEFAULT_HOURS if working_hours.blank? }
 

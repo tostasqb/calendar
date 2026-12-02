@@ -6,6 +6,7 @@
 # beside them. Their language comes from the browser or ?lang=.
 class Guest::BookingsController < ApplicationController
   include GuestLocale
+  include GuestZone
 
   allow_unauthenticated_access
   # No sign-in here, so cap what one address can do: plenty for a person
@@ -19,7 +20,7 @@ class Guest::BookingsController < ApplicationController
   skip_around_action :in_owner_zone
   around_action :in_link_owner_zone
   before_action :set_link
-  helper_method :guest_zone, :owner
+  helper_method :owner
 
   layout "guest"
 
@@ -108,20 +109,6 @@ class Guest::BookingsController < ApplicationController
     Time.use_zone(link&.user&.zone || Time.zone, &)
   end
 
-  def guest_zone
-    @guest_zone ||= zone_named(params[:tz]) || zone_named(cookies[:guest_tz]) || owner.zone
-  end
-
-  def zone_named(name)
-    name.present? && ActiveSupport::TimeZone[name.to_s].presence
-  rescue ArgumentError, TZInfo::InvalidTimezoneIdentifier
-    nil
-  end
-
-  # A zone picked from the list sticks for this browser.
-  def remember_zone
-    cookies.permanent[:guest_tz] = params[:tz] if params[:tz].present? && zone_named(params[:tz])
-  end
 
   def picked_day
     day = Date.iso8601(params[:day].to_s) rescue nil

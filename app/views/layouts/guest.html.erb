@@ -28,7 +28,7 @@
       </div>
       <% flash.each do |kind, message| %><p class="flash flash--<%= kind %>" role="status"><%= message %></p><% end %>
       <%= yield %>
-      <p class="small-links subtle"><%= link_to t("guest.privacy"), privacy_path %></p>
+      <p class="small-links subtle"><%= link_to t("guest.privacy_link"), privacy_path %></p>
     </main>
   </body>
 </html>

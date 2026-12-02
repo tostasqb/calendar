@@ -1,5 +1,36 @@
 # AI follow-up (newest first)
 
+## 2026-12-02 — search, the open page, Month's panel (not deployed yet)
+
+- Deployed 85018d3 (the chosen design). Since then, local only (Hugo: ship
+  together): phone header has search instead of ‹ › (a desk keeps the
+  arrows; search in its top bar); /search (events by title/place/notes/
+  guests, links by title/guest; a series once); Month on a desk opens a
+  day's list in the panel (/day/:date/list); /open — read-only free times
+  (Availability.free_windows ≥ 30 min, next open_days days) in the
+  visitor's zone/language, mailto to write; off by default (Profile).
+  GuestZone concern shared with the booking pages. Fixed: the guest footer
+  link showed the confirm form's privacy sentence (duplicate i18n key).
+- pr-review: hold → fixed: /open groups free times by the visitor's own
+  days and splits at their midnight (Tokyo spec); search queries upcoming
+  and past separately (a long past can't crowd out what's coming); open
+  days capped at 30; pt copy gender-neutral; no capitalize on pt/es dates;
+  privacy page mentions the open page's cookies. Open question for Hugo:
+  /open is guessable (vs /o/<token>), kept as he asked.
+- Hugo's desk feedback: the side panel only ever holds an event (or the
+  new/edit form). Month on a desk: titles open the event in the panel, the
+  day number / "+N more" go to that week (data-desk-href); a phone still
+  taps the cell for the list below. The new-event panel drops the Event /
+  Booking link switch and the day list (keeps the free/overlap line). A
+  panel response without the frame visits the page (turbo:frame-missing).
+- Panel from 900px (rail from 1200px); Turbo hover-prefetch off (it
+  loaded events as whole pages); the event page's Back goes back in the
+  tab's history when there's an in-app page to return to (counted on
+  turbo:load), else to the event's day.
+- Hugo dropped the desk rail: the planner is the view + side panel (from
+  900px); "Open time" moved into the calendar header; calendars on/off live
+  in Settings › Calendars. /open stays the address (his call).
+
 ## 2026-12-02 — the chosen directions built
 
 - Canvas "Directions" page decided by Hugo: phone bar Calendar · Links · +

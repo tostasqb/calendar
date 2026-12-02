@@ -27,6 +27,23 @@
         <label class="check"><%= f.check_box :link_meet %><span><%= icon(:video) %> Add a Google Meet link</span></label>
       </section>
 
+      <section class="stack" style="--gap: 12px" aria-labelledby="open-h">
+        <h2 id="open-h" class="eyebrow">Open page</h2>
+        <label class="check check--top"><%= f.check_box :open_page %>
+          <span class="stack" style="--gap: 2px"><strong>Show my free times at <%= open_url %></strong>
+          <span class="subtle">Read only: anyone with the address sees when you're free (never what you're doing) and writes to you. Your hours, notice and calendars decide what shows.</span></span>
+        </label>
+        <div class="two-col">
+          <div class="field"><%= f.label :open_days, "Shows the next" %><%= f.select :open_days, [ 7, 14, 21, 30 ].map { [ "#{it} days", it ] } %></div>
+        </div>
+        <% if @user.open_page %>
+          <div class="row" data-controller="clipboard" data-clipboard-text-value="<%= open_url %>">
+            <button type="button" class="btn" data-action="clipboard#copy"><%= icon(:copy) %> <span data-clipboard-target="label">Copy the address</span></button>
+            <%= link_to "Open it", open_path, class: "btn btn--ghost", target: "_blank", rel: "noopener" %>
+          </div>
+        <% end %>
+      </section>
+
       <div><%= f.submit "Save", class: "btn btn--primary" %></div>
     <% end %>
   </div>

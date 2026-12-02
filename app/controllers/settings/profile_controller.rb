@@ -7,7 +7,7 @@ class Settings::ProfileController < ApplicationController
 
   def update
     @user = Current.user
-    attrs = params.expect(user: %i[name time_zone second_time_zone link_minutes link_window_days link_meet])
+    attrs = params.expect(user: %i[name time_zone second_time_zone link_minutes link_window_days link_meet open_page open_days])
     attrs[:second_time_zone] = attrs[:second_time_zone].presence
     if @user.update(attrs)
       # All-day events are kept as midnights in his zone: a new zone means

@@ -38,3 +38,11 @@
 .small-links { font-size: 13px; }
 .guest-state { padding-top: 12px; }
 .guest-state__mark { width: 56px; height: 56px; border-radius: 999px; background: var(--surface-strong); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+
+/* The open page: free times by day. */
+.open-days { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.open-day { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.open-day:first-child { border-top: 0; }
+.open-day__date { font-size: 14px; font-weight: 600; }
+.open-day__times { display: flex; flex-wrap: wrap; gap: 6px; }
+.open-slot { padding: 6px 10px; border-radius: 9px; border: 1.5px dashed var(--open-line); background: var(--open-fill); color: var(--open-ink); font-size: 14px; font-weight: 600; }

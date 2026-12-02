@@ -10,6 +10,9 @@
     <%# Saving a switch redirects back here: morph in place, keep the scroll. %>
     <%= turbo_refresh_method_tag :morph %>
     <%= turbo_refresh_scroll_tag :preserve %>
+    <%# No preloading on hover: an event's link opens in the planner's panel,
+        and preloading it as a whole page only competes with that. %>
+    <meta name="turbo-prefetch" content="false">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -24,6 +27,9 @@
         <%= nav_link "Links", links_path, current: controller_name == "booking_links" %>
       </nav>
       <span class="spacer"></span>
+      <%= form_with url: search_path, method: :get, class: "topbar__search", role: "search" do %>
+        <%= icon(:search, size: 16) %><input type="search" name="q" placeholder="Search events and links" aria-label="Search" value="<%= params[:q] if controller_name == "search" %>">
+      <% end %>
       <%= link_to alerts_path, class: "btn btn--ghost btn--icon bell", data: { turbo_prefetch: false }, "aria-label": "Inbox#{" (#{unread} new)" if unread.positive?}" do %>
         <%= icon(:bell, size: 20) %><% if unread.positive? %><span class="bell__count"><%= unread > 9 ? "9+" : unread %></span><% end %>
       <% end %>

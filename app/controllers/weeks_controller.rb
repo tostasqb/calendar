@@ -1,5 +1,5 @@
 # The week (design: Calendar · Week; desktop: the planner). On a desk, the
-# grid with the rail and the side panel; on a phone, the seven days as one
+# grid and the side panel; on a phone, the seven days as one
 # list under a strip that scrolls to each day.
 class WeeksController < ApplicationController
   include CalendarScreen
@@ -9,7 +9,6 @@ class WeeksController < ApplicationController
     @days = (@date.beginning_of_week..@date.end_of_week).to_a
     remember_view("week")
     user = Current.user
-    @planner_month = @days.include?(Date.current) ? Date.current : @days.first
     @events = user.visible_events(user.day_start(@days.first), user.day_start(@days.last + 1))
     @layout = WeekLayout.new(days: @days, events: @events, zone: user.zone)
     @open = open_windows(@days)
