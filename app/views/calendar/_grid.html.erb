@@ -1,6 +1,6 @@
 <%# The time grid: Week (seven columns), 3 days and Day. %>
 <% user = Current.user; second = user.second_zone; today = Date.current; now = Time.current; next_event = local_assigns[:next_event] %>
-<div class="week__scroll <%= local_assigns[:modifier] %>">
+<div class="week__scroll <%= local_assigns[:modifier] %>" data-controller="grid-scroll" data-grid-scroll-opens-at-value="<%= layout.opens_at(now) %>">
   <div class="week__grid" style="--hours: <%= layout.hours.size %>; --days: <%= days.size %>">
     <%# Day names and all-day events: pinned while the hours scroll under them. %>
     <div class="week__top">

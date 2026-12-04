@@ -1,10 +1,18 @@
 <% content_for :title, "New event · Calendar" %>
-<%# In the planner's side panel on a desk (a frame request); a page of its own elsewhere. %>
-<%= panel_frame do %>
+<%# The desk's card at a clicked slot (what, Meet, when, who); the whole
+    form in the desk's dialog ("+ New", "More options") or the phone's sheet;
+    or a page of its own. %>
+<% if in_quick? && !@whole %>
+  <%= panel_frame { render("events/quick", form: @form) } %>
+<% else %>
+<%= panel_frame(full: @form.errors.any? || in_quick?) do %>
 <main class="page">
   <div class="page__narrow" style="max-width: 920px">
-    <div style="max-width: 560px"><%= render "events/kind_switch", current: :event %></div>
-    <%= render "events/form", form: @form %>
+    <%# From an empty slot or a person it's an event; from + it may be either. %>
+    <% if @from_plus %><div style="max-width: 560px"><%= render "events/kind_switch", current: :event %></div><% end %>
+    <% if in_frame %><h1 class="sheet-title"><%= @guest ? "Meet #{@guest.name}" : "New event" %></h1><% end %>
+    <%= render "events/form", form: @form, times: @times %>
   </div>
 </main>
+<% end %>
 <% end %>

@@ -9,8 +9,7 @@
       <% [ [ settings_profile_path, :people, "Profile", "Your name for guests, time zones, link defaults, the open page" ],
            [ settings_calendars_path, :calendar, "Accounts & calendars", "#{pluralize(@accounts.size, "Google account")} · what shows, blocks and alerts" ],
            [ settings_hours_path, :clock, "Hours & limits", "When links offer time, breathing room, notice, a daily cap" ],
-           [ settings_notifications_path, :bell, "Notifications", "This device, and what to tell you about" ],
-           [ links_path, :link, "Booking links", "The ones you sent, and who booked" ] ].each do |path, ic, label, hint| %>
+           [ settings_notifications_path, :bell, "Notifications", "This device, and what to tell you about" ] ].each do |path, ic, label, hint| %>
         <%= link_to path, class: "settings-list__row" do %>
           <span class="settings-list__icon"><%= icon(ic) %></span>
           <span class="stack spacer" style="--gap: 2px"><strong><%= label %></strong><span class="subtle"><%= hint %></span></span>

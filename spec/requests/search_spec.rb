@@ -23,7 +23,7 @@ RSpec.describe "Search" do
 
   it "asks for two letters before searching" do
     get search_path(q: "a")
-    expect(response.body).to include("Search your events by title")
+    expect(response.body).to include("Search people by name")
   end
 
   it "shows a repeating event once, at its next date" do

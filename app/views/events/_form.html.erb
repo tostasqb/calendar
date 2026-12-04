@@ -1,3 +1,5 @@
+<%# What, Meet, when, how long, who first (all a sheet shows at half height);
+    the rest under "More" in a phone's sheet, always shown elsewhere. %>
 <%= form_with model: form, scope: :event_form, url: (form.persisted? ? event_path(form.event.google_id) : events_path),
       method: (form.persisted? ? :patch : :post), class: "event-form",
       data: { controller: "event-context", event_context_url_value: event_context_path, event_context_except_value: form.event&.google_id.to_s,
@@ -16,7 +18,17 @@
       </div>
     </fieldset>
   <% end %>
-  <div class="field"><%= f.label :title, "What" %><%= f.text_field :title, required: true, maxlength: 200, autofocus: !form.persisted?, placeholder: "Proposal review · Atlas" %></div>
+  <div class="field"><%= f.label :title, "What" %><%= f.text_field :title, required: true, maxlength: 200, autofocus: !form.persisted? && !in_sheet?, placeholder: "Proposal review · Atlas" %></div>
+
+  <% if form.event&.meet_url.present? %>
+    <p class="row subtle" style="--gap: 6px"><%= icon(:video) %> Has a Google Meet link</p>
+  <% else %>
+    <label class="check check--meet"><%= f.check_box :meet %><span><%= icon(:video) %> Google Meet link <span class="hint">goes in the invite</span></span></label>
+  <% end %>
+
+  <% if local_assigns[:times].present? %>
+    <%= render "events/open_times", times: %>
+  <% end %>
 
   <div class="two-col">
     <div class="field"><%= f.label :date, "Day" %><%= f.date_field :date, required: true %></div>
@@ -33,41 +45,40 @@
     <label class="check"><%= f.check_box :all_day %><span>All day</span></label>
   </fieldset>
 
-  <% if !form.persisted? || form.event.recurring_event_id %>
+  <%= render "events/guests_field", f:, form: %>
+
+  <button type="button" class="event-form__more-btn" data-action="sheet#expand">
+    <span><strong>More</strong> · place, notes, repeat, calendar</span><%= icon(:right, size: 16) %>
+  </button>
+
+  <div class="event-form__more stack" style="--gap: 18px">
+    <%# Places he's used before, then Google Maps' (place_controller). %>
+    <div class="field place" data-controller="place" data-place-url-value="<%= places_suggest_path %>">
+      <%= f.label :location do %>Where <span class="hint">(optional)</span><% end %>
+      <%= f.text_field :location, placeholder: "A place or an address", autocomplete: "off", role: "combobox", "aria-expanded": "false", "aria-autocomplete": "list",
+            "aria-controls": dom_id(form, :place_suggestions), data: { place_target: "input", action: "input->place#search keydown->place#key blur->place#blur" } %>
+      <ul class="place__suggestions guests__suggestions" id="<%= dom_id(form, :place_suggestions) %>" role="listbox" data-place-target="list" hidden></ul>
+    </div>
+    <div class="field"><%= f.label :description do %>Notes <span class="hint">(optional; guests see them)</span><% end %><%= f.text_area :description, rows: 3 %></div>
+
+    <% if !form.persisted? || form.event.recurring_event_id %>
+      <%= render "events/repeat", f:, form: %>
+    <% end %>
+
     <div class="two-col">
-      <div class="field"><%= f.label :repeat, "Repeats" %><%= f.select :repeat, form.repeat_options %></div>
-      <div class="field"><%= f.label :repeat_until do %>Until <span class="hint">(optional)</span><% end %><%= f.date_field :repeat_until %></div>
+      <div class="field">
+        <%= f.label :calendar_id, "Calendar" %>
+        <% if form.persisted? %>
+          <span class="subtle"><%= form.event.calendar.name %></span>
+        <% else %>
+          <%= f.select :calendar_id, calendar_options(Current.user, form.calendar_id) %>
+        <% end %>
+      </div>
+      <div class="field"><%= f.label :reminder, "Remind me" %><%= f.select :reminder, form.reminder_options %></div>
     </div>
-    <% if form.persisted? %><p class="subtle">Repeats and Until apply when changing all dates.</p><% end %>
-  <% end %>
-
-  <div class="field">
-    <%= f.label :guests do %>Guests <span class="hint">(emails; Google sends them the invite)</span><% end %>
-    <%= f.text_field :guests, placeholder: "sofia@atlas.pt", autocomplete: "off", inputmode: "email" %>
   </div>
 
-  <% if form.event&.meet_url.present? %>
-    <p class="row subtle" style="--gap: 6px"><%= icon(:video) %> Has a Google Meet link</p>
-  <% else %>
-    <label class="check"><%= f.check_box :meet %><span><%= icon(:video) %> Add a Google Meet link</span></label>
-  <% end %>
-
-  <div class="field"><%= f.label :location do %>Where <span class="hint">(optional)</span><% end %><%= f.text_field :location, placeholder: "Rua Augusta 120, Lisboa" %></div>
-  <div class="field"><%= f.label :description do %>Notes <span class="hint">(optional; guests see them)</span><% end %><%= f.text_area :description, rows: 3 %></div>
-
-  <div class="two-col">
-    <div class="field">
-      <%= f.label :calendar_id, "Calendar" %>
-      <% if form.persisted? %>
-        <span class="subtle"><%= form.event.calendar.name %></span>
-      <% else %>
-        <%= f.select :calendar_id, calendar_options(Current.user, form.calendar_id) %>
-      <% end %>
-    </div>
-    <div class="field"><%= f.label :reminder, "Remind me" %><%= f.select :reminder, form.reminder_options %></div>
-  </div>
-
-  <%= f.submit (form.persisted? ? "Save" : "Add to calendar"), class: "btn btn--primary btn--big" %>
+  <div class="event-form__submit"><%= f.submit (form.persisted? ? "Save" : "Add to calendar"), class: "btn btn--primary btn--big" %></div>
   </div>
   <aside class="event-form__context"><%= turbo_frame_tag "event_context", data: { event_context_target: "frame" } %></aside>
 <% end %>

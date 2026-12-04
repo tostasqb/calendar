@@ -23,27 +23,40 @@ user.update!(target_calendar: work)
 
 monday = Date.current.beginning_of_week
 zone = user.zone
-event = lambda do |calendar, day, from, to, title|
+event = lambda do |calendar, day, from, to, title, guests: []|
   starts = zone.local(day.year, day.month, day.day, *from.split(":").map(&:to_i))
   ends = zone.local(day.year, day.month, day.day, *to.split(":").map(&:to_i))
-  calendar.events.create!(google_id: SecureRandom.hex(8), title:, starts_at: starts, ends_at: ends)
+  attendees = guests.map { |name, address| { "email" => address, "displayName" => name, "responseStatus" => "accepted" } }
+  calendar.events.create!(google_id: SecureRandom.hex(8), title:, starts_at: starts, ends_at: ends, attendees:)
 end
+sofia = [ "Sofia Marques", "sofia@atlas.example" ]
+pedro = [ "Pedro Nunes", "pedro@atlas.example" ]
+marta = [ "Marta Ruiz", "marta@example.com" ]
 all_day = ->(calendar, day, title) { calendar.events.create!(google_id: SecureRandom.hex(8), title:, all_day: true, starts_at: zone.local(day.year, day.month, day.day), ends_at: zone.local(day.year, day.month, day.day).advance(days: 1)) }
 
 event.(mine, monday, "08:00", "09:00", "Gym")
-event.(work, monday, "14:00", "16:00", "Proposal · Atlas project")
+event.(work, monday, "14:00", "16:00", "Proposal · Atlas project", guests: [ sofia, pedro ])
+event.(work, monday - 14, "10:00", "11:00", "Atlas · kick-off", guests: [ sofia, pedro ])
+event.(work, monday - 28, "15:00", "16:00", "Atlas · scope workshop", guests: [ sofia ])
 all_day.(pt_holidays, monday + 1, "Restauração da Independência")
 event.(family, monday + 1, "13:00", "15:00", "Family lunch")
 event.(work, monday + 2, "11:00", "12:00", "Accountant · open atividade")
 event.(family, monday + 2, "17:30", "18:00", "School pickup")
-event.(work, monday + 3, "09:30", "12:30", "Workshop · Lumen")
+event.(work, monday + 3, "09:30", "12:30", "Workshop · Lumen", guests: [ marta ])
 event.(family, monday + 3, "15:00", "16:00", "Dentist")
 event.(work, monday + 4, "15:00", "16:00", "Invoices & admin")
 event.(mine, monday + 4, "19:00", "20:00", "Dinner out")
 event.(family, monday + 5, "10:00", "12:00", "Farmers market")
 all_day.(es_holidays, monday + 6, "Día de la Constitución")
 event.(work, monday + 7, "10:00", "11:00", "Weekly planning")
+event.(work, monday + 8, "14:00", "14:45", "Proposal review · Atlas", guests: [ sofia, pedro ])
 event.(mine, monday + 9, "12:30", "14:00", "Lunch with Rita")
+
+# Saved contacts, as the People API would give them.
+[ [ "Sofia Marques", "Atlas", %w[sofia@atlas.example] ], [ "Sofía Gil", "Ondas", %w[sofia.gil@ondas.example] ],
+  [ "Rita Pais", nil, %w[rita@example.com rita.pais@example.org] ], [ "Inês Moura", nil, %w[ines@example.com] ] ].each_with_index do |(name, organization, emails), i|
+  business.contacts.create!(resource_name: "people/demo#{i}", name:, organization:, email: emails.first, emails:)
+end
 
 user.booking_links.destroy_all
 user.booking_links.create!(title: "Kick-off: Lumen website rebuild", duration_minutes: 45,

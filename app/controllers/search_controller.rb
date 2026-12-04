@@ -1,6 +1,7 @@
 # Search (phone: the magnifier in the Calendar header; desk: the top bar):
-# his events by title, place, notes or guest, and his booking links by
-# title or guest. Upcoming first, then the past (from what the sync holds:
+# people first (his saved contacts and everyone he's met: People), then his
+# events by title, place, notes or guest, and his booking links by title or
+# guest. With nothing typed: the people he meets most, and lately. Upcoming first, then the past (from what the sync holds:
 # a month back at the first sync, everything since); a repeating event
 # shows once.
 class SearchController < ApplicationController
@@ -8,9 +9,15 @@ class SearchController < ApplicationController
 
   def index
     @q = params[:q].to_s.strip.first(100)
-    return if @q.length < 2
-
     user = Current.user
+    people = People.new(user)
+    if @q.length < 2
+      @frequent = people.frequent
+      @recent = people.recent(limit: 6)
+      return
+    end
+
+    @people = people.search(@q, limit: 6)
     like = "%#{Event.sanitize_sql_like(@q)}%"
     matches = Event.live.where(calendar_id: user.calendars.shown.select(:id)).includes(:calendar)
       .where("events.title ILIKE :q OR events.location ILIKE :q OR events.description ILIKE :q OR events.attendees::text ILIKE :q", q: like)

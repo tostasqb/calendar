@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :google_accounts, dependent: :destroy
   has_many :calendars, through: :google_accounts
+  has_many :contacts, through: :google_accounts
   has_many :booking_links, dependent: :destroy
   has_many :alerts, dependent: :delete_all
   has_many :push_subscriptions, dependent: :delete_all

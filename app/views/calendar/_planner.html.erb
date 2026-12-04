@@ -1,15 +1,14 @@
-<%# The desk's planner (design: Desktop A, without the rail): the view and
-    a side panel where an event's details or a new event open without
-    leaving it. On a phone only the view shows; the same links open pages. %>
-<div class="planner" data-controller="planner">
+<%# The desk's planner: the view, full width, and a card that opens over it
+    (design: Sheets & people, desk). A click on an event shows it in the card
+    beside the event; on empty time, a new event beside the slot. Edit, "+ New"
+    and "More options" grow it into a dialog in the middle of the screen.
+    On a phone the sheet does all this (sheet_controller); ?e= opens an event
+    on arrival. %>
+<div class="planner" data-controller="planner" data-planner-open-value="<%= event_path(params[:e]) if params[:e].to_s.match?(%r{\A[^/]+\z}) %>">
   <section class="planner__main"><%= yield %></section>
-  <aside class="planner__panel" aria-label="Details">
-    <button type="button" class="btn btn--ghost btn--icon planner__close" data-action="planner#close" aria-label="Close"><%= icon(:close, size: 18) %></button>
-    <%= turbo_frame_tag "panel", src: (event_path(params[:e]) if params[:e].to_s.match?(%r{\A[^/]+\z})), data: { planner_target: "frame" } do %>
-      <div class="planner__hint">
-        <%= icon(:calendar, size: 28) %>
-        <p>Click an event to see it here, or an empty time to add one.</p>
-      </div>
-    <% end %>
-  </aside>
+  <div class="quick-dim" data-planner-target="dim" data-action="click->planner#closeQuick" hidden></div>
+  <div class="quick" data-planner-target="quick" role="dialog" aria-label="Event" hidden>
+    <button type="button" class="btn btn--ghost btn--icon quick__close" data-action="planner#closeQuick" aria-label="Close"><%= icon(:close, size: 16) %></button>
+    <%= turbo_frame_tag "quick", data: { planner_target: "quickFrame" } %>
+  </div>
 </div>

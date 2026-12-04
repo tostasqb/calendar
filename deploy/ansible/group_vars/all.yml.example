@@ -38,4 +38,6 @@ app_env:
   VAPID_PUBLIC_KEY: CHANGE-ME
   VAPID_PRIVATE_KEY: CHANGE-ME
   # SENTRY_DSN_KEY: errors in production (optional)
+  # GOOGLE_MAPS_API_KEY: place suggestions for "Where" (optional; Places API (New))
   # CONTACT_EMAIL: shown on /privacy and /terms (defaults to the owner's)
+  # CONTACT_URL: a page to reach the owner at instead ("Talk with <first name>")

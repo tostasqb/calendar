@@ -1,0 +1,39 @@
+<%# The desk's quick card at a clicked slot (design: Sheets & people, desk):
+    what, Meet, when, length, who. "More options" carries what's typed into
+    the whole form, in the same card grown into a dialog. %>
+<%= form_with model: form, scope: :event_form, url: events_path, method: :post, class: "quick-card",
+      data: { controller: "event-context", event_context_url_value: event_context_path,
+              action: "change->event-context#changed input->event-context#changed" } do |f| %>
+  <h2 class="eyebrow quick-card__head">New event</h2>
+  <% if form.errors.any? %><div class="flash flash--alert" role="alert"><%= form.errors.full_messages.to_sentence %></div><% end %>
+  <%= f.hidden_field :client_id %>
+  <%= f.hidden_field :days %>
+  <%= f.hidden_field :reminder %>
+  <%= f.label :title, "What", class: "visually-hidden" %>
+  <%= f.text_field :title, required: true, maxlength: 200, autofocus: true, placeholder: "Add a title", class: "quick-card__title" %>
+  <label class="check check--meet"><%= f.check_box :meet %><span><%= icon(:video) %> Google Meet link <span class="hint">goes in the invite</span></span></label>
+  <div class="quick-card__when">
+    <%= icon(:clock) %>
+    <%= f.label :date, "Day", class: "visually-hidden" %><%= f.date_field :date, required: true, class: "input input--compact" %>
+    <%= f.label :start, "Starts", class: "visually-hidden" %><%= f.time_field :start, step: 300, required: true, class: "input input--compact" %>
+  </div>
+  <fieldset class="fieldset">
+    <legend class="visually-hidden">Length</legend>
+    <div class="choices choices--compact">
+      <% EventForm::LENGTHS.each do |minutes| %>
+        <label class="choice"><%= f.radio_button :minutes, minutes %><span><%= duration_label(minutes) %></span></label>
+      <% end %>
+    </div>
+  </fieldset>
+  <%= render "events/guests_field", f:, form: %>
+  <%= turbo_frame_tag "event_context", class: "quick-card__context", data: { event_context_target: "frame" } %>
+  <%# Tap the calendar to put it in another one. %>
+  <div class="quick-card__cal">
+    <%= f.label :calendar_id, "Goes in", class: "subtle" %>
+    <%= f.select :calendar_id, calendar_options(Current.user, form.calendar_id), {}, class: "select--inline" %>
+  </div>
+  <div class="quick-card__foot">
+    <button type="submit" class="linkish quick-card__more" formaction="<%= new_event_path %>" formmethod="get" formnovalidate data-turbo-frame="quick">More options</button>
+    <%= f.submit "Save", class: "btn btn--primary" %>
+  </div>
+<% end %>

@@ -68,9 +68,9 @@ calendar." Timed events block; all-day ones only where the calendar says so
 ## 7. Google Cloud setup
 
 1. console.cloud.google.com → new project "calendar".
-2. Enable **Google Calendar API**.
-3. OAuth consent screen: External; add scopes `calendar.readonly` and
-   `calendar.events`. **Publish to "In production"** (unverified is fine for
+2. Enable **Google Calendar API** and **People API** (contacts, read only).
+3. OAuth consent screen: External; add scopes `calendar.readonly`,
+   `calendar.events` and `contacts.readonly`. **Publish to "In production"** (unverified is fine for
    personal use: Google warns once per account). In "Testing", refresh
    tokens die after 7 days and every account would need reconnecting weekly.
 4. Credentials → OAuth client ID (Web). Redirect URIs:

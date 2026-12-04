@@ -1,0 +1,8 @@
+<ul class="person-history">
+  <% events.each do |event| %>
+    <li>
+      <span class="subtle"><%= l(event.starts_at.in_time_zone(Current.user.zone).to_date, format: event.starts_at.year == Date.current.year ? "%-d %b" : "%-d %b %Y") %></span>
+      <%= link_to (event.title.presence || "(busy)"), event_path(event.google_id), data: { panel: true } %>
+    </li>
+  <% end %>
+</ul>

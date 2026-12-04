@@ -1,0 +1,52 @@
+<%# Repeats, as Google Calendar offers it (repeat_controller): the usual
+    rhythms worded for the event's date; Custom (every N days, weeks on
+    chosen days, months on the date or "the first Thursday", years); and how
+    it ends (never, on a date, after so many times). An existing series
+    keeps its rhythm and end ("As it is") unless he picks others. %>
+<% day = form.date || Date.current %>
+<div class="repeat stack" style="--gap: 12px" data-controller="repeat" data-repeat-persisted-value="<%= form.persisted? %>">
+  <div class="field">
+    <%= f.label :repeat, "Repeats" %>
+    <%= f.select :repeat, form.repeat_options, {}, data: { repeat_target: "rhythm", action: "change->repeat#changed" } %>
+  </div>
+
+  <fieldset class="repeat__custom stack" style="--gap: 12px" data-repeat-target="custom" <%= "hidden" unless form.repeat == "CUSTOM" %>>
+    <legend class="visually-hidden">Custom rhythm</legend>
+    <div class="repeat__every">
+      <%= f.label :repeat_interval, "Every" %>
+      <%= f.number_field :repeat_interval, min: 1, max: 99, class: "input repeat__interval" %>
+      <%= f.label :repeat_freq, "Unit", class: "visually-hidden" %>
+      <%= f.select :repeat_freq, EventForm::FREQS.map { |freq, (one, _)| [ one, freq ] }, {}, data: { repeat_target: "freq", action: "change->repeat#changed" } %>
+    </div>
+    <fieldset class="fieldset" data-repeat-target="weekly">
+      <legend class="label">On</legend>
+      <div class="repeat__days">
+        <% %w[MO TU WE TH FR SA SU].each do |code| %>
+          <% name = Date::DAYNAMES[EventForm::BYDAY.index(code)] %>
+          <label class="repeat__day" title="<%= name %>">
+            <input type="checkbox" name="event_form[repeat_days][]" value="<%= code %>" <%= "checked" if form.repeat_days.include?(code) || (form.repeat_days.empty? && EventForm::BYDAY[day.wday] == code) %>>
+            <span aria-hidden="true"><%= name.first %></span><span class="visually-hidden"><%= name %></span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+    <fieldset class="fieldset choices-col" data-repeat-target="monthly">
+      <legend class="visually-hidden">Which day of the month</legend>
+      <label class="check"><%= f.radio_button :repeat_monthly, "day" %><span data-repeat-target="monthDay">On day <%= day.day %></span></label>
+      <label class="check"><%= f.radio_button :repeat_monthly, "nth" %><span data-repeat-target="monthNth">On the <%= EventForm::ORDINALS.fetch(EventForm.nth(day)) %> <%= day.strftime("%A") %></span></label>
+    </fieldset>
+  </fieldset>
+
+  <fieldset class="fieldset choices-col repeat__ends" data-repeat-target="ends" <%= "hidden" if form.repeat.blank? %>>
+    <legend class="label">Ends</legend>
+    <% if form.persisted? %>
+      <label class="check"><%= f.radio_button :repeat_end, "", checked: form.repeat_end.blank? && !form.repeat_until %><span>As it is</span></label>
+    <% end %>
+    <label class="check"><%= f.radio_button :repeat_end, "never", checked: form.repeat_end == "never" || (!form.persisted? && form.ends == "never") %><span>Never</span></label>
+    <label class="check repeat__end-row"><%= f.radio_button :repeat_end, "on", checked: form.ends == "on" && (form.repeat_end.present? || form.repeat_until) %><span>On</span>
+      <%= f.label :repeat_until, "End date", class: "visually-hidden" %><%= f.date_field :repeat_until, class: "input input--compact", data: { action: "focus->repeat#pickEnd", repeat_end: "on" } %></label>
+    <label class="check repeat__end-row"><%= f.radio_button :repeat_end, "after", checked: form.repeat_end == "after" %><span>After</span>
+      <%= f.label :repeat_count, "How many times", class: "visually-hidden" %><%= f.number_field :repeat_count, min: 1, max: 730, placeholder: "13", class: "input input--compact repeat__interval", data: { action: "focus->repeat#pickEnd", repeat_end: "after" } %><span>times</span></label>
+  </fieldset>
+  <% if form.persisted? %><p class="subtle">Repeats and Ends apply when changing all dates.</p><% end %>
+</div>

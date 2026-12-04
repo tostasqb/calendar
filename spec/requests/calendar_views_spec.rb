@@ -41,14 +41,14 @@ RSpec.describe "The Calendar tab: Day, 3 days, Week, Month" do
   it "shows the week as the desk's planner and the phone's list, and swipes to the weeks beside it" do
     create(:event, calendar:, title: "Dentist", starts_at: Time.zone.local(2026, 12, 3, 15), ends_at: Time.zone.local(2026, 12, 3, 16))
     get week_path("2026-11-30")
-    expect(response.body).to include("30 Nov – 6 Dec", %(class="planner"), %(id="panel"), %(href="#day-2026-12-03"), %(id="day-2026-12-03"),
+    expect(response.body).to include("30 Nov – 6 Dec", %(class="planner"), %(id="quick"), %(href="#day-2026-12-03"), %(id="day-2026-12-03"),
       %(data-swipe-next-value="/week/2026-12-07"))
   end
 
-  it "opens an event in the side panel when asked to" do
+  it "opens an event in the desk's card when asked to" do
     create(:event, calendar:, google_id: "abc", title: "Dentist", starts_at: Time.zone.local(2026, 12, 3, 15), ends_at: Time.zone.local(2026, 12, 3, 16))
     get week_path("2026-11-30", e: "abc")
-    expect(response.body).to match(/<turbo-frame[^>]*src="\/e\/abc"[^>]*id="panel"|<turbo-frame[^>]*id="panel"[^>]*src="\/e\/abc"/)
+    expect(response.body).to include(%(data-planner-open-value="/e/abc"))
   end
 
   it "shows a month with the chosen day's events" do

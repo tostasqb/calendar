@@ -13,8 +13,9 @@ class BookingLinksController < ApplicationController
 
   def new
     user = Current.user
+    # From a person's "Send a link": their name and address already in.
     @link = user.booking_links.new(calendar: user.booking_calendar, duration_minutes: user.link_minutes, meet: user.link_meet,
-      closes_on: Date.current + user.link_window_days)
+      closes_on: Date.current + user.link_window_days, guest_email: params[:guest_email].presence, guest_name: params[:guest_name].presence)
   end
 
   def create

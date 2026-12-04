@@ -26,6 +26,14 @@
   --ink-hover: #333333;     /* a dark button under the pointer */
   --on-ink-muted: #d0d0d0;  /* secondary text on a dark card */
   --line-card: #e3e3e3;
+  --field-line: #cfcfcf;    /* a field's border */
+  --field-line-hover: #a8a8a8;
+  --dim: rgba(17, 17, 17, 0.34); /* behind a sheet */
+
+  /* A person's avatar: a steady colour per address (PeopleHelper), each
+     holding white initials at AA. */
+  --person-0: #2f5bd3; --person-1: #6b4bc0; --person-2: #2c7a35; --person-3: #b0521a;
+  --person-4: #1b3a8c; --person-5: #a33a66; --person-6: #0f766e; --person-7: #7a5a00;
 
   --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --radius-sm: 6px;

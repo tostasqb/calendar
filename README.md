@@ -21,21 +21,38 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
 - Per calendar: show it, let it close booking slots, let its all-day events
   close the day (holidays), and whether it alerts you.
 - A second clock beside yours (say, Madrid next to Lisbon).
-- **On a desk, a planner**: a rail (new, a small month, calendars on and off,
-  open time), the week or month, and a side panel where an event's details,
-  or a new event, open without leaving the calendar.
+- **On a desk, nothing leaves the calendar**: the week or month at full
+  width; an event opens in a card beside it, and Edit or "+ New" in a dialog
+  over the view.
 - **On the phone, four views**: Day and 3 days on an hour grid, Week as one
   list under a strip of days, Month with a dot per calendar. Today's next
   event stands out with Join Meet; swipe left and right between days, weeks
   and months (the header stays; the next one is already loaded). The app
   opens on the view you used last.
-- Add, edit and delete events, repeating ones too (every day, week,
-  weekday, month or year; change one date or all of them). Guests get
-  Google's invite, with a Meet link if you want one.
-- Click an empty spot in the week to add an event there; while you fill it
-  in, that day's agenda shows where it lands and what it would overlap.
-- Search your events (title, place, notes, guests) and your booking links;
-  a repeating event shows once.
+- Add, edit and delete events, repeating ones too, as Google Calendar offers
+  them (every day, every week on Thursday, every month on the first
+  Thursday, every year, every weekday, or custom: every N days, weeks on
+  chosen days, months or years; ending never, on a date or after so many
+  times). Change one date or all of them. Guests get Google's invite, with a
+  Meet link if you want one.
+- "Where" suggests places you've used before and, with a Google Maps key,
+  Google's places as you type.
+- Select boxes of the app's own: grouped, with calendar colours, a filter on
+  long lists, and the keyboard as a native one. In the desk's card, tap the
+  calendar to put the event in another.
+- Click an empty spot to add an event there: on a desk a small card opens
+  beside the slot (what, Meet, when, who; "More options" for the rest), on
+  the phone a sheet slides up over the view. Events open the same way, and
+  Edit turns the sheet into the form. A line warns you only when the time
+  overlaps something.
+- **People**: your saved Google contacts and everyone you've met in an
+  event. Guest fields suggest them as you type (name, company or address).
+  Each person has a page with what's coming up, your past meetings and who's
+  usually there, and two ways to meet: pick one of your open times, or send
+  them a booking link with their details filled in.
+- Search people, your events (title, place, notes, guests) and your booking
+  links; with nothing typed, the people you meet most. A repeating event
+  shows once.
 - Your own colour per calendar.
 - A profile: your name as guests see it, your time zone and second clock,
   and what a new booking link starts with (length, days open, Meet).
@@ -87,9 +104,9 @@ docker compose -p calendar exec web bash -lc 'bundle exec rspec'
 ## Connect Google
 
 1. In Google Cloud Console, create a project and enable the **Google Calendar
-   API**.
-2. OAuth consent screen: External, with the scopes `calendar.readonly` and
-   `calendar.events`. Set it to **In production**. Unverified is fine for
+   API** and the **People API** (for your contacts).
+2. OAuth consent screen: External, with the scopes `calendar.readonly`,
+   `calendar.events` and `contacts.readonly`. Set it to **In production**. Unverified is fine for
    your own use; Google warns you once per account. In "Testing", refresh
    tokens expire after 7 days.
 3. Credentials → OAuth client ID (Web application), with the redirect URIs

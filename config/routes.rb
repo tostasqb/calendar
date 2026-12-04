@@ -20,6 +20,10 @@ Rails.application.routes.draw do
     patch "reply", action: :reply, as: :event_reply
   end
   get "search", to: "search#index"
+  # People: his saved contacts and everyone he's met. An address may hold dots.
+  get "people/suggest", to: "people#suggest", as: :people_suggest
+  get "places/suggest", to: "places#suggest", as: :places_suggest
+  get "people/:email", to: "people#show", as: :person, constraints: { email: %r{[^/]+} }, format: false
   get "alerts", to: "alerts#index"
 
   get "privacy", to: "pages#privacy"

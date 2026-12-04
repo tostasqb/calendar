@@ -18,7 +18,7 @@
           <span class="avatar"><%= account.email.first.upcase %></span>
           <div class="stack spacer" style="--gap: 2px">
             <h2 id="acc-<%= account.id %>" style="font-size: 16px; font-weight: 600"><%= account.email %></h2>
-            <span class="subtle"><%= account.connected? ? (account.name.presence || "Google account") : "Demo account (no Google connection)" %></span>
+            <span class="subtle"><%= account.connected? ? (account.name.presence || "Google account") : "Demo account (no Google connection)" %><%= " · #{pluralize(account.contacts.size, "contact")}" if account.contacts_synced_at %></span>
           </div>
           <% if account.sync_error %>
             <span class="errors"><%= account.sync_error %></span>
@@ -31,6 +31,21 @@
           <%= button_to "Disconnect", settings_account_path(account), method: :delete, class: "btn btn--ghost btn--danger",
                 form: { data: { turbo_confirm: "Disconnect #{account.email}? Its calendars leave the week; bookings already made stay in Google." } } %>
         </div>
+        <%# Connected before contacts were asked for: signing in again with it adds them. %>
+        <% if account.connected? && account.contacts_error %>
+          <div class="panel row" style="--gap: 10px">
+            <span class="spacer subtle">
+              <% if account.contacts_need_consent? %>
+                Its saved contacts aren't here yet: sign in again with <%= account.email %> and allow “See your contacts”.
+              <% else %>
+                Its contacts didn't come through: <%= account.contacts_error %>
+              <% end %>
+            </span>
+            <% if account.contacts_need_consent? %>
+              <%= button_to "/auth/google_oauth2", params: { login_hint: account.email }, class: "btn", data: { turbo: false } do %>Sign in again<% end %>
+            <% end %>
+          </div>
+        <% end %>
         <div class="table-box">
           <table class="cal-table">
             <thead><tr>

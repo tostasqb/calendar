@@ -1,0 +1,17 @@
+<%# Meeting someone (from their page): his next open times as chips; a tap
+    sets Day and Starts below (open_times_controller). Same rules as his
+    booking links (Availability): working hours, notice, buffer. %>
+<fieldset class="field fieldset open-times" data-controller="open-times">
+  <legend class="label">Your open times</legend>
+  <% times.each do |date, starts| %>
+    <div class="open-times__day">
+      <span class="open-times__label"><%= date == Date.current ? "Today" : l(date, format: "%a %-d") %></span>
+      <div class="open-times__chips">
+        <% starts.each do |start| %>
+          <button type="button" class="open-times__chip" aria-pressed="false"
+                  data-action="open-times#pick" data-date="<%= date.iso8601 %>" data-start="<%= hm(start) %>"><%= hm(start) %></button>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</fieldset>

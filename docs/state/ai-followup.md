@@ -1,5 +1,82 @@
 # AI follow-up (newest first)
 
+## 2026-12-04 — Settings › Profile reorganised (not committed)
+
+- Three cards (You, Booking links, Free-times page), each with a title, what it's for, and its action at the right (a "Your links" link; an On/Off switch).
+- Profile now saves on every change (autosubmit, like Notifications); no Save button. Before, the checkbox needed Save and "Open it" read like a second way to open the page. It only viewed it. Now the switch is the one action; when on, the address shows with Copy and View ↗; when off, a line says the address shows "closed".
+- Every on/off checkbox is now a switch (one `:where(input[type=checkbox])` rule in 3_forms.css, knob drawn with a gradient, no markup); Repeats' weekday circles excluded. The header's Open time uses a smaller one.
+- The hour grid spans 0h-24h and scrolls (WeekLayout#hours is fixed; `opens_at` = now - 2h on today's week, else 7h; `grid_scroll_controller` scrolls there under the pinned day names and remembers the position across Turbo visits). Phone Day / 3 days now scroll inside the grid too (header stays), via `:has(.week__scroll--narrow)` in 8_planner.css.
+- /privacy and /terms: `CONTACT_URL` (env) shows "Talk with <owner's first name>" linking there instead of the e-mail. Set in the git-ignored group_vars; the server needs `--tags env` to get it.
+- The phone sheet has no X: drag down, tap outside, Back or Escape close it; a visually hidden Close stays for screen readers. The desk card and dialog keep theirs.
+- New CSS: `.settings-card`, `.switch` (over a real checkbox, role=switch), `.address` in 6_links.css. Spec: open_page_spec covers On/Off on the profile.
+
+## 2026-12-03 — sheets, the desk's quick card, People, select boxes (built, not committed)
+
+- Evening tweaks (Hugo): Settings drops "Booking links" (it's in the nav).
+  Repeats as Google Calendar has them (EventForm: DAILY, WEEKLY,
+  MONTHLY_NTH, YEARLY, WEEKDAYS, CUSTOM with interval / weekdays / monthly
+  by day or nth weekday; Ends never / on / after N → UNTIL or COUNT; "As it
+  is" keeps a series' end unless he picks one); repeat_controller rewords on
+  a date change. Every <select> gets select_controller (application.js adds
+  it): our own button + menu hung on <body> (cards and sheets scroll), groups,
+  calendar dots (data-color; a main calendar's button shows its account via
+  data-face), filter over 12 options, keyboard. The desk card's calendar is
+  an inline select ("Goes in ● … ▾"). "Where" suggests his past locations and
+  Google Places (New) autocomplete through /places/suggest (server key
+  GOOGLE_MAPS_API_KEY, optional; "Powered by Google" shown with its rows).
+
+- Later the same day, Hugo ("I meant the modal" — desk tests opened events
+  in the side panel): the desk has no side panel any more. The planner is
+  the view at full width plus one card (planner_controller, frame "quick"):
+  an event's details beside the event, a new event beside the clicked slot;
+  Edit, "+ New" and "More options" grow it into a centred dialog over a dim
+  (a page with [data-sheet-full]). Saves answer "visit … replace" to the
+  view without ?e= (?e= still opens an event's card on arrival). Checked in
+  his Chrome: event card, Edit dialog, + New dialog, empty-slot card.
+
+- Hugo: new/edit sent him to another screen; wanted a slide-up sheet with
+  the context he's in (as Google Calendar does), and contacts: start from a
+  person, then set up a call. Designed on the canvas page "Sheets & people";
+  his calls there: no "Free in all your calendars" line (only clashes
+  show), Meet checkbox right under What, desk = the quick card at the slot
+  (not the panel), people inside search (he liked "You meet most"), import
+  his saved Google contacts too, and nicer select boxes.
+- Built: phone (< 900px) sheet in the layout (sheet_controller: data-panel /
+  data-sheet links, empty-time taps, Edit at full height, More, drag, Esc,
+  Back). Desk: grid click → quick card (planner#quick; More options GETs
+  /events/new with what was typed into the panel). panel_frame wraps in
+  whichever frame asked (panel / sheet / quick). Form reordered: What, Meet,
+  [open times], Day/Starts, Length, Guests (chips + suggestions:
+  guests_controller, /people/suggest), then "More". People service (saved
+  contacts + everyone in events he's in, one aggregate query), /people/:email,
+  search people first, OpenTimes for "Meet" from a person; "Send a link"
+  prefills the link's guest. ContactsSync (People API, contacts.readonly,
+  hourly at :07 and on connect); Settings › Calendars shows contact counts
+  and "Sign in again" where consent is missing. Selects: no native bevel,
+  one chevron, same field border; dates/times match.
+- History (the subtle part): while the sheet is open the view's entry carries
+  no Turbo state, so a step back over the sheet isn't a Turbo "restore" from
+  cache; leaving (save, link out) goes back over the sheet's step first, a
+  save then replaces the view's entry. Checked in headless Chromium
+  (tmp/shots/sheet.rb, sheet_history.rb). turbo-rails 2.0.23 never treats a
+  restore as same-page, which is why this matters.
+- pr-review (fresh agent): hold → fixed: the history 🔴 above (confirmed in
+  a browser: × used to re-render the page from Turbo's cache); sheet only
+  below 900px (a desk outside the planner gets plain pages); typed guest text
+  that isn't an address now fails validation instead of vanishing; one
+  account's contacts failure no longer stops the others (and the connect /
+  hourly race on a contact); a deleted event in the sheet answers in the
+  sheet's frame; a person's page lists only events he's in (as `met`
+  counts); "Sign in again" only when consent is what's missing; raw colours
+  and inline margins moved to tokens/classes. Not taken: the second clock in
+  the context line went with the "Free" line, by Hugo's call.
+- Before deploy, Hugo: enable the People API in the Google Cloud project and
+  add contacts.readonly to the consent screen; after deploy, sign in again
+  with each account (Settings › Calendars says which).
+- Dev note: the dev database holds his real accounts (User.owner is a stale
+  owner@example.com). `db:seed` deletes that user's booking links; seeds now
+  also add demo attendees and contacts to the demo accounts.
+
 ## 2026-12-02 — search, the open page, Month's panel (not deployed yet)
 
 - Deployed 85018d3 (the chosen design). Since then, local only (Hugo: ship

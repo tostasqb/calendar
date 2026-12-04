@@ -67,18 +67,34 @@ module ApplicationHelper
   # <optgroup> per account for the "Goes in" / "Calendar" pickers.
   def calendar_options(user, selected)
     groups = user.writable_calendars_by_account(keep: selected).map do |account, cals|
-      [ account.email, cals.map { [ it.primary && it.name.casecmp?(account.email) ? "Main calendar" : it.name, it.id ] } ]
+      # "Main calendar" in the list, under its account; on the closed box
+      # (data-face), the account, since every account has a main one.
+      cals.map! do |cal|
+        main = cal.primary && cal.name.casecmp?(account.email)
+        [ main ? "Main calendar" : cal.name, cal.id, { data: { color: calendar_color(cal), face: (account.email if main) }.compact } ]
+      end
+      [ account.email, cals ]
     end
     grouped_options_for_select(groups, selected)
   end
 
-  # The planner's side panel asks for an event page as a frame: only then is
-  # it wrapped in turbo-frame#panel (with any message on top, since a frame
+  # Where an event page can open besides a page of its own: the phone's
+  # sheet, the desk's card (beside an event or a slot, or a dialog).
+  FRAMES = %w[sheet quick].freeze
+
+  def in_frame = request.headers["Turbo-Frame"].presence_in(FRAMES)
+  def in_sheet? = in_frame == "sheet"
+  def in_quick? = in_frame == "quick"
+
+  # The sheet or the card asks for an event page as a frame: only then is
+  # it wrapped in that turbo-frame (with any message on top, since a frame
   # has no layout around it). As a page of its own it's a plain page.
-  def panel_frame(&)
-    return capture(&) unless request.headers["Turbo-Frame"] == "panel"
-    turbo_frame_tag("panel") do
-      safe_join(flash.map { |kind, message| tag.p(message, class: "flash flash--#{kind} panel-flash", role: "status") } + [ capture(&) ])
+  # `full`: the sheet opens at full height for it (an edit, a form with errors).
+  def panel_frame(full: false, &)
+    return capture(&) unless (frame = in_frame)
+    turbo_frame_tag(frame) do
+      marker = tag.div(hidden: true, data: { sheet_full: true }) if full
+      safe_join([ marker, *flash.map { |kind, message| tag.p(message, class: "flash flash--#{kind} panel-flash", role: "status") }, capture(&) ].compact)
     end
   end
 
@@ -88,9 +104,10 @@ module ApplicationHelper
 
   # A calendar's colour for --cal (Google hex, validated: it ends up in CSS).
   def cal_style(calendar, extra = {})
-    color = calendar.display_color.match?(/\A#\h{6}\z/) ? calendar.display_color : Calendar::FALLBACK_COLOR
-    { "--cal": color }.merge(extra).map { |k, v| "#{k}: #{v}" }.join("; ")
+    { "--cal": calendar_color(calendar) }.merge(extra).map { |k, v| "#{k}: #{v}" }.join("; ")
   end
+
+  def calendar_color(calendar) = calendar.display_color.match?(/\A#\h{6}\z/) ? calendar.display_color : Calendar::FALLBACK_COLOR
 
   # "iPhone · Safari", "Mac · Chrome": enough to tell his devices apart.
   def device_label(agent)

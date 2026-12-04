@@ -1,4 +1,5 @@
-# Geometry for the week grid: which hours it spans, and where each timed
+# Geometry for the week grid: the whole day, 0h to 24h (it scrolls, and
+# opens near now or the morning: grid_scroll_controller), and where each timed
 # event sits in its day (minutes from the top, and side-by-side columns when
 # events overlap). All-day events go in their own row.
 class WeekLayout
@@ -7,22 +8,24 @@ class WeekLayout
 
   attr_reader :days, :zone
 
-  def initialize(days:, events:, zone:, first_hour: 8, last_hour: 20)
+  HOURS = (0...24).freeze
+  MORNING = 7 * 60 # minutes: where a day that isn't today opens
+
+  def initialize(days:, events:, zone:)
     @days = days
     @events = events
     @zone = zone
-    @first_hour = first_hour
-    @last_hour = last_hour
   end
 
-  # Widened to fit the week's earliest and latest timed events.
-  def hours
-    @hours ||= begin
-      timed = @events.reject(&:all_day)
-      first = [ @first_hour, *timed.map { [ day_start(it.starts_at.in_time_zone(zone).to_date), it.starts_at ].max.in_time_zone(zone).hour } ].min
-      last = [ @last_hour, *timed.map { ending_hour(it) } ].max
-      first...[ last, 24 ].min
-    end
+  def hours = HOURS
+
+  # Minutes from midnight to show at the top when the grid opens: two hours
+  # before now when today is on screen (so 23h is in reach at night), else
+  # the morning.
+  def opens_at(now = Time.current)
+    local = now.in_time_zone(zone)
+    return MORNING unless days.include?(local.to_date)
+    [ local.hour * 60 + local.min - 120, 0 ].max
   end
 
   def grid_minutes = hours.size * 60
@@ -83,15 +86,9 @@ class WeekLayout
     blocks
   end
 
-  def ending_hour(event)
-    local_end = event.ends_at.in_time_zone(zone)
-    return 24 if local_end.to_date > event.starts_at.in_time_zone(zone).to_date
-    local_end.min.zero? ? local_end.hour : local_end.hour + 1
-  end
-
   def minutes_between(a, b) = ((b - a) / 60).round
   def day_start(day) = zone.local(day.year, day.month, day.day)
   def day_end(day) = day_start(day.next_day)
-  def grid_start(day) = zone.local(day.year, day.month, day.day, hours.first)
-  def grid_end(day) = hours.last + 1 >= 24 ? day_end(day) : zone.local(day.year, day.month, day.day, hours.last + 1)
+  def grid_start(day) = day_start(day)
+  def grid_end(day) = day_end(day)
 end

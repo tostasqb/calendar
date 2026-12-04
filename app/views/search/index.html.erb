@@ -3,16 +3,38 @@
   <div class="page__narrow" style="max-width: 640px">
     <%= form_with url: search_path, method: :get, class: "search-box", role: "search", data: { controller: "search", turbo_frame: "results", turbo_action: "replace" } do %>
       <%= icon(:search, size: 18) %>
-      <input type="search" name="q" value="<%= @q %>" placeholder="Events, places, people, links" aria-label="Search" autofocus
+      <input type="search" name="q" value="<%= @q %>" placeholder="People, events, places, links" aria-label="Search" autofocus
              autocomplete="off" data-action="input->search#changed">
     <% end %>
 
-    <%= turbo_frame_tag "results" do %>
+    <%= turbo_frame_tag "results", class: "stack", style: "--gap: 24px" do %>
       <% if @q.length < 2 %>
-        <p class="subtle">Search your events by title, place, notes or who's coming, and your booking links by title or guest.</p>
-      <% elsif @upcoming.empty? && @past.empty? && @links.empty? %>
+        <% if @frequent.any? %>
+          <section class="stack" style="--gap: 10px" aria-labelledby="most-h">
+            <h2 id="most-h" class="eyebrow">You meet most</h2>
+            <div class="people-top" data-turbo-frame="_top">
+              <% @frequent.each do |person| %>
+                <%= link_to person_path(person.email), class: "people-top__item" do %><%= person_avatar(person, size: :lg) %><span><%= person.first_name %></span><% end %>
+              <% end %>
+            </div>
+          </section>
+        <% end %>
+        <% if @recent.any? %>
+          <section class="stack" style="--gap: 0" aria-labelledby="lately-h">
+            <h2 id="lately-h" class="eyebrow eyebrow--list">Lately</h2>
+            <div data-turbo-frame="_top"><%= render partial: "people/row", collection: @recent, as: :person %></div>
+          </section>
+        <% end %>
+        <p class="subtle">Search people by name, company or address; events by title, place, notes or who's coming; booking links by title or guest.</p>
+      <% elsif @people.empty? && @upcoming.empty? && @past.empty? && @links.empty? %>
         <p class="subtle">Nothing for “<%= @q %>”.</p>
       <% else %>
+        <% if @people.any? %>
+          <section class="stack" style="--gap: 0" aria-labelledby="people-h">
+            <h2 id="people-h" class="eyebrow eyebrow--list">People · <%= @people.size %></h2>
+            <div data-turbo-frame="_top"><%= render partial: "people/row", collection: @people, as: :person %></div>
+          </section>
+        <% end %>
         <% [ [ "Coming up", @upcoming ], [ "Earlier", @past ] ].each do |label, events| %>
           <% next if events.empty? %>
           <section class="stack" style="--gap: 6px" aria-label="<%= label %>">

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -79,6 +79,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_180000) do
     t.index ["google_account_id"], name: "index_calendars_on_google_account_id"
   end
 
+  create_table "contacts", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.jsonb "emails", default: [], null: false
+    t.bigint "google_account_id", null: false
+    t.string "name"
+    t.string "organization"
+    t.string "resource_name", null: false
+    t.string "search_text", default: "", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_contacts_on_email"
+    t.index ["google_account_id", "resource_name"], name: "index_contacts_on_google_account_id_and_resource_name", unique: true
+    t.index ["google_account_id"], name: "index_contacts_on_google_account_id"
+  end
+
   create_table "events", force: :cascade do |t|
     t.boolean "all_day", default: false, null: false
     t.jsonb "attendees", default: [], null: false
@@ -112,6 +127,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_180000) do
   create_table "google_accounts", force: :cascade do |t|
     t.text "access_token"
     t.datetime "access_token_expires_at"
+    t.string "contacts_error"
+    t.datetime "contacts_synced_at"
     t.datetime "created_at", null: false
     t.string "email", null: false
     t.string "name"
@@ -326,6 +343,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_180000) do
   add_foreign_key "booking_links", "calendars", on_delete: :nullify
   add_foreign_key "booking_links", "users"
   add_foreign_key "calendars", "google_accounts"
+  add_foreign_key "contacts", "google_accounts"
   add_foreign_key "events", "booking_links", on_delete: :nullify
   add_foreign_key "events", "calendars", on_delete: :cascade
   add_foreign_key "google_accounts", "users"

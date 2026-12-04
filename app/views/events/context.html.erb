@@ -1,12 +1,9 @@
 <%= turbo_frame_tag "event_context" do %>
   <section class="context" aria-label="Where it lands">
     <h2 class="eyebrow"><%= l(@date, format: "%A %-d %B") %></h2>
-    <% if @from %>
-      <% if @clashes.any? %>
-        <p class="context__verdict context__verdict--clash"><%= icon(:clock) %> Overlaps <%= @clashes.map { it.title.presence || "(busy)" }.to_sentence %></p>
-      <% else %>
-        <p class="context__verdict"><%= icon(:check) %> Free in all your calendars<% if @second && @second.utc_offset != Current.user.zone.utc_offset %> · <%= hm(@from) %> is <%= hm(@from, @second) %> in <%= @second.name %><% end %></p>
-      <% end %>
+    <%# Only when something's wrong: an empty slot already says it's free. %>
+    <% if @from && @clashes.any? %>
+      <p class="context__verdict context__verdict--clash"><%= icon(:clock) %> Overlaps <%= @clashes.map { it.title.presence || "(busy)" }.to_sentence %></p>
     <% end %>
     <ol class="context__list">
       <% items = @events.map { [ it.all_day ? 0 : 1, it.starts_at, :event, it ] } %>

@@ -1,0 +1,14 @@
+<%# Guests: the people he knows come up as he types a name, a company or an
+    address (guests_controller, /people/suggest); the field itself stays a
+    list of emails, so it still works without the suggestions. %>
+<div class="field guests" data-controller="guests" data-guests-url-value="<%= people_suggest_path %>">
+  <%= f.label :guests, for: dom_id(form, :guest_input) do %>Guests <span class="hint">(Google sends them the invite)</span><% end %>
+  <div class="guests__box" data-action="click->guests#focus">
+    <ul class="guests__chips" data-guests-target="chips" aria-label="Guests added"></ul>
+    <input type="text" id="<%= dom_id(form, :guest_input) %>" class="guests__input" data-guests-target="input" autocomplete="off" inputmode="email" placeholder="Name or email"
+           role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="<%= dom_id(form, :guest_suggestions) %>"
+           data-action="input->guests#search keydown->guests#key blur->guests#commit">
+  </div>
+  <ul class="guests__suggestions" id="<%= dom_id(form, :guest_suggestions) %>" role="listbox" data-guests-target="list" hidden></ul>
+  <%= f.hidden_field :guests, data: { guests_target: "value" } %>
+</div>

@@ -11,11 +11,28 @@ class EventsController < ApplicationController
   before_action :set_event, except: %i[new create context]
   before_action :editable!, only: %i[edit update destroy]
 
+  # Three ways in: an empty slot (?date&start), a person (?guest=email: his
+  # next open times to pick from), or "More options" on the desk's quick card
+  # (?event_form[…]: what was typed there, carried into the whole form).
   def new
+    user = Current.user
+    defaults = { user:, calendar_id: user.booking_calendar&.id, minutes: 30, client_id: EventForm.new_client_id }
+    if params[:event_form].present?
+      @form = EventForm.new(defaults.merge(form_params.to_h.symbolize_keys.except(:scope)).merge(user:))
+      @form.client_id = EventForm.new_client_id unless @form.client_id.to_s.match?(/\A[a-v0-9]{26}\z/)
+      @whole = true
+      return
+    end
     date = params[:date].present? ? (Date.iso8601(params[:date]) rescue Date.current) : Date.current
     start = params[:start].to_s[/\A([01]\d|2[0-3]):[0-5]\d\z/] || (date == Date.current ? (Time.current + 1.hour).beginning_of_hour.strftime("%H:%M") : "10:00")
-    @form = EventForm.new(user: Current.user, calendar_id: Current.user.booking_calendar&.id, date:, start:, minutes: 30,
-      client_id: EventForm.new_client_id)
+    @form = EventForm.new(**defaults, date:, start:)
+    if (@guest = People.new(user).find(params[:guest]))
+      @times = OpenTimes.new(user).next(minutes: @form.minutes)
+      first = @times.values.first&.first
+      @form.assign_attributes(guests: @guest.email, meet: true, date: first&.to_date || date, start: first ? helpers.hm(first) : start)
+    end
+    @from_plus = params[:start].blank? && @guest.nil?
+    @whole = @from_plus || @guest.present? # the card is for a clicked slot
   end
 
   def create
@@ -49,7 +66,6 @@ class EventsController < ApplicationController
     else
       []
     end
-    @second = user.second_zone
     render layout: false
   end
 
@@ -73,7 +89,7 @@ class EventsController < ApplicationController
     all = params[:scope] == "all"
     EventWriter.new(Current.user).delete(@event, all:)
     flash[:notice] = "#{all ? "Deleted every date" : "Deleted"}#{" · Google tells the guests" if @event.attendees.any?}."
-    return render(turbo_stream: helpers.turbo_stream_action_tag(:visit, url: calendar_return)) if turbo_frame_request?
+    return render(turbo_stream: helpers.turbo_stream_action_tag(:visit, url: calendar_return, "visit-action": "replace")) if turbo_frame_request?
     redirect_to day_path(date), status: :see_other
   rescue GoogleCalendar::Error, Faraday::Error
     redirect_to event_path(@event.google_id), alert: "Google didn't delete it. Try again in a moment.", status: :see_other
@@ -110,30 +126,31 @@ class EventsController < ApplicationController
 
   private
 
-  # Saved from the planner's side panel: the calendar it sits on reloads (it
-  # changed) with the event open beside it. From its own page (a phone), the
-  # event's page.
+  # Saved from the desk's card or the phone's sheet: the view it was opened
+  # on comes back as it was, the event in it, replacing its own history entry
+  # (no second copy of the same view to go Back through). From its own page,
+  # the event's page.
   def done(event)
     if turbo_frame_request?
-      render turbo_stream: helpers.turbo_stream_action_tag(:visit, url: calendar_return(event.google_id))
+      render turbo_stream: helpers.turbo_stream_action_tag(:visit, url: calendar_return, "visit-action": "replace")
     else
       redirect_to event_path(event.google_id), status: :see_other
     end
   end
 
-  # The calendar page the panel was opened from (Week or Month, the view it
-  # was on), with ?e= naming the event to show beside it.
-  def calendar_return(google_id = nil)
+  # The calendar page the card or sheet was opened on (the view it was on),
+  # without an ?e= that would open an event again on arrival.
+  def calendar_return
     uri = URI.parse(request.referer.to_s) rescue nil
     path = uri&.path.to_s
     path = week_path(Date.current.beginning_of_week) unless path.match?(%r{\A/(week|day|3days|month)/[\d-]+\z})
     query = Rack::Utils.parse_query(uri&.query.to_s).except("e")
-    query["e"] = google_id if google_id
     query.empty? ? path : "#{path}?#{query.to_query}"
   end
 
   def form_params
-    params.expect(event_form: %i[title calendar_id date start minutes all_day days guests meet location description reminder client_id repeat repeat_until scope])
+    params.expect(event_form: [ :title, :calendar_id, :date, :start, :minutes, :all_day, :days, :guests, :meet, :location, :description, :reminder,
+      :client_id, :repeat, :repeat_interval, :repeat_freq, :repeat_monthly, :repeat_end, :repeat_until, :repeat_count, :scope, repeat_days: [] ])
   end
 
   # His own events in calendars he can write to; a booked call moves or
@@ -160,6 +177,6 @@ class EventsController < ApplicationController
     return if @event
     gone = "That event isn't in your calendars any more."
     return redirect_to(root_path, alert: gone) unless turbo_frame_request?
-    render html: helpers.turbo_frame_tag("panel") { helpers.tag.p(gone, class: "flash flash--alert panel-flash") }, layout: false
+    render html: helpers.turbo_frame_tag(helpers.in_frame || "quick") { helpers.tag.p(gone, class: "flash flash--alert panel-flash") }, layout: false
   end
 end

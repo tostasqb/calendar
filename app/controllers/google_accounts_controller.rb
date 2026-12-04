@@ -23,6 +23,7 @@ class GoogleAccountsController < ApplicationController
     account.save!
     user.update!(name: auth.info.name.to_s) if user.name.blank?
     SyncAccountJob.perform_later(account)
+    ContactsSyncJob.perform_later(account)
 
     if connecting
       redirect_to settings_calendars_path, notice: "#{email} is connected. Its calendars appear in a moment."

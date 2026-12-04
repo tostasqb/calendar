@@ -1,0 +1,68 @@
+<% content_for :title, "#{@person.label} · Calendar" %>
+<%# A person (design: Sheets & people, 4): who, then meet them (he picks the
+    time) or send a link (they do); what's coming up, what's been. %>
+<main class="page">
+  <div class="page__narrow person-page" style="max-width: 640px">
+    <%= link_to search_path, class: "back", data: { controller: "back", action: "back#go" } do %><%= icon(:left, size: 16) %> Back<% end %>
+
+    <header class="person-head">
+      <%= person_avatar(@person, size: :lg) %>
+      <div class="stack" style="--gap: 2px">
+        <h1 class="page__title page__title--small"><%= @person.label %></h1>
+        <% if @person.name.present? %><span><%= @person.email %></span><% end %>
+        <span class="subtle"><%= [ @person.organization, (pluralize(@person.meetings, "meeting") + " in the last 6 months" if @person.meetings.positive?), ("In your contacts" if @person.saved && @person.meetings.zero?) ].compact.join(" · ") %></span>
+      </div>
+    </header>
+
+    <div class="person-actions">
+      <%= link_to new_event_path(guest: @person.email), class: "person-action person-action--primary", data: { panel: true } do %><strong>Meet</strong><span>You pick the time</span><% end %>
+      <%= link_to new_link_path(guest_email: @person.email, guest_name: @person.name), class: "person-action" do %><strong>Send a link</strong><span>They pick the time</span><% end %>
+    </div>
+    <div class="row">
+      <%= mail_to @person.email, class: "btn" do %><%= icon(:mail) %> Email<% end %>
+      <span data-controller="clipboard" data-clipboard-text-value="<%= @person.email %>">
+        <button type="button" class="btn" data-action="clipboard#copy"><%= icon(:copy) %> <span data-clipboard-target="label">Copy email</span></button>
+      </span>
+    </div>
+
+    <% if @upcoming.any? %>
+      <section class="stack" style="--gap: 6px" aria-labelledby="next-h">
+        <h2 id="next-h" class="eyebrow">Coming up</h2>
+        <% @upcoming.each do |event| %>
+          <div class="search-hit">
+            <span class="search-hit__date"><span><%= l(event.starts_at, format: "%a") %></span><strong><%= event.starts_at.day %></strong><span><%= l(event.starts_at, format: "%b") %></span></span>
+            <div class="spacer"><%= render "calendar/agenda_item", event: %></div>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
+
+    <% if @before.any? %>
+      <section class="stack" style="--gap: 0" aria-labelledby="before-h">
+        <h2 id="before-h" class="eyebrow eyebrow--list">Before · <%= @before.size %></h2>
+        <%= render "people/history", events: @before.first(5) %>
+        <% if @before.size > 5 %>
+          <details class="person-history__rest">
+            <summary class="linkish">All <%= @before.size %></summary>
+            <%= render "people/history", events: @before.drop(5) %>
+          </details>
+        <% end %>
+      </section>
+    <% end %>
+
+    <% if @usually_with.any? %>
+      <section class="stack" style="--gap: 8px" aria-labelledby="with-h">
+        <h2 id="with-h" class="eyebrow">Usually with</h2>
+        <div class="row">
+          <% @usually_with.each do |other| %>
+            <%= link_to person_path(other.email), class: "person-chip" do %><%= person_avatar(other, size: :sm) %><%= other.label %><% end %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <% if @upcoming.empty? && @before.empty? %>
+      <p class="subtle">No meetings with <%= @person.first_name %> in your calendars yet.</p>
+    <% end %>
+  </div>
+</main>

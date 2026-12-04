@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The week grid's free space: hovering shows where a new event would start
-// (half-hour steps), clicking opens the new-event form there. Empty space and
+// (half-hour steps), clicking opens the new event there: on a desk a quick
+// card beside the slot (the planner's), on a phone the sheet. Empty space and
 // the dashed "Open" blocks both count; a click on an event opens the event.
 export default class extends Controller {
   static values = { url: String, firstHour: Number }
@@ -21,16 +22,32 @@ export default class extends Controller {
 
   add(event) {
     if (!this.onEmpty(event)) return
-    const start = label(this.firstHourValue * 60 + this.minutesAt(event))
+    const minutes = this.minutesAt(event)
+    const start = label(this.firstHourValue * 60 + minutes)
     const url = `${this.urlValue}&start=${encodeURIComponent(start)}`
-    // On a desk the planner opens it beside the grid; elsewhere, its page.
     const planner = this.element.closest("[data-controller~=planner]")
-    const panel = planner?.querySelector("#panel")
-    if (panel && panel.offsetParent !== null) {
-      planner.dispatchEvent(new CustomEvent("planner:open", { detail: { url } }))
+    if (planner && window.matchMedia("(min-width: 900px)").matches) {
+      // The slot stays marked while its card is open (planner#closeQuick clears it).
+      const slot = this.pin(minutes, start)
+      planner.dispatchEvent(new CustomEvent("planner:quick", { detail: { url, slot, x: event.clientX } }))
+    } else if (document.querySelector("[data-controller~=sheet]")) {
+      document.dispatchEvent(new CustomEvent("sheet:open", { detail: { url } }))
     } else {
       window.Turbo.visit(url)
     }
+  }
+
+  pin(minutes, start) {
+    document.querySelectorAll(".block--pending").forEach((el) => el.remove())
+    const slot = document.createElement("div")
+    slot.className = "block block--ghost block--pending"
+    slot.style.setProperty("--top", minutes)
+    slot.style.setProperty("--len", 30)
+    slot.textContent = `+ ${start}`
+    slot.setAttribute("aria-hidden", "true")
+    this.element.append(slot)
+    this.leave()
+    return slot
   }
 
   onEmpty(event) {

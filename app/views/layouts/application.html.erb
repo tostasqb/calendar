@@ -28,7 +28,7 @@
       </nav>
       <span class="spacer"></span>
       <%= form_with url: search_path, method: :get, class: "topbar__search", role: "search" do %>
-        <%= icon(:search, size: 16) %><input type="search" name="q" placeholder="Search events and links" aria-label="Search" value="<%= params[:q] if controller_name == "search" %>">
+        <%= icon(:search, size: 16) %><input type="search" name="q" placeholder="Search people and events" aria-label="Search" value="<%= params[:q] if controller_name == "search" %>">
       <% end %>
       <%= link_to alerts_path, class: "btn btn--ghost btn--icon bell", data: { turbo_prefetch: false }, "aria-label": "Inbox#{" (#{unread} new)" if unread.positive?}" do %>
         <%= icon(:bell, size: 20) %><% if unread.positive? %><span class="bell__count"><%= unread > 9 ? "9+" : unread %></span><% end %>
@@ -45,11 +45,26 @@
     <%= tag.div class: ("swipe-host" if swipe_paths), data: (swipe_paths && { controller: "swipe", swipe_prev_value: swipe_paths[:prev], swipe_next_value: swipe_paths[:next] }) do %>
       <%= yield %>
     <% end %>
+    <%# Phones: an event, a new one, an edit slide up over the view they came
+        from (sheet_controller); a desk opens them in the planner's panel. %>
+    <% if Current.user %>
+      <div class="sheet" data-controller="sheet" hidden>
+        <div class="sheet__dim" data-action="click->sheet#close"></div>
+        <section class="sheet__panel" data-sheet-target="panel" role="dialog" aria-modal="true" aria-label="Event" tabindex="-1">
+          <div class="sheet__head">
+            <button type="button" class="sheet__grab" data-action="sheet#toggle" aria-label="Show more or less"><span></span></button>
+            <%# No X: it closes by dragging down, a tap outside or Back. Screen readers still get a Close. %>
+            <button type="button" class="visually-hidden" data-action="sheet#close">Close</button>
+          </div>
+          <%= turbo_frame_tag "sheet", class: "sheet__body", data: { sheet_target: "frame" } %>
+        </section>
+      </div>
+    <% end %>
     <%# Phones: the main nav at the thumb, with + in the middle (design: Directions). %>
     <nav class="tabbar" aria-label="Main">
       <%= link_to calendar_path(first: "day"), "aria-current": (calendar_screen? ? "page" : nil) do %><%= icon(:calendar, size: 22) %>Calendar<% end %>
       <%= link_to links_path, "aria-current": (controller_name == "booking_links" ? "page" : nil) do %><%= icon(:link, size: 22) %>Links<% end %>
-      <%= link_to new_event_path, class: "tabbar__plus", "aria-label": "New event or booking link" do %><%= icon(:plus, size: 22, stroke: 2.4) %><% end %>
+      <%= link_to new_event_path, class: "tabbar__plus", "aria-label": "New event or booking link", data: { sheet: true } do %><%= icon(:plus, size: 22, stroke: 2.4) %><% end %>
       <%= link_to alerts_path, data: { turbo_prefetch: false }, "aria-current": (controller_name == "alerts" ? "page" : nil) do %>
         <span class="tabbar__icon"><%= icon(:bell, size: 22) %><% if unread.positive? %><span class="bell__count"><%= unread > 9 ? "9+" : unread %></span><% end %></span>Inbox
       <% end %>

@@ -2,10 +2,12 @@
 # last an hour and are refreshed on demand with the stored refresh token.
 #
 # Scopes (config/initializers/omniauth.rb): calendar.readonly for the
-# calendar list, events and freeBusy; calendar.events to write bookings.
+# calendar list, events and freeBusy; calendar.events to write bookings;
+# contacts.readonly for his saved contacts (the People API, same tokens).
 module GoogleCalendar
   class Client
     API = "https://www.googleapis.com/calendar/v3"
+    PEOPLE_API = "https://people.googleapis.com/v1"
     TOKEN_URL = "https://oauth2.googleapis.com/token"
 
     def initialize(account)
@@ -59,6 +61,12 @@ module GoogleCalendar
       end
     end
 
+    # One page of his saved contacts: names, addresses, company.
+    def contacts(page_token: nil)
+      request(:get, "#{PEOPLE_API}/people/me/connections",
+        params: { personFields: "names,emailAddresses,organizations", pageSize: 1000, pageToken: page_token })
+    end
+
     private
 
     def paginate(path, params)
@@ -73,7 +81,8 @@ module GoogleCalendar
     end
 
     def request(method, path, params: {}, body: nil, retried: false)
-      response = connection.run_request(method, API + path, body&.to_json, headers) do |req|
+      url = path.start_with?("https://") ? path : API + path
+      response = connection.run_request(method, url, body&.to_json, headers) do |req|
         req.params.update(params.compact)
       end
       return response.body.presence || {} if response.success?

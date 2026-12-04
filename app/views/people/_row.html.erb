@@ -1,0 +1,8 @@
+<%# A person in a list (search): who, where things stand, and Meet. %>
+<div class="person-row">
+  <%= link_to person_path(person.email), class: "person-row__who" do %>
+    <%= person_avatar(person) %>
+    <span class="person-row__text"><strong><%= person.label %></strong><span class="subtle"><%= person.name.present? ? "#{person.email} · " : "" %><%= person_detail(person) %></span></span>
+  <% end %>
+  <%= link_to new_event_path(guest: person.email), class: "btn btn--primary btn--icon person-row__meet", data: { panel: true }, "aria-label": "Meet #{person.label}", title: "Meet #{person.label}" do %><%= icon(:calendar, size: 18) %><% end %>
+</div>

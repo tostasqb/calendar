@@ -36,6 +36,14 @@ RSpec.describe "The open page" do
     patch settings_profile_path, params: { user: { open_page: "1", open_days: 14, link_minutes: 30, link_window_days: 14 } }
     expect(user.reload).to have_attributes(open_page: true, open_days: 14)
     get settings_profile_path
-    expect(response.body).to include("http://www.example.com/open", "Copy the address")
+    expect(response.body).to include("http://www.example.com/open", "www.example.com/open</span>", ">On<")
+  end
+
+  it "shows no address on his profile while it's off" do
+    user.update!(open_page: false)
+    sign_in_as(user)
+    get settings_profile_path
+    expect(response.body).to include(">Off<", "the address says the page is closed")
+    expect(response.body).not_to include("http://www.example.com/open")
   end
 end
