@@ -7,7 +7,8 @@
              autocomplete="off" data-action="input->search#changed">
     <% end %>
 
-    <%= turbo_frame_tag "results", class: "stack", style: "--gap: 24px" do %>
+    <%# The same results fill the top bar's panel on a desk (its own frame). %>
+    <%= turbo_frame_tag (turbo_frame_request_id == "search-pop" ? "search-pop" : "results"), class: "stack", style: "--gap: 24px" do %>
       <% if @q.length < 2 %>
         <% if @frequent.any? %>
           <section class="stack" style="--gap: 10px" aria-labelledby="most-h">

@@ -153,10 +153,10 @@ class EventsController < ApplicationController
       :client_id, :repeat, :repeat_interval, :repeat_freq, :repeat_monthly, :repeat_end, :repeat_until, :repeat_count, :scope, repeat_days: [] ])
   end
 
-  # His own events in calendars he can write to; a booked call moves or
-  # cancels through its link (Booker), an invitation is answered, not edited.
+  # Event#editable?: a booked call moves or cancels through its link
+  # (Booker), an invitation is answered, not edited.
   def editable!
-    return if @event.mine && @event.calendar.writable? && !@event.booking_link_id
+    return if @event.editable?
     redirect_to event_path(@event.google_id), alert: "This one is edited where it came from.", status: :see_other
   end
 

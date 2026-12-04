@@ -16,6 +16,16 @@ class Event < ApplicationRecord
   def declined? = response_status == "declined"
   def organizer_label = organizer_name.presence || organizer_email
 
+  # What Google lets him change from here: an event in a calendar he can
+  # write to that belongs to that calendar, whether he made it or someone
+  # sharing the calendar did (in Google Calendar, say). An invitation's copy
+  # is the organiser's to change (he answers it), and a booked call moves or
+  # cancels through its link.
+  def editable?
+    return false unless calendar.writable? && !booking_link_id
+    mine || organizer_email.to_s.casecmp?(calendar.google_id)
+  end
+
   # The rule the owner should be able to state: timed events block unless
   # marked "Free"; all-day ones exactly when their calendar says so (Google
   # marks every holiday "Free", and "All-day closes the day" on a holiday

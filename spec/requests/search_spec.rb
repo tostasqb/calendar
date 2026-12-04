@@ -21,6 +21,17 @@ RSpec.describe "Search" do
     expect(response.body).to include("Planning", "Booking links · 1", "Kick-off")
   end
 
+  it "fills the desk's top-bar panel as he types, from the same results" do
+    create(:event, calendar:, title: "Planning", attendees: [ { "email" => "irina@lumen.pt", "displayName" => "Irina Lopes" } ],
+      starts_at: Time.zone.local(2026, 12, 4, 10), ends_at: Time.zone.local(2026, 12, 4, 11))
+    get week_path("2026-11-30")
+    expect(response.body).to include('data-controller="top-search"', 'id="search-pop"')
+
+    get search_path(q: "irina"), headers: { "Turbo-Frame" => "search-pop" }
+    expect(response.body).to include('id="search-pop"', "Irina Lopes", "Planning")
+    expect(response.body).not_to include('id="results"')
+  end
+
   it "asks for two letters before searching" do
     get search_path(q: "a")
     expect(response.body).to include("Search people by name")

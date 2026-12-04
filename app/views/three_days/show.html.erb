@@ -1,7 +1,7 @@
 <% content_for :title, "#{l(@days.first, format: "%-d")} – #{l(@days.last, format: "%-d %b")} · Calendar" %>
 <% title = @days.first.month == @days.last.month ? "#{@days.first.day} – #{l(@days.last, format: "%-d %B")}" : "#{l(@days.first, format: "%-d %b")} – #{l(@days.last, format: "%-d %b")}" %>
 <%= render layout: "calendar/planner" do %>
-  <%= render "calendar/header", title:, view: "three", date: @date,
+  <%= render "calendar/header", title:, view: "three", date: @date, new_date: ((@date..@date + 2).cover?(Date.current) ? Date.current : @date),
         prev_path: three_days_path(@date - 3), next_path: three_days_path(@date + 3), today_link: three_days_path(Date.current) %>
   <div class="swipe-pane" data-swipe-target="pane">
     <%= render "calendar/grid", days: @days, layout: @layout, open: @open, show_open: show_open?, next_event: @next, modifier: "week__scroll--narrow week__scroll--three" %>

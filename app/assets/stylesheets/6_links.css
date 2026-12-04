@@ -144,3 +144,11 @@
 .link-plain:hover { color: inherit; text-decoration-color: currentColor; }
 .facts dd.facts__link { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .facts__url { overflow-wrap: anywhere; font-weight: 400; }
+
+/* The desk's top-bar search: its results in a panel under the box. */
+.topsearch { position: relative; }
+.search-pop {
+  position: absolute; z-index: 45; top: calc(100% + 6px); left: 0; width: 440px; max-height: calc(100vh - 96px);
+  overflow-y: auto; overscroll-behavior: contain; padding: 16px;
+  background: var(--ground); border: 1px solid var(--line-card); border-radius: 16px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+}

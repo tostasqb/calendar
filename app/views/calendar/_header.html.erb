@@ -1,7 +1,8 @@
 <%# Day / 3 days / Week / Month share it (design: Calendar). The title changes
     in place while the pane below swipes. Day and 3 days are the phone's;
-    a desk has Week and Month. %>
-<div class="cal-head">
+    a desk has Week and Month. new_date: the day "+" starts a new event on
+    (new_here_controller.js), when not the date the view switcher keeps. %>
+<div class="cal-head" data-new-date="<%= (local_assigns[:new_date] || date).iso8601 %>">
   <div class="cal-head__row">
     <%= link_to "Today", today_link, class: "btn cal-head__today" %>
     <%# A desk steps with the arrows; a phone swipes, and has search here instead. %>

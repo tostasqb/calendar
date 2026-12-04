@@ -27,6 +27,20 @@ RSpec.describe "The event form in a sheet, a card, a panel" do
     expect(response.body).to include("kind-switch")
   end
 
+  it "starts + on the day in view: the view says which, and the form takes it" do
+    get week_path("2026-12-14")
+    expect(response.body).to include('data-new-date="2026-12-14"', 'data-controller="new-here"')
+    get week_path("2026-11-30")
+    expect(response.body).to include('data-new-date="2026-12-01"') # today, in that week
+    get day_path("2026-12-18")
+    expect(response.body).to include('data-new-date="2026-12-18"')
+    get month_path("2027-01", day: "2027-01-12")
+    expect(response.body).to include('data-new-date="2027-01-12"')
+
+    get new_event_path(date: "2026-12-18"), headers: frame("sheet")
+    expect(response.body).to include("kind-switch", 'value="2026-12-18"', 'value="10:00"')
+  end
+
   it "keeps a booking link from +'s switch in the same dialog or sheet, and leaves it for the link once made" do
     get new_link_path, headers: frame("quick")
     expect(response.body).to include('<turbo-frame id="quick"', "data-sheet-full", "kind-switch", "New booking link")

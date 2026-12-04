@@ -27,13 +27,19 @@
         <%= nav_link "Links", links_path, current: controller_name == "booking_links" %>
       </nav>
       <span class="spacer"></span>
-      <%= form_with url: search_path, method: :get, class: "topbar__search", role: "search" do %>
-        <%= icon(:search, size: 16) %><input type="search" name="q" placeholder="Search people and events" aria-label="Search" value="<%= params[:q] if controller_name == "search" %>">
-      <% end %>
+      <%# Results as he types, in a panel under the box (top_search_controller);
+          Enter opens the search page. On that page its own box does the typing. %>
+      <div class="topsearch" <%= tag.attributes(data: { controller: "top-search", action: "click@window->top-search#outside keydown->top-search#key" }) unless controller_name == "search" %>>
+        <%= form_with url: search_path, method: :get, class: "topbar__search", role: "search" do %>
+          <%= icon(:search, size: 16) %><input type="search" name="q" placeholder="Search people and events" aria-label="Search" autocomplete="off"
+            value="<%= params[:q] if controller_name == "search" %>" data-top-search-target="input" data-action="input->top-search#changed">
+        <% end %>
+        <div class="search-pop" data-top-search-target="pop" hidden><%= turbo_frame_tag "search-pop", data: { top_search_target: "frame" } %></div>
+      </div>
       <%= link_to alerts_path, class: "btn btn--ghost btn--icon bell", data: { turbo_prefetch: false }, "aria-label": "Inbox#{" (#{unread} new)" if unread.positive?}" do %>
         <%= icon(:bell, size: 20) %><% if unread.positive? %><span class="bell__count"><%= unread > 9 ? "9+" : unread %></span><% end %>
       <% end %>
-      <%= link_to new_event_path, class: "btn btn--primary", data: { panel: true } do %><%= icon(:plus, stroke: 2.4) %> New<% end %>
+      <%= link_to new_event_path, class: "btn btn--primary", data: { panel: true, controller: "new-here", action: "new-here#stamp" } do %><%= icon(:plus, stroke: 2.4) %> New<% end %>
       <%= link_to settings_path, class: "avatar-btn", "aria-label": "Me: profile and settings" do %><%= Current.user&.initials %><% end %>
     </header>
     <% if flash.any? %>
@@ -64,7 +70,7 @@
     <nav class="tabbar" aria-label="Main">
       <%= link_to calendar_path(first: "day"), "aria-current": (calendar_screen? ? "page" : nil) do %><%= icon(:calendar, size: 22) %>Calendar<% end %>
       <%= link_to links_path, "aria-current": (controller_name == "booking_links" ? "page" : nil) do %><%= icon(:link, size: 22) %>Links<% end %>
-      <%= link_to new_event_path, class: "tabbar__plus", "aria-label": "New event or booking link", data: { sheet: true } do %><%= icon(:plus, size: 22, stroke: 2.4) %><% end %>
+      <%= link_to new_event_path, class: "tabbar__plus", "aria-label": "New event or booking link", data: { sheet: true, controller: "new-here", action: "new-here#stamp" } do %><%= icon(:plus, size: 22, stroke: 2.4) %><% end %>
       <%= link_to alerts_path, data: { turbo_prefetch: false }, "aria-current": (controller_name == "alerts" ? "page" : nil) do %>
         <span class="tabbar__icon"><%= icon(:bell, size: 22) %><% if unread.positive? %><span class="bell__count"><%= unread > 9 ? "9+" : unread %></span><% end %></span>Inbox
       <% end %>

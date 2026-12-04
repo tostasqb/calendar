@@ -54,6 +54,21 @@ RSpec.describe "Making and changing events" do
     expect(response).to redirect_to(event_path("inv"))
   end
 
+  it "edits what someone sharing his calendar added in Google Calendar" do
+    family = create(:calendar, google_account: account, google_id: "family@group.calendar.google.com", name: "Family", access_role: "owner")
+    create(:event, calendar: family, google_id: "party", title: "School party", mine: false,
+      organizer_email: "family@group.calendar.google.com", creator_email: "partner@example.com")
+    get event_path("party")
+    expect(response.body).to include(edit_event_path("party"))
+    get edit_event_path("party")
+    expect(response).to have_http_status(:ok)
+
+    # Someone else's invitation, copied to that calendar: answered, not edited.
+    create(:event, calendar: family, google_id: "theirs", mine: false, organizer_email: "ana@example.com")
+    get edit_event_path("theirs")
+    expect(response).to redirect_to(event_path("theirs"))
+  end
+
   describe "when Google says no, or is slow" do
     let(:params) { { event_form: { title: "Review", calendar_id: calendar.id, date: "2026-12-04", start: "14:00", minutes: "30", client_id: cid } } }
 

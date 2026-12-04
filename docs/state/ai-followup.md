@@ -1,5 +1,11 @@
 # AI follow-up (newest first)
 
+## 2026-12-04 — edit events others added; "+" on the day in view
+
+- Desk top-bar search now searches as he types (top_search_controller.js): the search page's results load into a panel under the box (frame "search-pop"; search/index picks its frame id from Turbo-Frame). Esc, a click elsewhere, emptying the box or following a result closes it; Enter still opens /search. Before, it only searched on Enter, so typing looked like nothing happened.
+- Event#editable? (view and controller): a writable calendar's event that belongs to that calendar (organiser = the calendar) is editable even when someone else made it in Google Calendar (a shared family calendar). Invitations (organiser elsewhere) and booked calls stay as before.
+- "+" (phone) and "+ New" (desk) add ?date= for the day in view (new_here_controller.js): the header's data-new-date (Day's day; Week/3 days: today if in range, else the first day; Month: the chosen day), and on the phone's Week list the day the strip marks as at the top, never before new-date. Elsewhere: today. Checked in headless Chromium, phone and desk.
+
 ## 2026-12-04 — booked link → its event; the address stays
 
 - A booked link's page: "See it in the calendar" (and the When date) go to /calendar?date=…&e=<event>, which opens his usual view on that day with the event open (desk card, phone sheet: the planner now dispatches sheet:open on a phone). ?e= is dropped from the address once opened, so Back/refresh don't reopen it.
