@@ -1,5 +1,13 @@
 # AI follow-up (newest first)
 
+## 2026-12-04 — security pass (logged-out, read-only) and hardening
+
+- Checked as a signed-out visitor: owner routes all go to sign-in; public are /open, /privacy, /terms, /up, /b/<24-char token> (rate-limited); no dev sign-in in production; Google sign-in only for OWNER_EMAILS or connected accounts, CSRF-protected; .env/.git/keys/logs 404; secure/httponly/lax session cookie; HSTS, nosniff, SAMEORIGIN; noindex everywhere. Brakeman: only the known Ruby 4.0.5 CVE (box-wide upgrade pending) and a weak HEAD/GET note.
+- Added: a strict Content-Security-Policy (self scripts with a per-request nonce, Google Fonts, style attributes allowed for the grid's geometry, form-action self + accounts.google.com); csp_meta_tag in all layouts. Walked every screen (desk and phone) in headless Chromium with no violations; an injected inline script is blocked.
+- /open has no e-mail any more (its readers already know him); copy in en/pt/es says to let him know.
+- /auth/failure shows only OmniAuth's known messages, never text from the URL.
+- Not done (needs Caddy, Hugo's call): Caddy and Rails both send HSTS/nosniff/Referrer-Policy (HSTS 1 vs 2 years).
+
 ## 2026-12-04 — booking link in the dialog, phone grid fixes (not deployed)
 
 - "+ New" › Booking link left the dialog/sheet for a full page (the kind switch had `turbo_frame: "_top"`). booking_links/new is now in `panel_frame(full: true)`; create from a frame answers a turbo-stream visit to the link's page. Spec in event_frames_spec.

@@ -18,4 +18,19 @@ RSpec.describe "Public pages" do
     expect(response.body).to include('href="https://alex.example"', "Talk with Alex")
     expect(response.body).not_to include("mailto:")
   end
+
+  it "sends a Content-Security-Policy that only runs the app's own scripts" do
+    get privacy_path
+    csp = response.headers["Content-Security-Policy"]
+    expect(csp).to include("script-src 'self' 'nonce-", "frame-ancestors 'self'", "object-src 'none'", "form-action 'self' https://accounts.google.com")
+    nonce = csp[/'nonce-([^']+)'/, 1]
+    expect(response.body).to include(%(nonce="#{nonce}"))
+  end
+
+  it "never shows back text from the address on a failed Google sign-in" do
+    get "/auth/failure", params: { message: "<b>Call 555</b>", strategy: "google_oauth2" }
+    follow_redirect!
+    expect(response.body).to include("Google didn&#39;t connect: something went wrong.")
+    expect(response.body).not_to include("Call 555")
+  end
 end

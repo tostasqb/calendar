@@ -14,10 +14,9 @@ en:
               too_far: "is more than 90 days after the start"
   open:
     title: "When %{name} is free"
-    lede: "The times %{name} has open for a call over the next %{days} days, in your time zone. Pick one that suits you and write to %{name}."
-    none: "%{name} has no open times in the coming days. Write anyway, and you'll find one together."
-    how: "Say which time suits you and what it's about."
-    subject: "A call"
+    lede: "The times %{name} has open for a call over the next %{days} days, in your time zone."
+    none: "%{name} has no open times in the coming days. Get in touch anyway, and you'll find one together."
+    how: "Let %{name} know which time suits you and what it's about."
     closed_title: "This page isn't open"
     closed_body: "Ask for a link to book a call."
   guest:

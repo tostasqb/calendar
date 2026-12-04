@@ -7,6 +7,7 @@
     <%= render "layouts/shared/icons" %>
     <meta name="referrer" content="no-referrer">
     <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
     <%# Picking a day or a zone reloads this page: morph it in place, so the
         page and the day strip keep their scroll. %>
     <%= turbo_refresh_method_tag :morph %>

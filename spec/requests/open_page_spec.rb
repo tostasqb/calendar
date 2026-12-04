@@ -9,8 +9,9 @@ RSpec.describe "The open page" do
     create(:event, calendar:, title: "Dentist", starts_at: Time.zone.local(2026, 12, 2, 10), ends_at: Time.zone.local(2026, 12, 2, 12, 30))
     get open_path(tz: "Europe/Madrid", lang: "es")
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Cuándo está libre Hugo", "Escribir a Hugo", "16:00–19:00")
-    expect(response.body).not_to include("Dentist")
+    expect(response.body).to include("Cuándo está libre Hugo", "Dile a Hugo", "16:00–19:00")
+    # Whoever has the address knows him: no e-mail on the page.
+    expect(response.body).not_to include("Dentist", "mailto:", user.email)
     expect(response.body).to include(">Privacidad<")
   end
 

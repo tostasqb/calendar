@@ -33,7 +33,14 @@ class GoogleAccountsController < ApplicationController
     end
   end
 
+  # OmniAuth's own failure keys, in words; anything else in the address is
+  # someone's text, never shown back.
+  FAILURES = { "access_denied" => "access was refused", "invalid_credentials" => "the sign-in didn't go through",
+               "csrf_detected" => "the sign-in expired, try again", "timeout" => "Google took too long",
+               "ActionController::InvalidAuthenticityToken" => "the sign-in expired, try again" }.freeze
+
   def failure
-    redirect_to(authenticated? ? settings_calendars_path : sign_in_path, alert: "Google didn't connect: #{params[:message].to_s.humanize}.")
+    reason = FAILURES.fetch(params[:message].to_s, "something went wrong")
+    redirect_to(authenticated? ? settings_calendars_path : sign_in_path, alert: "Google didn't connect: #{reason}.")
   end
 end

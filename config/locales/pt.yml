@@ -6,10 +6,9 @@ pt:
       guest_short: "%a, %-d %b"
   open:
     title: "Quando %{name} está livre"
-    lede: "Os horários livres de %{name} para uma chamada nos próximos %{days} dias, no seu fuso horário. Escolha um que lhe convenha e escreva a %{name}."
-    none: "%{name} não tem horários livres nos próximos dias. Escreva na mesma e encontram um juntos."
-    how: "Diga que horário lhe convém e qual o assunto."
-    subject: "Uma chamada"
+    lede: "Os horários livres de %{name} para uma chamada nos próximos %{days} dias, no seu fuso horário."
+    none: "%{name} não tem horários livres nos próximos dias. Fale na mesma e encontram um juntos."
+    how: "Diga a %{name} que horário lhe convém e qual o assunto."
     closed_title: "Esta página não está aberta"
     closed_body: "Peça um link para marcar uma chamada."
   guest:

@@ -25,9 +25,7 @@
   </ol>
 <% end %>
 
+<%# Whoever has this address already knows him: no e-mail here. %>
 <div class="guest__foot">
   <span class="subtle"><%= t("open.how", name: owner_first_name) %></span>
-  <% if (contact = ENV["CONTACT_EMAIL"].presence || owner.email) %>
-    <%= mail_to contact, t("guest.write_to", name: owner_first_name), subject: t("open.subject"), class: "btn btn--primary btn--big" %>
-  <% end %>
 </div>
