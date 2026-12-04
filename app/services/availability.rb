@@ -7,7 +7,8 @@
 # - The day is his working hours for that weekday (User#hours_on); none means
 #   nothing is offered.
 # - Busy is every event that blocks (Event#blocks?: timed events in blocking
-#   calendars; all-day only where the calendar says so; never "Free" ones)
+#   calendars unless marked "Free"; all-day ones exactly where the calendar
+#   says so, "Free" or not, since Google marks holidays "Free")
 #   plus every booked link.
 # - A slot of `minutes` at t is offered when [t, t + minutes) fits inside a
 #   working window, starts no earlier than now + his minimum notice, and

@@ -1,6 +1,10 @@
 # AI follow-up (newest first)
 
-## 2026-12-04 — Settings › Profile reorganised (not committed)
+## 2026-12-04 — holidays closed nothing (fix, deployed)
+
+- Google marks every holiday "Free" (transparency: transparent), and `Event#blocks?` returned false for "Free" before reading the calendar's "All-day closes the day": the Portuguese holiday on Tue 8 Dec showed as Open and on /open. Now an all-day event blocks exactly when its calendar says so; timed "Free" events and declined invitations still don't. Spec uses a transparent holiday.
+
+## 2026-12-04 — Settings › Profile reorganised, switches, scrolling day (deployed, 7fbdaab)
 
 - Three cards (You, Booking links, Free-times page), each with a title, what it's for, and its action at the right (a "Your links" link; an On/Off switch).
 - Profile now saves on every change (autosubmit, like Notifications); no Save button. Before, the checkbox needed Save and "Open it" read like a second way to open the page. It only viewed it. Now the switch is the one action; when on, the address shows with Copy and View ↗; when off, a line says the address shows "closed".
@@ -10,7 +14,7 @@
 - The phone sheet has no X: drag down, tap outside, Back or Escape close it; a visually hidden Close stays for screen readers. The desk card and dialog keep theirs.
 - New CSS: `.settings-card`, `.switch` (over a real checkbox, role=switch), `.address` in 6_links.css. Spec: open_page_spec covers On/Off on the profile.
 
-## 2026-12-03 — sheets, the desk's quick card, People, select boxes (built, not committed)
+## 2026-12-03 — sheets, the desk's quick card, People, select boxes (deployed 2026-12-04, 7fbdaab)
 
 - Evening tweaks (Hugo): Settings drops "Booking links" (it's in the nav).
   Repeats as Google Calendar has them (EventForm: DAILY, WEEKLY,

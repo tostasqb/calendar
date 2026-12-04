@@ -39,7 +39,8 @@ RSpec.describe Availability do
 
   it "lets all-day events close the day only where the calendar says so" do
     holidays = create(:calendar, google_account: account, name: "Holidays", access_role: "reader")
-    create(:event, calendar: holidays, all_day: true, starts_at: at(0), ends_at: at(0) + 1.day)
+    # Google marks holidays "Free"; the calendar's switch still decides.
+    create(:event, calendar: holidays, all_day: true, transparent: true, starts_at: at(0), ends_at: at(0) + 1.day)
     expect(slots).not_to be_empty
 
     holidays.update!(all_day_blocks: true)

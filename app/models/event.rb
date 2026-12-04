@@ -16,11 +16,13 @@ class Event < ApplicationRecord
   def declined? = response_status == "declined"
   def organizer_label = organizer_name.presence || organizer_email
 
-  # The rule the owner should be able to state: timed events block; all-day ones
-  # only when their calendar says so; "Free" events and hidden-from-booking
-  # calendars never do.
+  # The rule the owner should be able to state: timed events block unless
+  # marked "Free"; all-day ones exactly when their calendar says so (Google
+  # marks every holiday "Free", and "All-day closes the day" on a holiday
+  # calendar is him saying it closes anyway); hidden-from-booking calendars
+  # never do.
   def blocks?
-    return false if transparent || status == "cancelled" || !calendar.blocks
-    !all_day || calendar.all_day_blocks
+    return false if status == "cancelled" || declined? || !calendar.blocks
+    all_day ? calendar.all_day_blocks : !transparent
   end
 end
