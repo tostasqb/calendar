@@ -138,3 +138,9 @@
 .address__url { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 180px; min-width: 0; padding: 6px 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
 .address__url svg { flex: none; color: var(--ink-subtle); }
 .address__actions { display: flex; gap: 4px; margin-left: auto; }
+
+/* A booked link's "When": it opens the calendar on the call. */
+.link-plain { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.link-plain:hover { color: inherit; text-decoration-color: currentColor; }
+.facts dd.facts__link { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.facts__url { overflow-wrap: anywhere; font-weight: 400; }

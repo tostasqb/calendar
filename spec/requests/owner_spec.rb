@@ -84,6 +84,19 @@ RSpec.describe "Hugo's side" do
       expect(response).to redirect_to(link_path(link))
     end
 
+    it "keeps a booked link's address, and opens the calendar on its call" do
+      starts = Time.zone.local(2026, 12, 9, 13)
+      link = create(:booking_link, user:, title: "Kick-off", status: "booked", starts_at: starts, ends_at: starts + 30.minutes, guest_name: "Alain", guest_email: "alain@example.com")
+      create(:event, calendar:, google_id: "booked1", booking_link: link, starts_at: starts, ends_at: starts + 30.minutes)
+      get link_path(link)
+      expect(response.body).to include(guest_booking_url(link), "See it in the calendar", calendar_path(date: "2026-12-09", e: "booked1").gsub("&", "&amp;"))
+      get calendar_path(date: "2026-12-09", e: "booked1")
+      expect(response).to redirect_to(week_path("2026-12-07", e: "booked1"))
+      cookies[:cal_view] = "day"
+      get calendar_path(date: "2026-12-09", e: "booked1")
+      expect(response).to redirect_to(day_path("2026-12-09", e: "booked1"))
+    end
+
     it "saves his profile, and new links start from it" do
       patch settings_profile_path, params: { user: { name: "Hugo B.", time_zone: "Lisbon", second_time_zone: "", link_minutes: 45, link_window_days: 7, link_meet: "0" } }
       expect(user.reload).to have_attributes(name: "Hugo B.", second_time_zone: nil, link_minutes: 45, link_window_days: 7, link_meet: false)

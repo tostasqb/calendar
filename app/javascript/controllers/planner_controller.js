@@ -40,7 +40,16 @@ export default class extends Controller {
     // Turbo never keeps a picture of the page with the card open.
     this.onCache = () => this.closeQuick()
     document.addEventListener("turbo:before-cache", this.onCache)
+    // ?e= (a booked link's "See it in the calendar"): the card on a desk, the
+    // sheet on a phone (once the sheet's controller is listening).
+    // The ?e= leaves the address first, or Back or a refresh opens it again.
+    if (this.openValue) {
+      const url = new URL(location.href)
+      url.searchParams.delete("e")
+      history.replaceState(history.state, "", url)
+    }
     if (this.openValue && this.desk) this.quick(this.openValue)
+    else if (this.openValue) setTimeout(() => document.dispatchEvent(new CustomEvent("sheet:open", { detail: { url: this.openValue } })))
   }
 
   disconnect() {

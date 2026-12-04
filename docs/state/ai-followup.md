@@ -1,5 +1,10 @@
 # AI follow-up (newest first)
 
+## 2026-12-04 — booked link → its event; the address stays
+
+- A booked link's page: "See it in the calendar" (and the When date) go to /calendar?date=…&e=<event>, which opens his usual view on that day with the event open (desk card, phone sheet: the planner now dispatches sheet:open on a phone). ?e= is dropped from the address once opened, so Back/refresh don't reopen it.
+- The link's address stays on its page once booked, cancelled or past (a "Link" row with Copy), since the guest still changes or cancels there.
+
 ## 2026-12-04 — security pass (logged-out, read-only) and hardening
 
 - Checked as a signed-out visitor: owner routes all go to sign-in; public are /open, /privacy, /terms, /up, /b/<24-char token> (rate-limited); no dev sign-in in production; Google sign-in only for OWNER_EMAILS or connected accounts, CSRF-protected; .env/.git/keys/logs 404; secure/httponly/lax session cookie; HSTS, nosniff, SAMEORIGIN; noindex everywhere. Brakeman: only the known Ruby 4.0.5 CVE (box-wide upgrade pending) and a weak HEAD/GET note.

@@ -31,7 +31,9 @@
       </dd></div>
       <div><dt>Length</dt><dd><%= duration_label(@link.duration_minutes) %><%= " · Google Meet" if @link.meet %></dd></div>
       <% if @link.booked? %>
-        <div><dt>When</dt><dd><strong><%= l(@link.starts_at, format: "%A %-d %B, %H:%M") %>–<%= hm(@link.ends_at) %></strong>
+        <%# Its event, once synced from Google: the calendar opens on it. %>
+        <% in_calendar = calendar_path(date: @link.starts_at.to_date.iso8601, e: @link.events.first&.google_id) %>
+        <div><dt>When</dt><dd><%= link_to in_calendar, class: "link-plain" do %><strong><%= l(@link.starts_at, format: "%A %-d %B, %H:%M") %>–<%= hm(@link.ends_at) %></strong><% end %>
           <% if @link.guest_time_zone.present? && (gz = ActiveSupport::TimeZone[@link.guest_time_zone]) && gz.utc_offset != Time.zone.utc_offset %>
             <span class="subtle"><%= hm(@link.starts_at, gz) %> for them (<%= gz.tzinfo.friendly_identifier(true) %>)</span>
           <% end %></dd></div>
@@ -44,10 +46,19 @@
       <% end %>
       <% if @link.notes.present? %><div><dt>Your note</dt><dd><%= simple_format(@link.notes) %></dd></div><% end %>
       <div><dt>Goes in</dt><dd><%= @link.target_calendar&.name || "— connect a Google account" %></dd></div>
+      <%# Once it's no longer waiting, the address still works (the guest
+          changes or cancels there): kept here, without the share buttons. %>
+      <% unless @link.open? && !@link.expired? %>
+        <div><dt>Link</dt><dd class="facts__link" data-controller="clipboard" data-clipboard-text-value="<%= url %>">
+          <%= link_to url.sub(%r{\Ahttps?://}, ""), url, target: "_blank", rel: "noopener", class: "facts__url" %>
+          <button type="button" class="btn btn--ghost" data-action="clipboard#copy"><%= icon(:copy, size: 14) %> <span data-clipboard-target="label">Copy</span></button>
+        </dd></div>
+      <% end %>
     </dl>
 
     <% unless @link.cancelled? || @link.past? %>
       <div class="row">
+        <% if @link.booked? %><%= link_to in_calendar, class: "btn btn--primary" do %><%= icon(:calendar) %> See it in the calendar<% end %><% end %>
         <% if @link.open? %><%= link_to "Edit", edit_link_path(@link), class: "btn" %><% end %>
         <%= button_to (@link.booked? ? "Cancel the call" : "Turn this link off"), link_path(@link), method: :delete, class: "btn btn--danger",
               form: { data: { turbo_confirm: @link.booked? ? "Cancel the call? Google tells #{@link.guest_name}." : "Turn this link off?" } } %>
