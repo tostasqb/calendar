@@ -109,6 +109,9 @@ export default class extends Controller {
     node.classList.add("swipe-pane--neighbour")
     const pane = this.pane
     Object.assign(node.style, { top: `${pane.offsetTop}px`, left: `${pane.offsetLeft}px`, width: `${pane.offsetWidth}px`, transition: "none" })
+    // An hour grid scrolls inside its pane: the neighbour gets the same
+    // height, so it scrolls too and shows the same hours (grid_scroll).
+    if (pane.querySelector(".week__scroll--narrow")) node.style.height = `${pane.offsetHeight}px`
     pane.after(node)
     this.neighbour = { url, node, side: dx > 0 ? -1 : 1 }
     return this.neighbour

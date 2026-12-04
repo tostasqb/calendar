@@ -27,6 +27,16 @@ RSpec.describe "The event form in a sheet, a card, a panel" do
     expect(response.body).to include("kind-switch")
   end
 
+  it "keeps a booking link from +'s switch in the same dialog or sheet, and leaves it for the link once made" do
+    get new_link_path, headers: frame("quick")
+    expect(response.body).to include('<turbo-frame id="quick"', "data-sheet-full", "kind-switch", "New booking link")
+    expect(response.body).not_to include('data-turbo-frame="_top"')
+    post links_path, headers: frame("quick"), params: { booking_link: { title: "Kick-off", duration_minutes: 30,
+      opens_on: "2026-12-01", closes_on: "2026-12-15", calendar_id: calendar.id } }
+    expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+    expect(response.body).to include('action="visit"', link_path(user.booking_links.sole))
+  end
+
   it "draws the desk's card for a clicked slot, with More options growing it into the whole form" do
     get new_event_path(date: "2026-12-03", start: "14:00"), headers: frame("quick")
     expect(response.body).to include('<turbo-frame id="quick"', "quick-card", 'formaction="/events/new"', 'data-turbo-frame="quick"')

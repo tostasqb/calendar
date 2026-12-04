@@ -1,12 +1,15 @@
 <% content_for :title, "New booking link · Calendar" %>
+<%# A page of its own, or (from "+ New"'s switch) in the same dialog or sheet. %>
+<%= panel_frame(full: true) do %>
 <main class="page">
   <div class="page__narrow" style="max-width: 560px">
     <%= render "events/kind_switch", current: :link %>
     <div class="stack" style="--gap: 6px">
-      <h1 class="page__title">New booking link</h1>
+      <h1 class="<%= in_frame ? "sheet-title" : "page__title" %>">New booking link</h1>
       <p class="page__lede">You set what it's about and how long. They pick a time that suits them and confirm.</p>
     </div>
 
     <%= render "booking_links/form", link: @link %>
   </div>
 </main>
+<% end %>

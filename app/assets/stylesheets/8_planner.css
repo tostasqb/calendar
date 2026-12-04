@@ -66,3 +66,10 @@
 /* The header's "Open time" toggle (desk). */
 .open-toggle { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px; border: 1.5px dashed var(--open-line); background: var(--open-fill); color: var(--open-ink); font-size: 13px; font-weight: 500; cursor: pointer; margin-right: 8px; }
 .open-toggle input[type=checkbox] { --cal: var(--open-ink); width: 30px; height: 18px; background-size: 18px 18px; background-image: radial-gradient(circle, var(--ground) 6px, rgba(0, 0, 0, 0.14) 6.5px, transparent 7.5px); }
+
+/* The phone's Day: the zones over the gutter, in the all-day row's label. */
+.week__allday-tz { display: none; }
+@media (max-width: 720px) {
+  .week__scroll--narrow:not(.week__scroll--three) .week__allday-label { padding: 6px 0; }
+  .week__scroll--narrow:not(.week__scroll--three) .week__allday-tz { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 2px; font-weight: 600; color: var(--ink-subtle); }
+}

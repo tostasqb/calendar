@@ -1,5 +1,12 @@
 # AI follow-up (newest first)
 
+## 2026-12-04 — booking link in the dialog, phone grid fixes (not deployed)
+
+- "+ New" › Booking link left the dialog/sheet for a full page (the kind switch had `turbo_frame: "_top"`). booking_links/new is now in `panel_frame(full: true)`; create from a frame answers a turbo-stream visit to the link's page. Spec in event_frames_spec.
+- Phone Day opened at 0h after a swipe: the swipe's neighbour preview (an imported copy of the pane) connected grid_scroll, had no height, and its window-scroll handler reset the remembered position to 0. Previews now get the pane's height (swipe_controller) and never write the remembered position. Checked with CDP touch swipes.
+- No 0h label (it sat half under the pinned rows); the grid opens 12px above its hour so that label shows; on the phone's Day the zones (LIS · MAD) show in the all-day label, since the day-names row is hidden there.
+- GOOGLE_MAPS_API_KEY: in .env and group_vars; Places answers 403 PERMISSION_DENIED from the Mac (key restrictions / API / billing on Hugo's side, or an IP restriction to the server).
+
 ## 2026-12-04 — holidays closed nothing (fix, deployed)
 
 - Google marks every holiday "Free" (transparency: transparent), and `Event#blocks?` returned false for "Free" before reading the calendar's "All-day closes the day": the Portuguese holiday on Tue 8 Dec showed as Open and on /open. Now an all-day event blocks exactly when its calendar says so; timed "Free" events and declined invitations still don't. Spec uses a transparent holiday.

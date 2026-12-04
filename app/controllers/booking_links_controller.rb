@@ -21,7 +21,12 @@ class BookingLinksController < ApplicationController
   def create
     @link = Current.user.booking_links.new(link_params)
     if @link.save
-      redirect_to link_path(@link)
+      # From the dialog or sheet: on to the new link's page, out of the frame.
+      if turbo_frame_request?
+        render turbo_stream: helpers.turbo_stream_action_tag(:visit, url: link_path(@link))
+      else
+        redirect_to link_path(@link)
+      end
     else
       render :new, status: :unprocessable_entity
     end

@@ -4,25 +4,32 @@ import { Controller } from "@hotwired/stimulus"
 // desk, with the page on a phone), as Google Calendar's does. It opens at
 // opens-at (minutes from midnight: two hours before now on today's week, else
 // the morning), just under the pinned day names. Stepping to another week or
-// day keeps where he'd scrolled to, until the next full load.
+// day keeps where he'd scrolled to, until the next full load. A swipe's
+// neighbour (a preview beside the pane) shows the same hours and never
+// changes what's remembered.
 let remembered = null
 
 export default class extends Controller {
   static values = { opensAt: Number }
+  static LEAD = 12 // px left above the hour shown first, so its label isn't cut
 
   connect() {
     this.column = this.element.querySelector(".week__col")
     if (!this.column) return
-    this.scroller = scrollerOf(this.element)
-    const minutes = remembered ?? this.opensAtValue
-    // After layout, or the column has no height yet.
-    requestAnimationFrame(() => this.show(minutes))
-    this.onScroll = () => { remembered = this.minutesAtTop() }
-    this.target().addEventListener("scroll", this.onScroll, { passive: true })
+    const preview = Boolean(this.element.closest(".swipe-pane--neighbour"))
+    // After layout: before it the column has no height and nothing scrolls.
+    requestAnimationFrame(() => {
+      if (!this.element.isConnected) return
+      this.scroller = scrollerOf(this.element)
+      this.show(remembered ?? this.opensAtValue)
+      if (preview) return
+      this.onScroll = () => { remembered = this.minutesAtTop() }
+      this.target().addEventListener("scroll", this.onScroll, { passive: true })
+    })
   }
 
   disconnect() {
-    this.target()?.removeEventListener("scroll", this.onScroll)
+    if (this.onScroll) this.target().removeEventListener("scroll", this.onScroll)
   }
 
   target() { return this.scroller || window }
@@ -35,7 +42,7 @@ export default class extends Controller {
     const pinned = this.element.querySelector(".week__top")
     const pinnedBottom = pinned && getComputedStyle(pinned).position === "sticky" ? pinned.offsetHeight : 0
     const base = this.scroller ? this.scroller.getBoundingClientRect().top : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pin")) || 0
-    return base + pinnedBottom
+    return base + pinnedBottom + this.constructor.LEAD
   }
 
   show(minutes) {
