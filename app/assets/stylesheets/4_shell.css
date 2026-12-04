@@ -124,3 +124,12 @@ body { overflow-x: hidden; }
   .desk-only { display: none; }
   .phone-only-inline { display: inline-flex; }
 }
+
+/* A guest's answer: a badge on the avatar's corner (PeopleHelper#reply_badge). */
+.reply-avatar { position: relative; display: inline-flex; flex: none; }
+.reply-badge { position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px; border-radius: 999px; border: 2px solid var(--ground);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; line-height: 1; color: var(--ground); }
+.reply-badge--accepted { background: var(--ok); }
+.reply-badge--declined { background: var(--danger); }
+.reply-badge--tentative { background: var(--ink-faint); }
+.people__name { min-width: 0; overflow-wrap: anywhere; }

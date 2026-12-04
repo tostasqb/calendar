@@ -23,6 +23,30 @@ module PeopleHelper
 
   # A steady colour per person (the same address, the same colour): one of
   # eight in 1_tokens.css, all holding white text at AA.
+  # A guest's answer, as Google Calendar shows it: a badge on their avatar
+  # (a tick, a cross, a "?"; none while they haven't answered), the words for
+  # screen readers.
+  REPLIES = { "accepted" => "going", "declined" => "not going", "tentative" => "maybe", "needsAction" => "hasn't answered" }.freeze
+
+  def reply_badge(status)
+    words = tag.span(REPLIES.fetch(status, REPLIES["needsAction"]), class: "visually-hidden")
+    mark = case status
+    when "accepted" then icon(:check, size: 10, stroke: 3.4)
+    when "declined" then icon(:close, size: 10, stroke: 3.4)
+    when "tentative" then "?"
+    end
+    safe_join([ (tag.span(mark, class: "reply-badge reply-badge--#{status}", "aria-hidden": "true") if mark), words ].compact)
+  end
+
+  # "1 going · 2 haven't answered": the badges, counted.
+  def replies_summary(attendees)
+    counts = attendees.map { it["responseStatus"].presence_in(REPLIES.keys) || "needsAction" }.tally
+    REPLIES.keys.filter_map do |status|
+      next unless (n = counts[status])
+      "#{n} #{status == "needsAction" && n > 1 ? "haven't answered" : REPLIES[status]}"
+    end.join(" · ")
+  end
+
   def person_avatar(person, size: :md)
     tag.span(person.initials, class: "person-avatar person-avatar--#{size} person-avatar--c#{Zlib.crc32(person.email) % 8}", "aria-hidden": "true")
   end

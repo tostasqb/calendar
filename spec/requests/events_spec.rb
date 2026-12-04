@@ -18,6 +18,12 @@ RSpec.describe "An event" do
       'href="https://example.com/doc"', "Ana invited you", "10 min before", "hasn&#39;t answered")
   end
 
+  it "marks each guest's answer on their avatar, and counts them" do
+    get event_path("inv")
+    expect(response.body).to include("1 going · 1 hasn&#39;t answered", "reply-badge reply-badge--accepted")
+    expect(response.body).not_to include("reply-badge--needsAction")
+  end
+
   it "answers the invitation in Google" do
     patched = stub_google(:patch, "/calendars/me%40example.com/events/inv")
     patch event_reply_path("inv"), params: { answer: "accepted" }

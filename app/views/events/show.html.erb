@@ -73,12 +73,12 @@
     <% if e.attendees.any? %>
       <section class="stack" style="--gap: 6px" aria-labelledby="people-h">
         <h2 id="people-h" class="eyebrow"><%= pluralize(e.attendees.size, "guest") %></h2>
+        <p class="subtle"><%= replies_summary(e.attendees) %></p>
         <ul class="people">
           <% e.attendees.each do |person| %>
             <li>
-              <span class="avatar avatar--sm"><%= (person["displayName"].presence || person["email"]).to_s.first.upcase %></span>
-              <span class="spacer"><%= person["displayName"].presence || person["email"] %><%= " (you)" if person["email"].to_s.downcase.in?(@my_emails) %><%= " · organiser" if person["organizer"] %></span>
-              <span class="subtle"><%= { "accepted" => "going", "declined" => "not going", "tentative" => "maybe", "needsAction" => "hasn't answered" }[person["responseStatus"]] %></span>
+              <span class="reply-avatar"><span class="avatar avatar--sm"><%= (person["displayName"].presence || person["email"]).to_s.first.upcase %></span><%= reply_badge(person["responseStatus"]) %></span>
+              <span class="spacer people__name"><%= person["displayName"].presence || person["email"] %><%= " (you)" if person["email"].to_s.downcase.in?(@my_emails) %><%= " · organiser" if person["organizer"] %></span>
             </li>
           <% end %>
         </ul>
