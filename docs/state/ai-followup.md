@@ -1,5 +1,12 @@
 # AI follow-up (newest first)
 
+## 2026-12-04 — today stands out in Week and 3 days
+
+- Today's column is tinted (--today-fill) from its name through all-day to midnight, with a blue bar over its name and its date in --accent. Not in Day (one column, nothing to stand out from).
+- Every event that has ended is faded (was: only today's), and an earlier day's all-day ones.
+- Search results (top-bar panel and /search) open what's clicked as a page: their frames have target="_top" (a data-turbo-frame on a wrapping div wasn't followed, so a person's page loaded inside the frame and nothing seemed to happen). The panel's sections are spaced like the page's.
+- Contacts in production: the first account has synced (35); the other three still say "reconnect" (Settings › Calendars › Sign in again). Contacts without an e-mail are skipped by design (ContactsSync), so a family member with no address never shows.
+
 ## 2026-12-04 — edit events others added; "+" on the day in view
 
 - Desk top-bar search now searches as he types (top_search_controller.js): the search page's results load into a panel under the box (frame "search-pop"; search/index picks its frame id from Turbo-Frame). Esc, a click elsewhere, emptying the box or following a result closes it; Enter still opens /search. Before, it only searched on Enter, so typing looked like nothing happened.

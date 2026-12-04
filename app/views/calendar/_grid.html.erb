@@ -17,9 +17,9 @@
       <%# The phone's Day hides the day-names row, and the zones with it: they come here. %>
       <div class="week__allday-label"><span class="week__allday-tz"><span><%= zone_city(user.zone) %></span><span><%= second && zone_city(second) %></span></span>all-day</div>
       <% days.each do |day| %>
-        <div class="week__allday-cell">
+        <div class="week__allday-cell <%= "week__allday-cell--today" if day == today %>">
           <% layout.all_day(day).each do |event| %>
-            <%= link_to (event.title.presence || "(busy)"), event_path(event.google_id), class: "allday #{answer_class(event)}", style: cal_style(event.calendar), title: "#{event.calendar.name}#{answer_note(event)}", data: { panel: true } %>
+            <%= link_to (event.title.presence || "(busy)"), event_path(event.google_id), class: "allday #{answer_class(event)} #{"is-past" if day < today}", style: cal_style(event.calendar), title: "#{event.calendar.name}#{answer_note(event)}", data: { panel: true } %>
           <% end %>
         </div>
       <% end %>
@@ -36,7 +36,7 @@
       </div>
       <% days.each do |day| %>
         <%# Click an empty spot to add an event there (grid_click_controller). %>
-        <div class="week__col <%= "week__col--weekend" if day.saturday? || day.sunday? %>"
+        <div class="week__col <%= "week__col--weekend" if day.saturday? || day.sunday? %> <%= "week__col--today" if day == today %>"
              data-controller="grid-click" data-grid-click-url-value="<%= new_event_path(date: day.iso8601) %>"
              data-grid-click-first-hour-value="<%= layout.hours.first %>" data-action="click->grid-click#add mousemove->grid-click#hover mouseleave->grid-click#leave">
           <% if show_open %>
@@ -48,7 +48,7 @@
           <% end %>
           <% layout.timed(day).each do |block| %>
             <% event = block.event %>
-            <% is_next = event == next_event; past = day == today && event.ends_at <= now %>
+            <% is_next = event == next_event; past = event.ends_at <= now %>
             <%= link_to event_path(event.google_id), data: { panel: true },
                   class: "block block--event #{"block--free" unless event.blocks? || answer_class(event) || is_next} #{"block--short" if block.length < 30 && !is_next} #{answer_class(event)} #{"is-next" if is_next} #{"is-past" if past}",
                   style: cal_style(event.calendar, "--top": block.top, "--len": block.length, "--col": block.column, "--cols": block.columns),

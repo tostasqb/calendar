@@ -30,6 +30,8 @@ RSpec.describe "Search" do
     get search_path(q: "irina"), headers: { "Turbo-Frame" => "search-pop" }
     expect(response.body).to include('id="search-pop"', "Irina Lopes", "Planning")
     expect(response.body).not_to include('id="results"')
+    # Its links open their page, not inside the panel.
+    expect(response.body).to match(/<turbo-frame[^>]*id="search-pop"[^>]*target="_top"|<turbo-frame[^>]*target="_top"[^>]*id="search-pop"/)
   end
 
   it "asks for two letters before searching" do

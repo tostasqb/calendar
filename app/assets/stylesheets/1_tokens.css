@@ -17,6 +17,7 @@
   --open-line: #8ea6e6;
   --open-fill: #f5f8ff;
   --open-ink: #2a4aa3;
+  --today-fill: #f3f6fd;     /* today's column in a week: a step under --accent-tint */
   --danger: #a3321b;
   --danger-tint: #fbe4dd;
   --ok: #2c6b2f;

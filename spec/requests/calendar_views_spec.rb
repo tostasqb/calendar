@@ -43,6 +43,15 @@ RSpec.describe "The Calendar tab: Day, 3 days, Week, Month" do
     get week_path("2026-11-30")
     expect(response.body).to include("30 Nov – 6 Dec", %(class="planner"), %(id="quick"), %(href="#day-2026-12-03"), %(id="day-2026-12-03"),
       %(data-swipe-next-value="/week/2026-12-07"))
+    expect(response.body).to include("week__col--today", "week__allday-cell--today")
+
+    # Earlier in the week: over, so faded like today's past ones.
+    create(:event, calendar:, title: "Gym", starts_at: Time.zone.local(2026, 11, 30, 8), ends_at: Time.zone.local(2026, 11, 30, 9))
+    create(:event, calendar:, title: "Holiday", all_day: true, starts_at: Time.zone.local(2026, 11, 30), ends_at: Time.zone.local(2026, 12, 1))
+    get week_path("2026-11-30")
+    expect(response.body).to match(/class="block block--event[^"]*is-past[^"]*"[^>]*title="Gym/)
+    expect(response.body).to match(/class="allday [^"]*is-past"[^>]*>Holiday/)
+    expect(response.body).not_to match(/is-past[^"]*"[^>]*title="Dentist/)
   end
 
   it "opens an event in the desk's card when asked to" do

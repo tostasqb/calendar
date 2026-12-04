@@ -34,7 +34,7 @@
           <%= icon(:search, size: 16) %><input type="search" name="q" placeholder="Search people and events" aria-label="Search" autocomplete="off"
             value="<%= params[:q] if controller_name == "search" %>" data-top-search-target="input" data-action="input->top-search#changed">
         <% end %>
-        <div class="search-pop" data-top-search-target="pop" hidden><%= turbo_frame_tag "search-pop", data: { top_search_target: "frame" } %></div>
+        <div class="search-pop" data-top-search-target="pop" hidden><%= turbo_frame_tag "search-pop", target: "_top", data: { top_search_target: "frame" } %></div>
       </div>
       <%= link_to alerts_path, class: "btn btn--ghost btn--icon bell", data: { turbo_prefetch: false }, "aria-label": "Inbox#{" (#{unread} new)" if unread.positive?}" do %>
         <%= icon(:bell, size: 20) %><% if unread.positive? %><span class="bell__count"><%= unread > 9 ? "9+" : unread %></span><% end %>
