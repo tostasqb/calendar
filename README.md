@@ -9,7 +9,10 @@ Meet link.
 Made for one person who runs their own calendar. It's a small Rails 8 app
 (Hotwire, PostgreSQL, no Node), meant to be self-hosted.
 
-![The week: every calendar from several Google accounts in one grid, with the times a booking link would offer drawn as dashed "Open" blocks, a holiday closing its day, and a second clock for Madrid](docs/screenshots/week.png)
+<p>
+  <img src="docs/screenshots/week.png" width="74%" alt="The week on a desk: every calendar from several Google accounts in one grid, with the times a booking link would offer drawn as dashed Open blocks, a holiday closing its day, and a second clock for Madrid">
+  <img src="docs/screenshots/phone-week.png" width="23%" alt="The same week on a phone: a strip of days with a dot per calendar, and each day as a list with its open time">
+</p>
 
 [Other screenshots](docs/screenshots/README.md): an event and search on a desk, the guest's side, the phone, the open page, settings.
 
