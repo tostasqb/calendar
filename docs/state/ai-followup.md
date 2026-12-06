@@ -1,5 +1,9 @@
 # AI follow-up (newest first)
 
+## 2026-12-06 — README screenshots from the app
+
+- docs/screenshots now come from the app itself (were the design's mock-ups), with invented data: a throwaway database (calendar_screens, via DATABASE_URL in the container) seeded by an untracked script, the dev server pointed at it, Ferrum shots (desk 1440x960 @1x, phone 390x844 @2x). Never the dev database (real accounts). Added desk-event, desk-search, phone-week, open-page; phone-today became phone-day. The "later" two stay mock-ups (kinds of call aren't built).
+
 ## 2026-12-04 — today stands out in Week and 3 days
 
 - Today's column is tinted (--today-fill) from its name through all-day to midnight, with a blue bar over its name and its date in --accent. Not in Day (one column, nothing to stand out from).
