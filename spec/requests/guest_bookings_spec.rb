@@ -44,6 +44,27 @@ RSpec.describe "A guest's invite" do
   it "asks again for a missing name" do
     post guest_booking_path(link), params: { start: slot.iso8601, name: "", email: "m@example.com" }
     expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.body).to include("Your name and a valid email, please.")
+    expect(link.reload).to be_open
+  end
+
+  it "lets the guest invite others: empty rows, repeats and their own address left out" do
+    get guest_booking_confirm_path(link, start: slot.iso8601)
+    expect(response.body).to include("Invite others", 'data-others-max-value="10"')
+
+    others = [ { name: "Rui", email: "Rui@Example.com " }, { name: "", email: "" }, { name: "Rui again", email: "rui@example.com" },
+      { name: "", email: "marta@example.com" }, { name: "", email: "ana@example.com" } ]
+    post guest_booking_path(link), params: { start: slot.iso8601, name: "Marta", email: "marta@example.com", others: }
+    expect(link.reload.other_guests).to eq([ { "name" => "Rui", "email" => "rui@example.com" }, { "name" => "", "email" => "ana@example.com" } ])
+    follow_redirect!
+    expect(response.body).to include("Also invited: Rui, ana@example.com")
+    expect(user.alerts.sole.body).to eq("Thu 3 Dec, 16:30–17:15 · with Rui, ana@example.com")
+  end
+
+  it "asks again when someone invited along has no valid email, keeping the rows" do
+    post guest_booking_path(link), params: { start: slot.iso8601, name: "Marta", email: "marta@example.com", others: [ { name: "Rui", email: "" } ] }
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.body).to include("Check the emails of the people you&#39;re inviting.", 'value="Rui"')
     expect(link.reload).to be_open
   end
 
@@ -55,13 +76,25 @@ RSpec.describe "A guest's invite" do
       expect(link.reload.starts_at).to eq(Time.zone.local(2026, 12, 4, 15))
     end
 
-    it "can be cancelled until 12 hours before, not after" do
+    it "can be cancelled until his notice before, not after" do
       delete guest_booking_path(link)
       expect(link.reload).to be_cancelled
 
       other = create(:booking_link, user:, calendar:, status: "booked", starts_at: 11.hours.from_now, ends_at: 11.hours.from_now + 30.minutes)
       delete guest_booking_path(other)
       expect(other.reload).to be_booked
+    end
+
+    it "follows his notice as it is now, down to none: then until it starts" do
+      soon = create(:booking_link, user:, calendar:, status: "booked", starts_at: 2.hours.from_now, ends_at: 2.hours.from_now + 30.minutes)
+      get guest_booking_path(soon)
+      expect(response.body).not_to include("Reschedule")
+
+      user.update!(min_notice_minutes: 0)
+      get guest_booking_path(soon)
+      expect(response.body).to include("Reschedule", "You can until it starts.")
+      delete guest_booking_path(soon)
+      expect(soon.reload).to be_cancelled
     end
 
     it "hands out an .ics" do

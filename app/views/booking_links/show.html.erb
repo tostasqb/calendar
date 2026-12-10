@@ -38,6 +38,7 @@
             <span class="subtle"><%= hm(@link.starts_at, gz) %> for them (<%= gz.tzinfo.friendly_identifier(true) %>)</span>
           <% end %></dd></div>
         <div><dt>With</dt><dd><%= @link.guest_name %><span class="subtle"><%= @link.guest_email %></span></dd></div>
+        <% if @link.other_guests.any? %><div><dt>They invited</dt><dd><% @link.other_guests.each do |other| %><span><%= other["name"].presence || other["email"] %><% if other["name"].present? %> <span class="subtle"><%= other["email"] %></span><% end %></span><% end %></dd></div><% end %>
         <% if @link.guest_message.present? %><div><dt>They wrote</dt><dd><%= simple_format(@link.guest_message) %></dd></div><% end %>
         <% if @link.meet_url %><div><dt>Meet</dt><dd><%= link_to @link.meet_url, @link.meet_url, target: "_blank", rel: "noopener" %></dd></div><% end %>
       <% else %>

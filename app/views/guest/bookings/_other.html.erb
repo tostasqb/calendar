@@ -1,0 +1,5 @@
+<div class="others__row">
+  <input type="text" class="input" name="others[][name]" value="<%= other["name"] %>" placeholder="<%= t("guest.other_name") %>" aria-label="<%= t("guest.other_name") %>" autocomplete="off" maxlength="120">
+  <input type="email" class="input" name="others[][email]" value="<%= other["email"] %>" placeholder="<%= t("guest.other_email") %>" aria-label="<%= t("guest.other_email") %>" autocomplete="off">
+  <button type="button" class="btn btn--ghost btn--icon" data-action="others#remove" aria-label="<%= t("guest.remove_other") %>"><%= icon(:close) %></button>
+</div>

@@ -1,5 +1,13 @@
 # AI follow-up (newest first)
 
+## 2026-12-09 — guests change with his notice; guests invite others
+
+- The guest's window to move or cancel was a fixed 12 hours (BookingLink::CHANGE_CUTOFF, gone). It's now his Notice (BookingLink#change_until = starts_at − min_notice_minutes), read live, so changing Notice changes it for calls already booked. Notice has "No notice" (0): book anything from now on, change until it starts ("You can until it starts."). Terms and README say so.
+- The confirm step has "Invite others" (others_controller.js, _other partial): up to BookingLink::MAX_OTHERS (10) rows of name (optional) + email. Stored in booking_links.other_guests (jsonb, migration 20261209100000); empty rows, repeats and the guest's own address are dropped; a bad email re-renders with the rows kept. Booker adds them as attendees, so Google invites them and tells them of moves and cancels; only the booker has the link. Shown on the guest's booked page ("Also invited"), the owner's link page ("They invited") and in the booked alert's body. Decided with Hugo: on every link, no owner-side pre-fill.
+- With others invited, the Google event's description keeps only his note: no "Booked through <link>" (the token moves and cancels, and every attendee reads the description) and no guest message (written to him; it stays on the link's page and in the alert). Privacy page says what's kept about invitees; terms and privacy dated 9 Dec.
+- Fixed on the way: a missing name showed a missing translation (guest.confirm.missing → guest.missing).
+- pr-review (fresh agent): applied the token-in-description leak, the guest message reaching invitees, the privacy page, docs/plan.md's "12 h", the terms date, and the alert body order (message before names, so the 240-char cut takes names first). Not applied: the reschedule rate (each move re-emails up to 11; guest writes are already capped at 10/min per address and links are personal), and Google refusing an address like rui@example (pre-existing for the guest's own email; unconfirmed that Google rejects it).
+
 ## 2026-12-06 — README screenshots from the app
 
 - docs/screenshots now come from the app itself (were the design's mock-ups), with invented data: a throwaway database (calendar_screens, via DATABASE_URL in the container) seeded by an untracked script, the dev server pointed at it, Ferrum shots (desk 1440x960 @1x, phone 390x844 @2x). Never the dev database (real accounts). Added desk-event, desk-search, phone-week, open-page; phone-today became phone-day. The "later" two stay mock-ups (kinds of call aren't built).

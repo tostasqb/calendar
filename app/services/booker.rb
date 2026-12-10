@@ -1,6 +1,6 @@
 # Puts a guest's chosen time into the owner's calendar, moves it, or cancels it.
 #
-#   Booker.new(link).book(starts_at:, name:, email:, message:, time_zone:)
+#   Booker.new(link).book(starts_at:, name:, email:, message:, time_zone:, others:)
 #   Booker.new(link).reschedule(starts_at:)
 #   Booker.new(link).cancel
 #
@@ -10,8 +10,9 @@
 # the owner added a minute ago. Bookings are serialized with a lock on his row.
 #
 # The event goes into the link's calendar (else User#booking_calendar) with
-# the guest as attendee and, by default, a Google Meet; Google sends the
-# invite. A demo account (no Google tokens, db/seeds.rb) books locally only.
+# the guest (and whoever they invited along) as attendees and, by default, a
+# Google Meet; Google sends the invites, and the updates when it moves or is
+# cancelled. A demo account (no Google tokens, db/seeds.rb) books locally only.
 class Booker
   class Taken < StandardError; end
   class Failed < StandardError; end
@@ -22,11 +23,11 @@ class Booker
     @link = link
   end
 
-  def book(starts_at:, name:, email:, message: nil, time_zone: nil)
+  def book(starts_at:, name:, email:, message: nil, time_zone: nil, others: [])
     user.with_lock do
       ensure_free!(starts_at)
       ends_at = starts_at + link.duration
-      link.assign_attributes(guest_name: name, guest_email: email, guest_message: message.presence, guest_time_zone: time_zone)
+      link.assign_attributes(guest_name: name, guest_email: email, guest_message: message.presence, guest_time_zone: time_zone, other_guests: others)
       remote = google { client&.insert_event(calendar.google_id, event_body(starts_at, ends_at)) }
       link.update!(status: "booked", starts_at:, ends_at:, booked_at: Time.current, calendar:,
         google_event_id: remote&.dig("id"), meet_url: remote&.dig("hangoutLink"))
@@ -97,7 +98,8 @@ class Booker
     body = times_body(starts_at, ends_at).merge(
       summary: "#{link.title} · #{link.guest_name}",
       description: description,
-      attendees: [ { email: link.guest_email, displayName: link.guest_name } ],
+      attendees: [ { email: link.guest_email, displayName: link.guest_name },
+        *link.other_guests.map { { email: it["email"], displayName: it["name"].presence }.compact } ],
       extendedProperties: { private: { bookingLinkId: link.id.to_s } }
     )
     body[:conferenceData] = { createRequest: { requestId: SecureRandom.uuid, conferenceSolutionKey: { type: "hangoutsMeet" } } } if link.meet
@@ -109,10 +111,15 @@ class Booker
     { start: { dateTime: starts_at.iso8601, timeZone: tz }, end: { dateTime: ends_at.iso8601, timeZone: tz } }
   end
 
+  # Every attendee reads this. With only the guest, it carries their message
+  # and their link back. Once they invite others, neither: the message was
+  # written to him (he has it on the link's page and in the alert), and the
+  # link moves or cancels the call, which is the guest's alone.
   def description
+    alone = link.other_guests.empty?
     [ link.notes.presence,
-      ("#{link.guest_name}: #{link.guest_message}" if link.guest_message.present?),
-      "Booked through #{Rails.application.routes.url_helpers.guest_booking_url(link)}" ].compact.join("\n\n")
+      ("#{link.guest_name}: #{link.guest_message}" if alone && link.guest_message.present?),
+      ("Booked through #{Rails.application.routes.url_helpers.guest_booking_url(link)}" if alone) ].compact.join("\n\n")
   end
 
   # The week shows the booking at once, before the next sync brings it back.

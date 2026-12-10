@@ -38,9 +38,9 @@ calendar." Timed events block; all-day ones only where the calendar says so
 - `Availability` — hours − busy (blocking events + booked links) with a
   buffer, after notice, on a 30-min grid, ≤ max per day. DST-safe.
 - `Booker` — re-checks Availability *and* Google freeBusy under a lock, then
-  writes the event (guest attendee, Meet, `sendUpdates=all` so Google sends
-  the invite). Reschedule/cancel patch/delete it. Guests can change until
-  12 h before.
+  writes the event (guest attendee and up to 10 they invite, Meet,
+  `sendUpdates=all` so Google sends the invites). Reschedule/cancel
+  patch/delete it. Guests can change until his notice before.
 - `CalendarSync` — calendar list, then events per calendar: full from 30
   days ago, then incremental by sync token; 410 → full again. Every 5 min
   (Solid Queue recurring) and right after connecting.
@@ -80,6 +80,6 @@ calendar." Timed events block; all-day ones only where the calendar says so
 
 ## 8. Open questions
 
-- Can guests reschedule/cancel themselves? (built: yes, until 12 h before)
+- Can guests reschedule/cancel themselves? (built: yes, until his notice before; with no notice, until it starts)
 - Spanish holidays: should they close days while he still has Spanish clients?
 - Ruby 4.0.5 has a Brakeman-flagged CVE: upgrade to ≥ 4.0.10.

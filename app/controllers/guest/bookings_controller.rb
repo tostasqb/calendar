@@ -43,12 +43,17 @@ class Guest::BookingsController < ApplicationController
     start = parse_start or return redirect_to(guest_booking_path(@link))
     name = params[:name].to_s.strip
     email = params[:email].to_s.strip
-    unless name.present? && email.match?(URI::MailTo::EMAIL_REGEXP)
-      @start, @name, @email, @message = start, name, email, params[:message]
-      flash.now[:alert] = t("guest.confirm.missing")
+    others = others_param(email)
+    problem = if !(name.present? && email.match?(URI::MailTo::EMAIL_REGEXP)) then "guest.missing"
+    elsif !others.all? { it["email"].match?(URI::MailTo::EMAIL_REGEXP) } then "guest.others_invalid"
+    end
+    if problem
+      @start, @name, @email, @message, @others = start, name, email, params[:message], others
+      flash.now[:alert] = t(problem)
       return render :confirm, status: :unprocessable_entity
     end
-    Booker.new(@link).book(starts_at: start, name:, email:, message: params[:message].to_s.strip.first(2000), time_zone: guest_zone.tzinfo.name)
+    Booker.new(@link).book(starts_at: start, name:, email:, message: params[:message].to_s.strip.first(2000),
+      time_zone: guest_zone.tzinfo.name, others:)
     BookingAlerts.say(@link, "booked")
     redirect_to guest_booking_path(@link), status: :see_other
   rescue Booker::Taken
@@ -92,6 +97,16 @@ class Guest::BookingsController < ApplicationController
   end
 
   private
+
+  # The people the guest invites along, at most BookingLink::MAX_OTHERS.
+  # Empty rows are dropped, and so are repeats and the guest's own address.
+  def others_param(email)
+    rows = Array(params.permit(others: %i[name email])[:others])
+    rows.map { { "name" => it[:name].to_s.strip.first(120), "email" => it[:email].to_s.strip.downcase } }
+      .reject { it["name"].empty? && it["email"].empty? }
+      .uniq { it["email"] }.reject { it["email"] == email.downcase }
+      .first(BookingLink::MAX_OTHERS)
+  end
 
   def set_link
     @link = BookingLink.includes(:user).find_by!(token: params[:token])

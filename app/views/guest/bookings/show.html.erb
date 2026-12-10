@@ -17,6 +17,7 @@
   <div class="card stack" style="--gap: 4px">
     <strong><%= guest_day(@link.starts_at) %> · <%= guest_time(@link.starts_at) %>–<%= guest_time(@link.ends_at) %></strong>
     <span class="subtle"><%= zone_label(guest_zone) %><% if owner_differs?(@link.starts_at) %> · <%= t("guest.owner_time", time: hm(@link.starts_at, owner.zone), name: owner_first_name) %><% end %></span>
+    <% if @link.other_guests.any? %><span class="subtle"><%= t("guest.also_invited", names: @link.other_names.join(", ")) %></span><% end %>
     <% if @link.meet_url && !@link.past? %><%= link_to t("guest.join_meet"), @link.meet_url, class: "btn btn--primary", style: "margin-top: 8px", target: "_blank", rel: "noopener" %><% end %>
   </div>
   <% unless @link.past? %>
@@ -31,7 +32,7 @@
   <% end %>
   <% if @link.changeable? %>
     <div class="guest__foot">
-      <span class="subtle"><%= t("guest.change_until", time: "#{guest_day(@link.starts_at - BookingLink::CHANGE_CUTOFF, :guest_short)}, #{guest_time(@link.starts_at - BookingLink::CHANGE_CUTOFF)}") %></span>
+      <span class="subtle"><%= @link.change_until == @link.starts_at ? t("guest.change_until_start") : t("guest.change_until", time: "#{guest_day(@link.change_until, :guest_short)}, #{guest_time(@link.change_until)}") %></span>
       <div class="two-col">
         <%= link_to t("guest.reschedule"), guest_booking_change_path(@link), class: "btn" %>
         <%= button_to t("guest.cancel"), guest_booking_path(@link), method: :delete, class: "btn btn--danger", style: "width: 100%",

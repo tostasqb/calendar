@@ -27,8 +27,8 @@
       </div>
       <div class="two-col">
         <div class="field">
-          <%= f.label :min_notice_minutes, "Notice" %>
-          <%= f.select :min_notice_minutes, { "1 hour" => 60, "3 hours" => 180, "12 hours" => 720, "1 day" => 1440, "2 days" => 2880 } %>
+          <%= f.label :min_notice_minutes do %>Notice <span class="hint">— to book, and to move or cancel</span><% end %>
+          <%= f.select :min_notice_minutes, { "No notice" => 0, "1 hour" => 60, "3 hours" => 180, "12 hours" => 720, "1 day" => 1440, "2 days" => 2880 } %>
         </div>
       </div>
 

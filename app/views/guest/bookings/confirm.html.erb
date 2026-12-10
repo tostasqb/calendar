@@ -26,6 +26,14 @@
       <input id="email" name="email" type="email" autocomplete="email" required value="<%= @email %>">
       <span class="hint"><%= t("guest.email_hint") %></span>
     </div>
+    <div class="field" role="group" aria-labelledby="others-h" data-controller="others" data-others-max-value="<%= BookingLink::MAX_OTHERS %>">
+      <span id="others-h" class="label"><%= t("guest.others") %> <span class="hint"><%= t("guest.others_hint", max: BookingLink::MAX_OTHERS) %></span></span>
+      <div class="stack" style="--gap: 8px" data-others-target="list">
+        <% Array(@others).each do |other| %><%= render "other", other: %><% end %>
+      </div>
+      <template data-others-target="template"><%= render "other", other: {} %></template>
+      <button type="button" class="btn btn--ghost others__add" data-others-target="add" data-action="others#add"><%= icon(:plus) %> <%= t("guest.add_other") %></button>
+    </div>
     <div class="field">
       <label for="message"><%= t("guest.message", name: owner_first_name) %> <span class="hint"><%= t("guest.optional") %></span></label>
       <textarea id="message" name="message" rows="3" maxlength="2000"><%= @message %></textarea>

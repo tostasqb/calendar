@@ -67,7 +67,10 @@ Made for one person who runs their own calendar. It's a small Rails 8 app
 - You set the title, length, an optional note, the guest's name and email
   (optional, filled in for them), a window of days, and Google Meet.
 - The guest sees free times in their own time zone, in English, Portuguese
-  or Spanish, and can reschedule or cancel up to 12 hours before.
+  or Spanish, and can reschedule or cancel with the same notice a booking
+  needs (or up to the start, with no notice).
+- The guest can invite up to 10 others to the call; Google sends each of
+  them the invite, and tells them when it moves or is cancelled.
 - Honest availability: your hours, minus everything that blocks, with a
   buffer around calls, minimum notice and a daily limit. Google's freeBusy is
   checked again just before booking, so nobody lands on something you added

@@ -46,3 +46,8 @@
 .open-day__date { font-size: 14px; font-weight: 600; }
 .open-day__times { display: flex; flex-wrap: wrap; gap: 6px; }
 .open-slot { padding: 6px 10px; border-radius: 9px; border: 1.5px dashed var(--open-line); background: var(--open-fill); color: var(--open-ink); font-size: 14px; font-weight: 600; }
+
+/* Confirm: the people the guest invites along. */
+.others__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 36px; gap: 8px; align-items: center; }
+.others__add { align-self: flex-start; padding: 0 8px; }
+.others__add[hidden] { display: none; }

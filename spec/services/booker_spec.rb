@@ -52,6 +52,24 @@ RSpec.describe Booker do
       expect(calendar.events.sole.google_id).to eq("g1")
     end
 
+    it "invites whoever the guest brings along" do
+      stub_free_busy
+      insert = stub_google(:post, "/calendars/work%40example.com/events", query: { "conferenceDataVersion" => "1", "sendUpdates" => "all" },
+        body: { "id" => "g1" })
+
+      described_class.new(link).book(starts_at: start, name: "Marta", email: "marta@example.com", message: "Just for you",
+        others: [ { "name" => "Rui", "email" => "rui@example.com" }, { "name" => "", "email" => "ana@example.com" } ])
+
+      expect(insert.with { |req|
+        body = JSON.parse(req.body)
+        body["attendees"] == [ { "email" => "marta@example.com", "displayName" => "Marta" },
+          { "email" => "rui@example.com", "displayName" => "Rui" }, { "email" => "ana@example.com" } ] &&
+          # They all read it: her note to him and her link (which cancels) stay out.
+          body["description"] == "Bring the sitemap."
+      }).to have_been_made
+      expect(link.reload.other_names).to eq(%w[Rui ana@example.com])
+    end
+
     it "refuses when Google already has something there the mirror doesn't know yet" do
       stub_free_busy([ [ start, start + 1.hour ] ])
       expect { described_class.new(link).book(starts_at: start, name: "M", email: "m@example.com") }.to raise_error(Booker::Taken)
